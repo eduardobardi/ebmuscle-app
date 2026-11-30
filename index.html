@@ -1243,9 +1243,15 @@ const guardar = {
 };
 let TOKEN = guardar.get("eb_token");
 let EU = null;               // {email, treinador, alunos:[{nome,nota,porSemana}]}
+function navInfo(){ const u=navigator.userAgent||""; const so=/iPhone|iPad|iPod/.test(u)?"iPhone":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Outro";
+  const nav=/CriOS|Chrome\//.test(u)&&!/Edg/.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Edg/.test(u)?"Edge":/Safari/.test(u)?"Safari":"Outro";
+  const app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?" (tela inicial)":"";
+  return so+" · "+nav+app; }
 async function api(corpo){
   if(!/^https:\/\/script\.google\.com\//.test(API)) throw {erro:"sem_api"};
   let r;
+  // v39: manda a versão do app e o navegador, para o servidor saber quem está numa versão antiga
+  try{ let v=""; try{ v=APP_VER; }catch(e){} corpo=Object.assign({},corpo,{ver:v,nav:navInfo()}); }catch(e){}
   try{ r = await fetch(API,{method:"POST",body:JSON.stringify(corpo)}); }
   catch(e){ throw {erro:"rede"}; }
   if(!r.ok) throw {erro:"rede"};
@@ -2607,7 +2613,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261127142834";
+const APP_VER="20261130064052";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -2617,13 +2623,17 @@ async function checarVersao(){
     const m=(await r.text()).match(/const APP_VER="(\d+)"/);
     if(!m||m[1]===APP_VER) return;
     if(typeof emEdicao==="function"&&emEdicao()){ VER_CHECADO=0; setTimeout(checarVersao,20000); return; }
-    let n=0; try{ n=+(sessionStorage.getItem("eb_upd_"+m[1])||0); sessionStorage.setItem("eb_upd_"+m[1],String(n+1)); }catch(e){}
-    if(n>=2) return;
+    let n=0, t0=0; try{ const g=(sessionStorage.getItem("eb_upd_"+m[1])||"0|0").split("|"); n=+g[0]||0; t0=+g[1]||0; if(Date.now()-t0>600000) n=0; sessionStorage.setItem("eb_upd_"+m[1],(n+1)+"|"+Date.now()); }catch(e){}
+    if(n>=3) return;
     location.replace(location.pathname+"?v="+m[1]+location.hash);
   }catch(e){}
 }
 setTimeout(checarVersao,2500);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") checarVersao(); });
+// Safari e Chrome guardam a página na memória ao trocar de app; ao voltar, confere de novo
+window.addEventListener("pageshow",()=>checarVersao());
+window.addEventListener("focus",()=>checarVersao());
+setInterval(()=>{ if(document.visibilityState==="visible") checarVersao(); },5*60000);
 
 // ---------- v26: rascunho das séries ----------
 // O que o aluno digita nas séries fica guardado no aparelho até a planilha confirmar o mesmo valor.
