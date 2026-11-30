@@ -1246,7 +1246,8 @@ let EU = null;               // {email, treinador, alunos:[{nome,nota,porSemana}
 function navInfo(){ const u=navigator.userAgent||""; const so=/iPhone|iPad|iPod/.test(u)?"iPhone":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Outro";
   const nav=/CriOS|Chrome\//.test(u)&&!/Edg/.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Edg/.test(u)?"Edge":/Safari/.test(u)?"Safari":"Outro";
   const app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?" (tela inicial)":"";
-  return so+" · "+nav+app; }
+  let cam=""; try{ const f=guardar.get("eb_cam_F"), t=guardar.get("eb_cam_T"); if(f||t) cam=" · cam "+(f?"F"+f:"")+(t?" T"+t:""); }catch(e){}
+  return so+" · "+nav+app+cam; }
 async function api(corpo){
   if(!/^https:\/\/script\.google\.com\//.test(API)) throw {erro:"sem_api"};
   let r;
@@ -2613,7 +2614,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261130064052";
+const APP_VER="20261130110530";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -2707,9 +2708,9 @@ function infoFotoTreino(t,w,min){
 const carregarImg=src=>new Promise((ok,erro)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=erro; i.src=src; });
 // layout da foto: 1 = faixa embaixo, 2 = cartão, 3 = centralizado
 const FOTO_LAYOUT=3;
-async function desenharInfoFoto(info,W,H,lay){
+async function desenharInfoFoto(info,W,H,lay,escala){
   lay=lay||FOTO_LAYOUT;
-  const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
+  const ES=escala||1; const c=document.createElement("canvas"); c.width=Math.round(W*ES); c.height=Math.round(H*ES); const g=c.getContext("2d"); if(ES!==1) g.scale(ES,ES);
   const cs=getComputedStyle(document.documentElement), v=(k,d)=>(cs.getPropertyValue(k)||"").trim()||d;
   const brand=v("--brand","#A9CF6E"), fD=v("--f-display","sans-serif"), fB=v("--f-body","sans-serif");
   try{ await document.fonts.ready; }catch(e){}
@@ -2790,7 +2791,8 @@ async function abrirCameraTreino(t,w,min,pse){
     <div class="cam-barra" data-modo="arq" hidden><button type="button" class="btn ghost cam-x2">Fechar</button><label class="btn cam-escolher">Tirar ou escolher foto<input type="file" accept="image/*" capture="user" hidden></label></div>`;
   document.body.appendChild(ov); document.body.classList.add("com-modal");
   const palco=ov.querySelector(".cam-palco"), video=ov.querySelector("video"), res=ov.querySelector(".cam-res"), aviso=ov.querySelector(".cam-aviso");
-  const camada=await desenharInfoFoto(info,W,H); camada.className="cam-camada"; palco.insertBefore(camada,res);
+  const ESC=1.5; // v40: foto final em 1620 × 2160 (antes 1080 × 1440)
+  const camada=await desenharInfoFoto(info,W,H,undefined,ESC); camada.className="cam-camada"; palco.insertBefore(camada,res);
   let stream=null, frente=true, blob=null, urlRes=null, ultra=null, usarUltra=false, zoom=1;
   const zooms=ov.querySelector(".cam-zooms");
   const aplicarZoom=z=>{ zoom=Math.min(4,Math.max(1,z)); video.style.transform=(frente?"scaleX(-1) ":"")+`scale(${zoom})`;
@@ -2814,23 +2816,30 @@ async function abrirCameraTreino(t,w,min,pse){
     if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return semCamera("Não consegui abrir a câmera aqui dentro. Toque no botão abaixo para tirar ou escolher a foto.");
     try{
       const vid=(!frente&&usarUltra&&ultra)?{deviceId:{exact:ultra.deviceId}}:{facingMode:frente?"user":"environment"};
-      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign(vid,{width:{ideal:1920},height:{ideal:1440}})});
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign(vid,{width:{ideal:3840},height:{ideal:2160}})});
       // sem zoom: usa o menor zoom que a câmera aceitar (Android)
-      try{ const tr=stream.getVideoTracks()[0], cap=tr.getCapabilities&&tr.getCapabilities(); if(cap&&cap.zoom&&cap.zoom.min!=null) await tr.applyConstraints({advanced:[{zoom:cap.zoom.min}]}); }catch(e){}
+      try{ const tr=stream.getVideoTracks()[0], cap=tr.getCapabilities&&tr.getCapabilities(); if(cap&&cap.zoom&&cap.zoom.min!=null) await tr.applyConstraints({advanced:[{zoom:cap.zoom.min}]});
+        if(cap&&cap.focusMode&&cap.focusMode.includes("continuous")) await tr.applyConstraints({advanced:[{focusMode:"continuous"}]}); }catch(e){}
+      try{ const st=stream.getVideoTracks()[0].getSettings(); guardar.set("eb_cam_"+(frente?"F":"T"),(st.width||"?")+"x"+(st.height||"?")); }catch(e){}
       if(ultra===null) await acharUltra();
       btZoom.hidden=frente||!ultra; btZoom.textContent=usarUltra?"1x":"0,5x"; btZoom.setAttribute("aria-label",usarUltra?"Voltar para a lente normal":"Trocar para lente grande angular");
       video.srcObject=stream; video.classList.toggle("espelho",frente); aplicarZoom(zoom); video.hidden=false; aviso.hidden=true; await video.play().catch(()=>{}); modo("cam");
     }catch(e){ semCamera(e&&e.name==="NotAllowedError"?"A câmera não foi liberada. Você pode liberar nas configurações do navegador ou tirar a foto pelo botão abaixo.":"Não consegui abrir a câmera. Toque no botão abaixo para tirar ou escolher a foto."); }
   };
   const compor=(fonte,fw,fh,espelhar,zz)=>{
-    const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
-    const k=Math.max(W/fw,H/fh)*(zz||1), dw=fw*k, dh=fh*k;
-    g.save(); if(espelhar){ g.translate(W,0); g.scale(-1,1); } g.drawImage(fonte,(W-dw)/2,(H-dh)/2,dw,dh); g.restore();
+    const OW=camada.width, OH=camada.height;
+    const c=document.createElement("canvas"); c.width=OW; c.height=OH; const g=c.getContext("2d");
+    g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
+    const k=Math.max(OW/fw,OH/fh)*(zz||1), dw=fw*k, dh=fh*k;
+    g.save(); if(espelhar){ g.translate(OW,0); g.scale(-1,1); } g.drawImage(fonte,(OW-dw)/2,(OH-dh)/2,dw,dh); g.restore();
     g.drawImage(camada,0,0);
     return new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",.92));
   };
   const mostrar=async b=>{ blob=b; zooms.hidden=true; if(urlRes) URL.revokeObjectURL(urlRes); urlRes=URL.createObjectURL(b); res.src=urlRes; res.hidden=false; video.hidden=true; camada.hidden=true; aviso.hidden=true; modo("res"); ov.querySelector(".cam-salvar").focus(); };
-  ov.querySelector(".cam-disparo").addEventListener("click",async()=>{ if(!video.videoWidth) return; const b=await compor(video,video.videoWidth,video.videoHeight,frente,zoom); parar(); mostrar(b); });
+  ov.querySelector(".cam-disparo").addEventListener("click",async()=>{ if(!video.videoWidth) return; let b=null;
+    try{ const tr=stream&&stream.getVideoTracks()[0]; if(window.ImageCapture&&tr){ const ph=await new ImageCapture(tr).takePhoto(); const bmp=await createImageBitmap(ph);
+      if(bmp.width>=video.videoWidth&&Math.abs(bmp.width/bmp.height-video.videoWidth/video.videoHeight)<0.4) b=await compor(bmp,bmp.width,bmp.height,frente,zoom); } }catch(e){ b=null; }
+    if(!b) b=await compor(video,video.videoWidth,video.videoHeight,frente,zoom); parar(); mostrar(b); });
   ov.querySelector(".cam-virar").addEventListener("click",()=>{ frente=!frente; ligar(); });
   btZoom.addEventListener("click",()=>{ usarUltra=!usarUltra; ligar(); });
   ov.querySelector(".cam-x").addEventListener("click",fechar);
