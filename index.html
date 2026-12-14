@@ -630,6 +630,7 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .cam-bt:focus-visible,.cam-disparo:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
 .cam-escolher{cursor:pointer}
 /* ---- v31: método em destaque acima das séries ---- */
+.ex.so-or .tablewrap,.ex.so-or .pc-sw,.ex.so-or .dica-pre,.ex.so-or .link-limpar,.ex.so-or .sug{display:none}
 .ex .orient{display:grid;gap:10px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--brand) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 22%,var(--line))}
 .ex .orient .or-b{display:grid;gap:4px;min-width:0}
 .ex .orient .or-b + .or-b{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--brand) 18%,var(--line))}
@@ -1643,18 +1644,26 @@ const ESC_DORM=[[1,"1 · Muito dolorido"],[2,"2 · Dor ou rigidez maior que o no
 const ESC_EST=[[1,"1 · Muito estressado"],[2,"2 · Estressado"],[3,"3 · Normal"],[4,"4 · Relaxado"],[5,"5 · Muito relaxado"]];
 const ESC_HUM=[[1,"1 · Muito irritado, triste ou pra baixo"],[2,"2 · Irritado, sem paciência"],[3,"3 · Menos animado que o normal"],[4,"4 · Bom humor"],[5,"5 · Muito positivo"]];
 const ESC_DOR=[[0,"0 · Sem dor"],[1,"1"],[2,"2 · Leve"],[3,"3"],[4,"4 · Moderada"],[5,"5"],[6,"6 · Forte"],[7,"7"],[8,"8 · Muito forte"],[9,"9"],[10,"10 · Pior dor imaginável"]];
+// v43: regras só de alguns alunos (nome igual ao da planilha de alunos)
+const REGRAS_ALUNO={
+  "Aluno 9":{ semanas:4, soOrientacao:["bicicletaergometrica","caminhadanaesteira"], aPartir:{"caminhadanaesteira":3} }
+};
+const regraAluno=()=>REGRAS_ALUNO[ALUNO]||{};
+const exSoOrientacao=e=>(regraAluno().soOrientacao||[]).includes(norm(e.ex));
+const exVisivel=(e,w)=>{ const a=(regraAluno().aPartir||{})[norm(e.ex)]; return !a||w>=a; };
 function renderTreino(){
   if(!TREINOS.length){ $("#tr-titulo").textContent="Treino"; $("#tr-sub").textContent="Nenhum treino montado na planilha ainda."; ["#tr-treinos","#tr-semanas","#tr-sessao","#tr-lista"].forEach(s=>$(s).innerHTML=""); $("#tr-legenda").hidden=true; return; }
   if(!TREINOS.includes(TR_T)){ TR_T=treinoPadrao(); TR_W=semanaPadrao(); }
   if(!TR_W) TR_W=semanaPadrao();
+  { const mx=regraAluno().semanas; if(mx&&TR_W>mx) TR_W=mx; }
   SUJO=false;
   const A=ALUNOS[ALUNO]; const obj=A.aluno&&A.aluno.objetivo;
   $("#tr-titulo").textContent=`Treino ${TR_T}`;
-  const lista=EXT.ex.filter(e=>e.t===TR_T);
+  const lista=EXT.ex.filter(e=>e.t===TR_T&&exVisivel(e,TR_W));
   $("#tr-sub").textContent=`${lista.length} exercícios${obj?" · objetivo: "+obj:""}`;
   $("#tr-treinos").innerHTML=TREINOS.map(t=>{const f=treinoFeito(t,TR_W);
     return `<button type="button" class="chip-b${f?" feito":""}" data-t="${t}" aria-pressed="${t===TR_T}" aria-label="Treino ${t}${f?", concluído na semana "+TR_W:""}">${f?'<span class="ok-ic" aria-hidden="true">✓</span>':""}${t}</button>`;}).join("");
-  $("#tr-semanas").innerHTML=Array.from({length:12},(_,i)=>i+1).map(w=>{const d=dataDe(TR_T,w), comp=semanaCompleta(w);
+  $("#tr-semanas").innerHTML=Array.from({length:regraAluno().semanas||12},(_,i)=>i+1).map(w=>{const d=dataDe(TR_T,w), comp=semanaCompleta(w);
     if(comp) return `<button type="button" class="chip-b completa" data-w="${w}" aria-pressed="${w===TR_W}" aria-label="Semana ${w}, concluída">✓ S${w}<small>concluída</small></button>`;
     return `<button type="button" class="chip-b${temAlgo(TR_T,w)?" tem":""}" data-w="${w}" aria-pressed="${w===TR_W}" aria-label="Semana ${w}${d?", "+fmtDL(d):""}">S${w}<small>${d?fmtD(d):"–"}</small></button>`;}).join("");
   const trocar=fn=>()=>{ salvarPendentesJa(); fn(); };
@@ -1798,6 +1807,7 @@ function renderTreino(){
     const metSem=(e.p&&e.p[TR_W]&&e.p[TR_W].met)||"";
     const descs=descMetodo(metodo);
     const metCurto=metodo.length<=40&&!/\n/.test(metodo);
+    const soOr=exSoOrientacao(e);
     const notaSem=metSem&&norm(metSem)!==norm(metodo)&&!descs.some(([,d])=>d&&norm(d)===norm(metSem))?metSem:"";
     const repsPre=primeiroNum(pw.reps);
     const pc=ehPC(e);
@@ -1815,8 +1825,8 @@ function renderTreino(){
     const sug=sugestaoCarga(e,TR_W), pr=recordeNaSemana(e,TR_W), semFeita=treinoFeito(TR_T,TR_W)&&!(CRON&&CRON.aluno===ALUNO&&CRON.treino===TR_T&&CRON.semana===TR_W);
     const presc=[[pw.reps,"repetições"],[pw.int,"intervalo"],[vl!=null?num(vl):"","volume load"]].filter(([v])=>v!=null&&v!=="");
     const temMet=!!(metodo||descs.some(([,d])=>d)||notaSem);
-    return `<article class="ex${pc?" pc":""}" data-i="${EXT.ex.indexOf(e)}"><header><span class="num">${rotulo||i+1}</span><div style="min-width:0"><h3>${e.ex}${pr?' <span class="pr" title="Maior carga já registrada neste exercício">🏆 Recorde</span>':""}</h3><div class="tags">${e.g.filter(g=>g!=="Não classificado").map(g=>`<span class="tag">${g}</span>`).join("")}</div></div></header>
-      ${sug&&!semFeita?`<p class="sug sug-${sug.tipo}"><b>${sug.tipo==="sobe"?"↑ Sugestão de carga":"Sugestão de carga"}:</b> ${sug.txt}</p>`:""}
+    return `<article class="ex${pc?" pc":""}${soOr?" so-or":""}" data-i="${EXT.ex.indexOf(e)}"><header><span class="num">${rotulo||i+1}</span><div style="min-width:0"><h3>${e.ex}${pr?' <span class="pr" title="Maior carga já registrada neste exercício">🏆 Recorde</span>':""}</h3><div class="tags">${e.g.filter(g=>g!=="Não classificado").map(g=>`<span class="tag">${g}</span>`).join("")}</div></div></header>
+      ${sug&&!semFeita&&!soOr?`<p class="sug sug-${sug.tipo}"><b>${sug.tipo==="sobe"?"↑ Sugestão de carga":"Sugestão de carga"}:</b> ${sug.txt}</p>`:""}
       ${presc.length?`<div class="presc">${presc.map(([v,r])=>`<div><b>${esc(String(v))}</b><span>${r}</span></div>`).join("")}</div>`:""}
       ${!ed&&temMet?`<div class="orient">
         ${metodo||descs.some(([,d])=>d)?`<div class="or-b"><span class="or-l">Método de treino</span>${metodo?(metCurto?`<p class="or-nome">${esc(metodo)}</p>`:`<p class="or-txt">${esc(metodo)}</p>`):""}${descs.filter(([,d])=>d&&norm(d)!==norm(metodo)).map(([n,d])=>`<p class="or-txt">${descs.length>1?`<b>${esc(n)}:</b> `:""}${esc(d)}</p>`).join("")}</div>`:""}
@@ -2633,7 +2643,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261213214604";
+const APP_VER="20261213214930";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
