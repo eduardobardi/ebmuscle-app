@@ -701,6 +701,52 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 @media (min-width:720px){.reg-form .blocos{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.reg-form .bl:first-child{grid-row:span 2}}
 /* ---- v18: CMJ fora ---- */
 .panel:has(#c-semj){display:none}
+
+/* v40: avaliação inicial da dor */
+#avd{display:grid;gap:14px}
+#avd .avd-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}
+#avd .avd-card h2{margin:0;font-size:18px}
+#avd .avd-step{margin:0;color:var(--brand-ink);font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#avd .avd-info{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+#avd .avd-info b{color:var(--ink)}
+#avd .avd-q{display:grid;gap:6px;margin:8px 0 0;font-weight:600;font-size:14.5px;color:var(--ink)}
+#avd .avd-q span{font-weight:400;font-size:12.5px;color:var(--muted)}
+#avd input[type=text],#avd input[type=date],#avd textarea{font:inherit;font-weight:400;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+#avd textarea{resize:vertical;min-height:58px}
+#avd .avd-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#avd .avd-esc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+#avd .avd-esc button{all:unset;cursor:pointer;text-align:center;color:#fff;font-weight:700;font-size:15px;padding:11px 0;border-radius:8px;border:2px solid transparent}
+#avd .avd-esc button.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--surface);transform:scale(1.07)}
+#avd .avd-lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+#avd .avd-faces{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:28px}
+#avd .avd-faces span{display:block;font-size:11px;color:var(--muted)}
+#avd .avd-ops{display:flex;flex-wrap:wrap;gap:8px}
+#avd .avd-ops button{all:unset;cursor:pointer;font-size:14px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink)}
+#avd .avd-ops button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#avd .avd-sn{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+#avd .avd-sn .b{display:flex;gap:6px}
+#avd .avd-sn button{all:unset;cursor:pointer;text-align:center;width:60px;padding:8px 0;border-radius:8px;border:1.5px solid var(--line);font-size:14px}
+#avd .avd-sn button.on.s{background:#B54B3F;color:#fff;border-color:#B54B3F}
+#avd .avd-sn button.on.n{background:var(--brand-ink);color:#fff;border-color:var(--brand-ink)}
+#avd .avd-defs{display:grid;gap:8px}
+#avd .avd-def{border:1.5px solid var(--line);border-radius:10px;padding:11px;cursor:pointer}
+#avd .avd-def.on{border-color:var(--ink);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--ink)}
+#avd .avd-def h4{margin:0 0 3px;font-size:14.5px}
+#avd .avd-def p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+#avd .avd-res{background:var(--bar);color:var(--bar-fg);border-radius:10px;padding:11px 13px;font-size:14px}
+#avd .avd-res b{color:var(--brand)}
+#avd .avd-body{width:100%;max-width:300px;display:block;margin:4px auto 0}
+#avd .avd-body [data-r]{fill:var(--surface-2);stroke:var(--muted);stroke-width:1.2;cursor:pointer}
+#avd .avd-body [data-r].on{fill:#C0553F}
+#avd .avd-regs{text-align:center;font-size:12.5px;color:var(--muted);margin:0}
+#avd .avd-out{white-space:pre-wrap;font-family:inherit;font-size:13.5px;background:var(--surface-2);padding:12px;border-radius:8px;margin:0}
+#avd .avd-bar{position:sticky;bottom:8px;display:flex;gap:10px;justify-content:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;z-index:5}
+#avd .avd-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#avd .avd-st{font-size:12.5px;color:var(--muted)}
+#avd .avd-lista{display:grid;gap:8px}
+#avd .avd-item{all:unset;cursor:pointer;display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+#avd .avd-item span{font-size:13.5px;color:var(--ink-2)}#avd .avd-item small{font-size:12px;color:var(--muted)}
+@media (max-width:600px){#avd .avd-row{grid-template-columns:1fr}#avd .avd-defs{grid-template-columns:1fr!important}#avd .avd-esc button{font-size:13px;padding:9px 0}}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -730,6 +776,7 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
       <button role="tab" id="t-resumo" aria-selected="false" data-v="resumo">Resumo</button>
       <button role="tab" id="t-cargas" aria-selected="false" data-v="cargas">Cargas</button>
       <button role="tab" id="t-esforco" aria-selected="false" data-v="esforco"><span class="lg">Esforço e recuperação</span><span class="sm">Esforço</span></button>
+      <button role="tab" id="t-avdor" class="so-treinador" aria-selected="false" data-v="avdor"><span class="lg">Avaliação da dor</span><span class="sm">Dor</span></button>
     </nav>
   </div>
 </div>
@@ -810,6 +857,10 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
     <div><h1>Cardio</h1><p class="sub">Registre o cardio que você fez: tipo, tempo e intensidade. Ele entra na sua carga de treino.</p></div>
     <div id="cardio-box" style="display:grid;gap:16px"></div>
   </div>
+</section>
+
+<section data-view="avdor" hidden>
+  <div id="avd"></div>
 </section>
 
 <section data-view="resumo" hidden>
@@ -2650,7 +2701,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261214095813";
+const APP_VER="20261217060000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -2966,6 +3017,207 @@ const _renderAllReorg=renderAll;
 renderAll=function(){ _renderAllReorg(); if(!NA_HOME) renderResumo(); };
 
 new MutationObserver(()=>{ if(!NA_HOME&&view==="resumo") renderResumo(); }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+// ---- v40: avaliação inicial da dor (aba só do treinador; grava na aba "Avaliação da dor" da planilha do aluno) ----
+const AVD_SEV=[["bpi_pior","Pior dor nas últimas 24 horas"],["bpi_fraca","Dor mais fraca nas últimas 24 horas"],["bpi_media","Dor em média"],["bpi_agora","Dor agora"]];
+const AVD_INT=[["i_atividade","Atividade geral"],["i_humor","Humor"],["i_caminhar","Habilidade de caminhar"],["i_trabalho","Trabalho (dentro e fora de casa)"],["i_relac","Relacionamento com outras pessoas"],["i_sono","Sono"],["i_vida","Habilidade de aproveitar a vida"]];
+const AVD_DN1=[["dn_queimacao","Queimação"],["dn_frio","Sensação de frio dolorosa"],["dn_choque","Choque elétrico"]];
+const AVD_DN2=[["dn_formig","Formigamento"],["dn_alfinete","Alfinetada e agulhada"],["dn_adormec","Adormecimento"],["dn_coceira","Coceira"]];
+const AVD_DN=AVD_DN1.concat(AVD_DN2);
+const AVD_RF=[["rf_forca","Perda de força nova em braço ou perna"],["rf_sela","Dormência na virilha e no períneo (região da sela)"],["rf_esfinc","Alteração urinária ou intestinal nova"],["rf_noite","Dor noturna que não alivia com nenhuma posição"],["rf_febre","Febre ou perda de peso sem explicação"],["rf_crise","Crise recente de doença inflamatória (ex.: espondilite, artrite)"]];
+const AVD_PERG=[
+  ["inicio","1. Quando começou a dor?","tempo de ocorrência"],
+  ["local","2. Onde é a dor?","localização (marque também no mapa do BPI)"],
+  ["intensidade","3. Qual a intensidade da dor?","pior e melhor momento da última semana"],
+  ["melhora","4. O que melhora a dor?","fatores de melhora"],
+  ["piora","5. O que piora a dor?","fatores de piora"],
+  ["desencadeia","6. O que desencadeia a dor?","fatores desencadeantes"],
+  ["descricao","7. Como você descreveria essa dor?","anote nas palavras do aluno (pontada, peso, queimação, choque...) e use as mesmas palavras nas reavaliações"]];
+const AVD_REG=[["Cabeça","circle",100,24,18],["Cervical","rect",90,42,20,14],["Ombro direito","rect",56,56,26,18],["Ombro esquerdo","rect",118,56,26,18],["Tórax / dorsal","rect",82,56,36,48],["Lombar","rect",82,106,36,28],["Braço direito","rect",48,76,16,62],["Braço esquerdo","rect",136,76,16,62],["Mão/punho direito","rect",44,140,18,22],["Mão/punho esquerdo","rect",138,140,18,22],["Quadril / glúteo","rect",80,136,40,22],["Coxa direita","rect",80,160,18,52],["Coxa esquerda","rect",102,160,18,52],["Joelho direito","rect",80,214,18,16],["Joelho esquerdo","rect",102,214,18,16],["Perna/pé direito","rect",80,232,18,56],["Perna/pé esquerdo","rect",102,232,18,56]];
+const AVD_COR=["#5B8F4E","#6E9A4F","#88A850","#A0C070","#C8C560","#E2B84F","#E39A45","#DD7A3E","#D25E3A","#C44434","#A8302C"];
+let AVD={aluno:null,lista:null,carregando:false,erro:"",d:null,id:null,msg:"",salvando:false};
+const avdKey=()=>"eb_avd_"+ALUNO;
+const avdNovo=()=>({nome:ALUNO||"",data:new Date().toLocaleDateString("sv-SE"),regioes:[],mecanismo:[],causa_me:[]});
+function avdGuardar(){ try{ guardar.set(avdKey(),JSON.stringify({id:AVD.id,d:AVD.d})); }catch(e){} }
+async function avdCarregar(){
+  AVD.carregando=true; AVD.erro="";
+  try{ const r=await api({acao:"avaliacoesDor",token:TOKEN,nome:ALUNO}); AVD.lista=(r.lista||[]).sort((a,b)=>a.data<b.data?1:-1); }
+  catch(e){ if(e&&e.erro==="sessao"){sairDoApp();return;} AVD.lista=[]; AVD.erro=e&&e.erro==="acao_invalida"?"O servidor ainda não tem a avaliação da dor. Atualize o Apps Script (Nova versão).":msgDe(e); }
+  AVD.carregando=false; if(view==="avdor"&&!AVD.d) renderAvDor(true);
+}
+const avdNum=k=>typeof AVD.d[k]==="number"?AVD.d[k]:null;
+const avdMedia=ks=>{ const v=ks.map(avdNum); return v.every(x=>x!==null)?v.reduce((a,x)=>a+x,0)/v.length:null; };
+const avdF=v=>v==null?"·":String(Math.round(v*10)/10).replace(".",",");
+function avdEscala(k){ return `<div class="avd-esc" data-s="${k}">${AVD_COR.map((c,i)=>`<button type="button" style="background:${c}" data-n="${i}">${i}</button>`).join("")}</div>`; }
+function avdOpts(k,ops,multi){ return `<div class="avd-ops" data-${multi?"m":"o"}="${k}">${ops.map(o=>`<button type="button">${esc(o)}</button>`).join("")}</div>`; }
+function avdSN(lista){ return lista.map(([k,t])=>`<div class="avd-sn" data-y="${k}"><span>${t}</span><span class="b"><button type="button" class="s">Sim</button><button type="button" class="n">Não</button></span></div>`).join(""); }
+function avdDefs(k,defs,cols){ return `<div class="avd-defs" data-d="${k}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${defs.map(([t,p])=>`<div class="avd-def" role="button" tabindex="0" data-t="${esc(t)}"><h4>${t}</h4><p>${p}</p></div>`).join("")}</div>`; }
+const avdInfo=t=>`<div class="avd-info">${t}</div>`;
+const avdTxt=(k,t,h)=>`<label class="avd-q">${t}${h?` <span>${h}</span>`:""}<textarea data-k="${k}" rows="2"></textarea></label>`;
+function avdBody(){
+  return `<svg class="avd-body" viewBox="0 0 200 300" role="group" aria-label="Mapa da dor">${AVD_REG.map(r=>r[1]==="circle"?`<circle data-r="${r[0]}" cx="${r[2]}" cy="${r[3]}" r="${r[4]}"><title>${r[0]}</title></circle>`:`<rect data-r="${r[0]}" x="${r[2]}" y="${r[3]}" width="${r[4]}" height="${r[5]}" rx="7"><title>${r[0]}</title></rect>`).join("")}</svg><p class="avd-regs" id="avd-regs"></p>`;
+}
+function avdForm(){
+  return `
+  <div class="avd-top"><button type="button" class="btn ghost" id="avd-voltar">← Avaliações</button><span class="avd-st" id="avd-st"></span></div>
+  <article class="avd-card"><p class="avd-step">Identificação</p><h2>Aluno</h2>
+    <div class="avd-row"><label class="avd-q">Nome<input type="text" data-k="nome"></label><label class="avd-q">Data<input type="date" data-k="data"></label></div>
+    ${avdInfo("<b>Antes de começar:</b> acolha, acredite na queixa e descreva a dor com as palavras do aluno. A queixa verbal é o padrão-ouro da avaliação da dor.")}
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 1 · antes do aquecimento</p><h2>EVA · dor agora</h2>
+    ${avdInfo("<b>Escala visual numérica (0 a 10).</b> \"De 0 a 10, sendo 0 nenhuma dor e 10 a pior dor imaginável, quanto está a sua dor agora?\" Escalas unidimensionais medem só a intensidade e mostram a dor naquele momento.")}
+    ${avdEscala("eva_antes")}<div class="avd-lab"><span>sem dor</span><span>moderada</span><span>pior dor imaginável</span></div>
+    <div class="avd-faces"><div>😀<span>0</span></div><div>🙂<span>2</span></div><div>😐<span>4</span></div><div>🙁<span>6</span></div><div>😣<span>8</span></div><div>😫<span>10</span></div></div>
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 2 · na bike, cerca de 10 min</p><h2>Entrevista da dor</h2>
+    ${avdInfo("Bike em ritmo leve a moderado, em que dá para conversar. Faça as perguntas enquanto o aluno pedala.")}
+    ${AVD_PERG.map(([k,t,h])=>avdTxt(k,t,h)).join("")}
+    <p class="avd-q">8. Tem algum dia em que você fica sem dor nenhuma? <span>ajuda a definir o padrão temporal</span></p>${avdOpts("dias_sem_dor",["Nunca fica sem dor","Tem dias sem dor","Não sabe"])}
+    ${avdTxt("formigamento","9. Onde formiga? Desce para braço ou perna?","pista de componente neuropático")}
+    <p class="avd-q">10. Acorda travado de manhã? Quanto tempo leva para soltar? <span>rigidez por mais de 30 min sugere componente inflamatório</span></p>${avdOpts("rigidez",["Não","Sim, menos de 30 min","Sim, mais de 30 min"])}
+    ${avdTxt("tratamentos","11. O que você já fez para a dor? O que funcionou e o que não funcionou?","")}
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 3 · logo depois do aquecimento</p><h2>EVA · dor agora</h2>
+    ${avdEscala("eva_depois")}<div class="avd-lab"><span>sem dor</span><span>moderada</span><span>pior dor imaginável</span></div>
+    <div class="avd-res" id="avd-eva"></div>
+    ${avdInfo("<b>Por que medir duas vezes:</b> se a dor cai depois do exercício, há sinal de que a modulação da dor responde ao exercício (analgesia induzida pelo exercício, uma forma ativa de modulação condicionada da dor). É uma boa mensagem de educação em dor: o movimento ajuda.")}
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 4 · sentado</p><h2>BPI · Inventário Breve de Dor</h2>
+    ${avdInfo("<b>O que é:</b> instrumento multidimensional, rápido (cerca de 5 min) e validado no Brasil. Mede a <b>intensidade</b> da dor e quanto ela <b>interfere</b> na vida, nas últimas 24 horas. Na dor crônica usamos escalas multidimensionais. Intensidade e interferência também entram na gravidade da dor crônica pela CID-11.")}
+    <p class="avd-q">Mapa da dor <span>toque nas regiões onde o aluno sente dor</span></p>${avdBody()}
+    ${AVD_SEV.map(([k,t])=>`<p class="avd-q">${t}</p>${avdEscala(k)}`).join("")}
+    ${avdTxt("bpi_trat","Que tratamentos ou medicações está usando para a dor?","")}
+    <p class="avd-q">Nas últimas 24 horas, quanto alívio esses tratamentos trouxeram?</p>${avdOpts("bpi_alivio",["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"])}
+    ${avdInfo("<b>Interferência:</b> \"Nas últimas 24 horas, quanto a dor interferiu em...\" 0 = não interferiu, 10 = interferiu completamente.")}
+    ${AVD_INT.map(([k,t])=>`<p class="avd-q">${t}</p>${avdEscala(k)}`).join("")}
+    <div class="avd-res" id="avd-bpi"></div>
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 5 · rastreio neuropático</p><h2>DN4 · parte da entrevista</h2>
+    ${avdInfo("<b>O que é:</b> questionário de rastreio de dor neuropática, validado no Brasil. A versão completa tem 10 itens (7 de entrevista e 3 de exame físico) e o corte é <b>4 ou mais em 10</b>. Sem exame físico, usa-se só a entrevista: <b>3 ou mais \"sim\" em 7</b> sugere componente neuropático.")}
+    <p class="avd-q">A dor tem uma ou mais destas características?</p>${avdSN(AVD_DN1)}
+    <p class="avd-q">Na mesma região da dor, há um ou mais destes sintomas?</p>${avdSN(AVD_DN2)}
+    <div class="avd-res" id="avd-dn"></div>
+  </article>
+  <article class="avd-card"><p class="avd-step">Segurança</p><h2>Bandeiras vermelhas</h2>
+    ${avdInfo("Sinais de alerta para patologia grave. <b>Qualquer \"sim\" novo: não treinar com carga e encaminhar ao médico.</b>")}
+    ${avdSN(AVD_RF)}
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 6 · raciocínio</p><h2>Classificação da dor</h2>
+    <p class="avd-q">Tempo</p>${avdDefs("tempo",[["Aguda","Dura ou se repete por <b>menos de 3 meses</b>. Alerta de dano potencial, geralmente com evento desencadeante identificável."],["Crônica","Dura ou se repete por <b>mais de 3 meses</b>. Pode perder o caráter de alerta, com modificações nas vias de dor periféricas e centrais."]],2)}
+    <p class="avd-q">Origem (CID-11 / IASP)</p>${avdDefs("origem",[["Dor crônica primária","A dor é a <b>doença em si</b>. Em uma ou mais regiões, por mais de 3 meses, com <b>sofrimento emocional significativo ou incapacidade</b>, e não é mais bem explicada por outra condição. Mecanismo predominante: nociplástico. Ex.: fibromialgia, lombalgia inespecífica."],["Dor crônica secundária","A dor começa como <b>sintoma de uma doença subjacente</b> e pode persistir mesmo depois de a causa ser tratada. 7 grupos: câncer, neuropática, visceral, pós-traumática ou pós-cirúrgica, cefaleia ou orofacial secundária e <b>musculoesquelética</b>."]],2)}
+    <p class="avd-q">Se musculoesquelética secundária, qual a causa? <span>pode marcar mais de uma</span></p>${avdOpts("causa_me",["Inflamação persistente (ex.: espondilite, artrite)","Alterações estruturais (ex.: hérnias, artrose, tendinopatias)","Doença do sistema nervoso (ex.: rigidez no Parkinson)"],true)}
+    <p class="avd-q">Padrão temporal <span>dor crônica não significa dor todos os dias</span></p>${avdDefs("padrao",[["Contínua","A dor está <b>sempre presente</b>."],["Recorrente","Crises de dor (<b>flare-ups</b>) com <b>intervalos sem dor</b>."],["Contínua + flare-up","Dor <b>sempre presente</b>, com <b>crises de piora</b>."]],3)}
+    <p class="avd-q">Mecanismo provável (IASP) <span>pode haver mais de um: dor mista</span></p>${avdOpts("mecanismo",["Nociceptiva","Neuropática","Nociplástica"],true)}
+    ${avdInfo("<b>Nociceptiva:</b> dano real ou potencial a tecido não neural, com ativação de nociceptores (inflamatória ou mecânica).<br><b>Neuropática:</b> lesão ou doença do sistema nervoso somatossensorial (ex.: radiculopatia por hérnia). Pistas: queimação, choque, formigamento no trajeto de um nervo, DN4 positivo.<br><b>Nociplástica:</b> nocicepção alterada sem evidência clara de dano ao tecido nem lesão do sistema nervoso. Pistas: dor espalhada e desproporcional, hipersensibilidade, sono ruim, fadiga.")}
+    <p class="avd-q">Sofrimento causado pela dor (0 a 10) <span>"quanto a dor te incomoda ou te angustia?" · entra na gravidade da CID-11</span></p>${avdEscala("sofrimento")}
+    <div class="avd-res" id="avd-cls"></div>
+  </article>
+  <article class="avd-card"><p class="avd-step">Passo 7 · fechamento</p><h2>Metas e combinados</h2>
+    ${avdInfo("<b>Decisão compartilhada:</b> combine 2 ou 3 metas pessoais com o aluno. Explique a régua da dor no treino: <b>0 a 3</b> pode seguir · <b>4 a 5</b> ajusta carga ou amplitude · <b>acima de 5</b> para e avisa.")}
+    <label class="avd-q">Meta 1<input type="text" data-k="meta1"></label><label class="avd-q">Meta 2<input type="text" data-k="meta2"></label><label class="avd-q">Meta 3<input type="text" data-k="meta3"></label>
+    ${avdTxt("obs","Observações do avaliador","")}
+    ${avdInfo("<b>Para responder em casa (próxima etapa):</b> painDETECT (neuropático, autoaplicável: até 12 improvável, 13 a 18 incerto, 19 ou mais provável) e CSI · Inventário de Sensibilização Central (nociplástico, 40 ou mais sugere sensibilização central).")}
+  </article>
+  <article class="avd-card"><p class="avd-step">Resultado</p><h2>Resumo</h2><pre class="avd-out" id="avd-out"></pre></article>
+  <div class="avd-bar"><button type="button" class="btn ghost" id="avd-copiar">Copiar resumo</button><button type="button" class="btn" id="avd-salvar">Salvar na planilha</button></div>
+  <p class="msg" id="avd-msg" role="status" aria-live="polite"></p>`;
+}
+function avdMark(){
+  const box=$("#avd"); if(!box||!AVD.d) return; const d=AVD.d;
+  box.querySelectorAll("[data-s]").forEach(el=>{ const v=d[el.dataset.s]; el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",v===+b.dataset.n)); });
+  box.querySelectorAll("[data-o]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[el.dataset.o]===b.textContent)));
+  box.querySelectorAll("[data-m]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(d[el.dataset.m]||[]).includes(b.textContent))));
+  box.querySelectorAll("[data-y]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",d[el.dataset.y]===b.textContent)));
+  box.querySelectorAll("[data-d]").forEach(el=>el.querySelectorAll(".avd-def").forEach(x=>x.classList.toggle("on",d[el.dataset.d]===x.dataset.t)));
+  box.querySelectorAll(".avd-body [data-r]").forEach(r=>r.classList.toggle("on",(d.regioes||[]).includes(r.dataset.r)));
+  const rg=$("#avd-regs"); if(rg) rg.textContent=(d.regioes||[]).length?d.regioes.join(" · "):"Nenhuma região marcada";
+  avdCalc();
+}
+function avdRes(){
+  const d=AVD.d; const n=AVD_DN.filter(([k])=>d[k]==="Sim").length, nr=AVD_DN.filter(([k])=>d[k]).length;
+  return { intensidade:avdMedia(AVD_SEV.map(x=>x[0])), interferencia:avdMedia(AVD_INT.map(x=>x[0])), dn4:nr===7?n:null, dnSim:n, dnResp:nr,
+    bandeiras:AVD_RF.filter(([k])=>d[k]==="Sim").map(x=>x[1]).join("; ") };
+}
+function avdCalc(){
+  const d=AVD.d, r=avdRes(), a=avdNum("eva_antes"), b=avdNum("eva_depois");
+  const set=(id,h)=>{ const e=$(id); if(e) e.innerHTML=h; };
+  set("#avd-eva",a!==null&&b!==null?`Antes: <b>${a}</b> · Depois: <b>${b}</b> · Variação: <b>${b-a>0?"+":""}${b-a}</b> ${b<a?"(a dor caiu com o exercício)":b>a?"(a dor subiu com o exercício: observe)":"(sem mudança)"}`:"Marque a EVA antes e depois.");
+  set("#avd-bpi",`Intensidade (média dos 4 itens): <b>${avdF(r.intensidade)}</b> · Interferência (média dos 7 itens): <b>${avdF(r.interferencia)}</b>`);
+  set("#avd-dn",r.dnResp<7?`Respondidos: ${r.dnResp} de 7 · "Sim": ${r.dnSim}`:`DN4-entrevista: <b>${r.dnSim} de 7</b> → ${r.dnSim>=3?"<b>sugere componente neuropático</b>":"componente neuropático improvável"}`);
+  set("#avd-cls",`Gravidade (CID-11) · Intensidade: <b>${avdF(r.intensidade)}</b> · Sofrimento: <b>${d.sofrimento??"·"}</b> · Interferência: <b>${avdF(r.interferencia)}</b>`);
+  const o=$("#avd-out"); if(o) o.textContent=avdResumo();
+}
+function avdResumo(){
+  const d=AVD.d, r=avdRes(), v=k=>d[k]??"·", L=[];
+  L.push(`AVALIAÇÃO INICIAL DA DOR · ${d.nome||""} · ${d.data?d.data.split("-").reverse().join("/"):""}`,"");
+  L.push(`EVA antes do aquecimento: ${v("eva_antes")} · depois: ${v("eva_depois")}`,"","ENTREVISTA");
+  AVD_PERG.forEach(([k,t])=>{ if(d[k]) L.push(`${t.replace(/^\d+\.\s*/,"")} ${d[k]}`); });
+  if(d.dias_sem_dor) L.push(`Dias sem dor: ${d.dias_sem_dor}`);
+  if(d.formigamento) L.push(`Formigamento: ${d.formigamento}`);
+  if(d.rigidez) L.push(`Rigidez matinal: ${d.rigidez}`);
+  if(d.tratamentos) L.push(`Tratamentos anteriores: ${d.tratamentos}`);
+  L.push("","BPI");
+  if((d.regioes||[]).length) L.push(`Regiões: ${d.regioes.join(", ")}`);
+  L.push(`Pior ${v("bpi_pior")} · Mais fraca ${v("bpi_fraca")} · Média ${v("bpi_media")} · Agora ${v("bpi_agora")} → intensidade ${avdF(r.intensidade)}`);
+  L.push(`Interferência: ${AVD_INT.map(([k,t])=>t.split(" (")[0].toLowerCase()+" "+v(k)).join(", ")} → média ${avdF(r.interferencia)}`);
+  if(d.bpi_trat) L.push(`Tratamentos atuais: ${d.bpi_trat}`); if(d.bpi_alivio) L.push(`Alívio: ${d.bpi_alivio}`);
+  L.push("",`DN4-entrevista: ${r.dnResp<7?`${r.dnSim} "sim" em ${r.dnResp} respondidos`:`${r.dnSim} de 7 ${r.dnSim>=3?"(sugere neuropático)":"(neuropático improvável)"}`}`);
+  L.push(`Bandeiras vermelhas: ${r.bandeiras?"ATENÇÃO: "+r.bandeiras:"nenhuma marcada"}`);
+  L.push("","CLASSIFICAÇÃO",`Tempo: ${d.tempo||"·"} · Origem: ${d.origem||"·"}${(d.causa_me||[]).length?" · Causa: "+d.causa_me.join("; "):""}`);
+  L.push(`Padrão temporal: ${d.padrao||"·"} · Mecanismo: ${(d.mecanismo||[]).join(" + ")||"·"}`);
+  L.push(`Gravidade CID-11: intensidade ${avdF(r.intensidade)} · sofrimento ${v("sofrimento")} · interferência ${avdF(r.interferencia)}`);
+  const metas=["meta1","meta2","meta3"].filter(k=>d[k]); if(metas.length){ L.push("","METAS"); metas.forEach((k,i)=>L.push(`${i+1}. ${d[k]}`)); }
+  if(d.obs) L.push("",`Observações: ${d.obs}`);
+  return L.join("\n");
+}
+function avdMudou(){ avdGuardar(); avdMark(); const st=$("#avd-st"); if(st) st.textContent="Rascunho salvo neste aparelho · ainda não está na planilha"; }
+function avdLigarForm(box){
+  const d=AVD.d;
+  box.querySelectorAll("[data-k]").forEach(el=>{ const k=el.dataset.k; if(d[k]!=null) el.value=d[k]; el.addEventListener("input",()=>{ d[k]=el.value; avdGuardar(); avdCalc(); const st=$("#avd-st"); if(st) st.textContent="Rascunho salvo neste aparelho · ainda não está na planilha"; }); });
+  box.querySelectorAll("[data-s]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=el.dataset.s, n=+b.dataset.n; d[k]=d[k]===n?null:n; avdMudou(); })));
+  box.querySelectorAll("[data-o]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=el.dataset.o; d[k]=d[k]===b.textContent?null:b.textContent; avdMudou(); })));
+  box.querySelectorAll("[data-m]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=el.dataset.m; let a=d[k]||[]; a=a.includes(b.textContent)?a.filter(x=>x!==b.textContent):a.concat(b.textContent); d[k]=a; avdMudou(); })));
+  box.querySelectorAll("[data-y]").forEach(el=>el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=el.dataset.y; d[k]=d[k]===b.textContent?null:b.textContent; avdMudou(); })));
+  box.querySelectorAll("[data-d]").forEach(el=>el.querySelectorAll(".avd-def").forEach(x=>{ const f=()=>{ const k=el.dataset.d; d[k]=d[k]===x.dataset.t?null:x.dataset.t; avdMudou(); }; x.addEventListener("click",f); x.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); f(); } }); }));
+  box.querySelectorAll(".avd-body [data-r]").forEach(r=>r.addEventListener("click",()=>{ let a=d.regioes||[]; const n=r.dataset.r; a=a.includes(n)?a.filter(x=>x!==n):a.concat(n); d.regioes=a; avdMudou(); }));
+  $("#avd-voltar").addEventListener("click",()=>{ AVD.d=null; AVD.id=null; renderAvDor(true); window.scrollTo(0,0); });
+  $("#avd-copiar").addEventListener("click",async()=>{ const m=$("#avd-msg"); try{ await navigator.clipboard.writeText(avdResumo()); m.className="msg ok"; m.textContent="Resumo copiado."; }catch(e){ m.className="msg"; m.textContent="Não consegui copiar sozinho: selecione o texto do resumo e copie."; } });
+  $("#avd-salvar").addEventListener("click",async()=>{
+    const m=$("#avd-msg"), b=$("#avd-salvar"); if(AVD.salvando) return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data||"")){ m.className="msg erro"; m.textContent="Preencha a data da avaliação."; return; }
+    AVD.salvando=true; b.disabled=true; m.className="msg"; m.textContent="Salvando na planilha...";
+    if(!AVD.id) AVD.id="av"+Date.now().toString(36);
+    const r=avdRes();
+    try{
+      await api({acao:"salvarAvaliacaoDor",token:TOKEN,nome:ALUNO,id:AVD.id,dados:d,res:{intensidade:r.intensidade,interferencia:r.interferencia,dn4:r.dn4,bandeiras:r.bandeiras},resumo:avdResumo()});
+      try{ guardar.del(avdKey()); }catch(e){}
+      m.className="msg ok"; m.textContent="Avaliação salva na planilha do aluno (aba \"Avaliação da dor\")."; const st=$("#avd-st"); if(st) st.textContent="Salva na planilha";
+      AVD.lista=null; avdCarregar();
+    }catch(e){ if(e&&e.erro==="sessao"){sairDoApp();return;} m.className="msg erro"; m.textContent=e&&e.erro==="acao_invalida"?"O servidor ainda não tem a avaliação da dor. O rascunho continua salvo neste aparelho.":msgDe(e)+" O rascunho continua salvo neste aparelho."; }
+    AVD.salvando=false; b.disabled=false;
+  });
+}
+function renderAvDor(forcar){
+  const box=$("#avd"); if(!box) return;
+  // não redesenha o formulário aberto (evita perder o foco enquanto digita); só atualiza as marcações
+  if(!forcar&&AVD.d&&AVD.aluno===ALUNO&&$("#avd-out")){ avdMark(); return; }
+  if(AVD.aluno!==ALUNO){
+    AVD={aluno:ALUNO,lista:null,carregando:false,erro:"",d:null,id:null,msg:"",salvando:false};
+    try{ const r=JSON.parse(guardar.get(avdKey())||"null"); if(r&&r.d){ AVD.d=r.d; AVD.id=r.id||null; } }catch(e){}
+  }
+  if(AVD.lista===null&&!AVD.carregando) avdCarregar();
+  if(AVD.d){ box.innerHTML=avdForm(); avdLigarForm(box); avdMark(); const st=$("#avd-st"); if(st) st.textContent=AVD.id?"Avaliação já salva · as mudanças atualizam a mesma linha":"Avaliação nova"; return; }
+  const lista=AVD.lista||[];
+  box.innerHTML=`
+    <div><h1>Avaliação inicial da dor</h1><p class="sub">Para alunos com dor: entrevista, EVA, BPI, DN4, bandeiras vermelhas e classificação da dor crônica (CID-11 / IASP). Fica salva na planilha do aluno, na aba "Avaliação da dor". Só você vê esta aba.</p></div>
+    <button type="button" class="btn" id="avd-nova">+ Nova avaliação</button>
+    ${AVD.erro?`<p class="msg erro">${esc(AVD.erro)}</p>`:""}
+    <div class="avd-lista">${AVD.carregando&&AVD.lista===null?`<p class="sub">Carregando avaliações...</p>`:lista.length?lista.map((a,i)=>{ const dd=a.dados||{}; return `<button type="button" class="avd-item" data-i="${i}"><b>${a.data?esc(a.data.split("-").reverse().join("/")):"sem data"}</b><span>${esc([dd.padrao,dd.origem,(dd.mecanismo||[]).join(" + ")].filter(Boolean).join(" · ")||"Avaliação da dor")}</span><small>EVA ${dd.eva_antes??"·"} → ${dd.eva_depois??"·"} · abrir</small></button>`; }).join(""):`<p class="sub">Nenhuma avaliação salva ainda para ${esc(ALUNO||"este aluno")}.</p>`}</div>`;
+  $("#avd-nova").addEventListener("click",()=>{ AVD.d=avdNovo(); AVD.id=null; avdGuardar(); renderAvDor(true); window.scrollTo(0,0); });
+  box.querySelectorAll(".avd-item").forEach(b=>b.addEventListener("click",()=>{ const a=lista[+b.dataset.i]; AVD.d=Object.assign(avdNovo(),a.dados||{}); AVD.id=a.id; renderAvDor(true); window.scrollTo(0,0); }));
+}
+const _renderAllAvd=renderAll;
+renderAll=function(){ _renderAllAvd(); if(!NA_HOME&&view==="avdor"){ if(document.body.classList.contains("visao-aluno")){ show("treino"); return; } renderAvDor(); } };
 
 iniciar();
 
