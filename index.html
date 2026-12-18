@@ -1993,6 +1993,7 @@ function agendarAuto(chave,ms,payload,ui){
   const it=AUTO.pend.get(chave)||{tentativas:0};
   AUTO.ger++;
   aplicarLocal(payload);
+  if(it.payload&&it.payload.encerrou&&!it.rodando&&!payload.encerrou) payload=Object.assign({},payload,{encerrou:true}); // não perde o aviso de "encerrou o treino"
   clearTimeout(it.t); it.payload=payload; it.ui=ui; it.versao=(it.versao||0)+1;
   it.t=setTimeout(()=>rodarAuto(chave),ms);
   AUTO.pend.set(chave,it);
@@ -2178,9 +2179,9 @@ function renderPush(){
   const el=$("#tr-push"); if(!el) return; let h="";
   try{
     const dispensou=guardar.get("eb_push_nao");
-    if(EU&&(!EU.treinador||/^eduardo/i.test(ALUNO||""))&&!dispensou&&!(window.Notification&&Notification.permission==="denied")&&!(window.Notification&&Notification.permission==="granted"&&guardar.get("eb_push_ok"))){
+    if(EU&&!dispensou&&!(window.Notification&&Notification.permission==="denied")&&!(window.Notification&&Notification.permission==="granted"&&guardar.get("eb_push_ok"))){
       if(ehIOS()&&!telaInicial()) h=`<div class="push-card"><div><b>Lembretes do treino</b><span>No iPhone, os avisos só chegam com o app na tela inicial: toque em Compartilhar e depois em "Adicionar à Tela de Início".</span></div><div class="acoes"><button type="button" class="btn ghost" data-push="nao">Ok</button></div></div>`;
-      else if(pushSuporta()) h=`<div class="push-card"><div><b>Lembretes do treino</b><span>Aviso quando faltar a PSE ou quando passar dias sem treinar.</span></div><div class="acoes"><button type="button" class="btn ghost" data-push="nao">Agora não</button><button type="button" class="btn" data-push="sim">Ativar</button></div></div>`;
+      else if(pushSuporta()) h=`<div class="push-card"><div><b>Lembretes do treino</b><span>${EU.treinador?"Aviso no celular quando um aluno encerrar o treino.":"Aviso quando faltar a PSE ou quando passar dias sem treinar."}</span></div><div class="acoes"><button type="button" class="btn ghost" data-push="nao">Agora não</button><button type="button" class="btn" data-push="sim">Ativar</button></div></div>`;
     }
   }catch(e){}
   el.innerHTML=h; el.hidden=!h;
@@ -2245,7 +2246,7 @@ function renderCron(){
     if(min>240){ $("#s-msg").className="msg erro"; $("#s-msg").textContent=`O cronômetro marcou ${min} minutos. Parece que ficou ligado depois do treino: ajuste a duração e toque em Salvar.`; return; }
     guardar.set("eb_fim",JSON.stringify({aluno:c.aluno,treino:c.treino,semana:c.semana,inicio:c.inicio,min,ts:Date.now()}));
     const s0=sessaoDe(c.treino,c.semana)||{};
-    agendarAuto("s|"+c.treino+"|"+c.semana,0,{acao:"salvarSessao",token:TOKEN,nome:ALUNO,treino:c.treino,semana:c.semana,sessao:sessaoComo(c.treino,c.semana,{dur:String(min),data:s0.data||new Date(c.inicio).toLocaleDateString("sv-SE")})},{msg:()=>$("#s-msg")});
+    agendarAuto("s|"+c.treino+"|"+c.semana,0,{acao:"salvarSessao",token:TOKEN,nome:ALUNO,treino:c.treino,semana:c.semana,sessao:sessaoComo(c.treino,c.semana,{dur:String(min),data:s0.data||new Date(c.inicio).toLocaleDateString("sv-SE")}),encerrou:true},{msg:()=>$("#s-msg")});
     renderTreino();
     abrirFimTreino(c.treino,c.semana,min);
   });
@@ -2763,7 +2764,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218132006";
+const APP_VER="20261218133656";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
