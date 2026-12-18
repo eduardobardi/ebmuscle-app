@@ -2656,12 +2656,14 @@ function analisarBarra(track,mPorPx,excPrimeiro){
   const F=fasesDoSinal(T,h,Math.max(.03,.3*faixaT));
   const ups=F.map((f,k)=>({f,k})).filter(o=>o.f.sobe); if(!ups.length) return {erro:"Não consegui contar as repetições pela barra. Confira se a anilha aparece de lado o tempo todo e se o trecho tem a série inteira."};
   const med=ups.map(o=>o.f.amp).sort((a,b)=>a-b)[Math.floor(ups.length/2)];
-  const R=ups.filter(o=>o.f.amp>=.5*med).map(({f,k})=>{
+  // a série começa embaixo (terra, stiff do chão): cada subida faz par com a descida SEGUINTE; começa em cima (agachamento, supino): com a ANTERIOR
+  const validas=ups.filter(o=>o.f.amp>=.5*med), comecaEmbaixo=validas.length&&!F.slice(0,validas[0].k).some(f=>!f.sobe&&f.amp>=.5*med);
+  const R=validas.map(({f,k})=>{
     const ant=F[k-1]&&!F[k-1].sobe&&F[k-1].amp>=.5*med?F[k-1]:null, seg=F[k+1]&&!F[k+1].sobe&&F[k+1].amp>=.5*med?F[k+1]:null;
-    const e=ant||seg; // descida desta repetição
+    const e=comecaEmbaixo?seg:ant; // descida desta repetição (cada descida entra em uma repetição só)
     let pico=0; for(let i=f.a+2;i<=f.b;i++){ const dt=T[i]-T[i-2]; if(dt>0) pico=Math.max(pico,(h[i]-h[i-2])/dt); }
     const i0=Math.min(f.a,e?e.a:f.a), i1=Math.max(f.b,e?e.b:f.b), xs=x.slice(i0,i1+1);
-    return {ini:TR[i0],meio:TR[ant?f.a:f.b],fim:TR[i1],cIni:TR[f.i5],cFim:TR[f.i95],conc:f.dt,exc:e?e.dt:null,velC:.96*f.amp/f.dt,velE:e?.96*e.amp/e.dt:null,pico,rom:f.amp*100,desvio:(Math.max(...xs)-Math.min(...xs))*100};
+    return {ini:TR[i0],meio:TR[comecaEmbaixo?f.b:f.a],fim:TR[i1],cIni:TR[f.i5],cFim:TR[f.i95],conc:f.dt,exc:e?e.dt:null,velC:.96*f.amp/f.dt,velE:e?.96*e.amp/e.dt:null,pico,rom:f.amp*100,desvio:(Math.max(...xs)-Math.min(...xs))*100};
   });
   const vs=R.map(r=>r.velC);
   return {modo:"barra",reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc).filter(v=>v!=null)),vMedia:vidMedia(vs),
@@ -3667,7 +3669,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218203740";
+const APP_VER="20261218204833";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
