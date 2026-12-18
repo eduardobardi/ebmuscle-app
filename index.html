@@ -2784,6 +2784,8 @@ function marcarAnilha(arquivo,meta){
   sl.addEventListener("input",desenhar);
   $("#an-ok").addEventListener("click",()=>{ meta.anCentro=[c[0]/cv.width,c[1]/cv.height]; meta.anRaio=+sl.value/100; URL.revokeObjectURL(url); processarVideo(arquivo,meta); });
 }
+// vídeos gravados pelo navegador (webm) às vezes chegam sem duração: força o navegador a descobrir
+async function garantirDuracao(v){ if(isFinite(v.duration)&&v.duration>0) return; await new Promise(ok=>{ const f=()=>{ v.removeEventListener("durationchange",f); ok(); }; v.addEventListener("durationchange",f); v.currentTime=1e7; setTimeout(ok,3000); }); v.currentTime=0; await new Promise(ok=>{ v.onseeked=ok; setTimeout(ok,1500); }); }
 function vidTipoGravacao(){ const t=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]; return window.MediaRecorder?t.find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } })||"":""; }
 async function processarVideo(arquivo,meta){
   const barra=meta.modo==="barra";
@@ -2794,6 +2796,7 @@ async function processarVideo(arquivo,meta){
   const url=URL.createObjectURL(arquivo); v.src=url;
   try{
     await new Promise((ok,er)=>{ v.onloadedmetadata=ok; v.onerror=()=>er(new Error("formato")); });
+    await garantirDuracao(v);
     const ini=meta.ini||0, fimT=Math.min(v.duration,meta.fim||v.duration);
     if(!(v.duration>0)) throw {msg:"Não consegui abrir este vídeo."};
     if(fimT-ini>62) throw {msg:"O trecho tem mais de 60 segundos. Escolha só a série."};
@@ -2854,7 +2857,7 @@ async function processarVideo(arquivo,meta){
     let a; const trackN=track.map(q=>({tr:q.tr,x:q.x/bw,y:q.y/bh}));
     if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro);
       if(!a.erro){ const y0=Math.max(...track.map(q=>q.y)); a.sinal=track.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx;
-        a.anRaio=meta.anRaio; try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
+        a.anRaio=meta.anRaio; a.anilha=meta.anilha; try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
     else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,null); }catch(e){ console.error(e); } } }
     if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
     mostrarResultado({blob,frames,track:barra?trackN:null,a,meta,novo:true,asp});
@@ -2939,7 +2942,8 @@ function mostrarResultado(o){
       <h3 class="vid-sub">Velocidade e tempo</h3>${tabelaReps(a)}
       <div class="vid-bts"><button type="button" class="btn ghost" id="vr-rel">Gerar relatório (imagem)</button>${o.novo?`<button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="vr-salvar">Salvar no app</button>`:""}</div>
       <p class="sub" id="vr-msg" role="status"></p>
-      ${!o.novo&&o.podeApagar?`<div class="vid-bts"><button type="button" class="link-btn" id="vr-apagar">Apagar este vídeo</button></div>`:""}</div>`);
+      ${!o.novo?`<div class="vid-bts">${o.podeApagar?`<button type="button" class="link-btn" id="vr-apagar">Apagar este vídeo</button>`:""}<button type="button" class="btn" id="vr-rean">Reanalisar com a versão nova</button></div>
+        <p class="sub vid-nota">Vídeos salvos guardam a análise do dia em que foram enviados. "Reanalisar" refaz tudo com a versão atual do app e substitui a análise antiga.</p>`:""}</div>`);
   const v=$("#vr-v"), cv=$("#vr-c"), g=cv.getContext("2d"), fr=(o.frames||[]).filter(f=>f.p||true), gcv=$("#vr-g"), fx=$("#vr-fant");
   const pintar=()=>{ const dp=devicePixelRatio||1, ew=v.clientWidth, eh=v.clientHeight; cv.width=ew*dp; cv.height=eh*dp; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
     const t=v.currentTime; atualizarLive(o,t); if(gcv) desenharPainel(gcv,o,t);
@@ -2960,6 +2964,11 @@ function mostrarResultado(o){
       if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Análise de execução"}); msg.textContent=""; }catch(e){ msg.textContent=""; } }
       else { const u=URL.createObjectURL(png); const l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent="Relatório baixado."; }
     }catch(e){ console.error(e); msg.textContent="Não consegui montar o relatório."; } b.disabled=false; });
+  const rb=$("#vr-rean"); if(rb) rb.addEventListener("click",()=>{ v.pause();
+    const m={ex:meta.ex,treino:meta.treino||"",semana:meta.semana,kg:meta.kg!=null?String(meta.kg):"",data:meta.data,excPrimeiro:vidComecaExc(meta.ex),modo:a.modo==="barra"?"barra":"corpo",anilha:a.anilha||.45,
+      altura:+(guardar.get("eb_alt_"+ALUNO)||0)||null,ini:0.3,fim:0,substitui:o.id}; // 0,3 s: pula os primeiros quadros (às vezes pretos) do vídeo gravado
+    const arq=new File([o.blob],"video."+(/mp4/.test(o.blob.type)?"mp4":"webm"),{type:o.blob.type});
+    if(m.modo==="barra") marcarAnilha(arq,m); else processarVideo(arq,m); });
   const ap=$("#vr-apagar"); if(ap) ap.addEventListener("click",async()=>{ if(!confirm("Apagar este vídeo? Ele vai para a lixeira do Drive.")) return; ap.disabled=true;
     try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:o.id}); vidFechar(); await recarregarAluno("Vídeo apagado."); }catch(e){ alert((e&&e.mensagem)||"Não consegui apagar."); ap.disabled=false; } });
 }
@@ -2982,7 +2991,8 @@ async function salvarVideo(o){
       if(i===n-1) Object.assign(corpo,{pose,meta:{tipo:o.blob.type,data:meta.data,treino:meta.treino,semana:meta.semana,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,resumo:resumoAnalise(a)}});
       let tent=0; for(;;){ try{ await api(corpo); break; }catch(e){ if(++tent>=3||(e&&e.erro&&e.erro!=="rede")) throw e; await new Promise(r=>setTimeout(r,1500*tent)); } }
     }
-    msg.textContent="Salvo!"; vidFechar(); await recarregarAluno("Vídeo salvo. O Eduardo já consegue ver.");
+    if(meta.substitui){ try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:meta.substitui}); }catch(e){} }
+    msg.textContent="Salvo!"; vidFechar(); await recarregarAluno(meta.substitui?"Vídeo reanalisado e salvo no lugar do antigo.":"Vídeo salvo. O Eduardo já consegue ver.");
   }catch(e){ msg.textContent=(e&&e.mensagem)||"Não consegui enviar. Confira a internet e toque em Salvar de novo."; b.disabled=false; }
 }
 async function abrirVideoSalvo(vd){
@@ -2995,7 +3005,7 @@ async function abrirVideoSalvo(vd){
     const frames=(P.f||[]).map(([tr,pts])=>({tr,p:pts?Object.fromEntries(VID_PTS.map((i,k)=>[i,pts[k]]).filter(x=>x[1])):null}));
     const track=P.b?P.b.map(([tr,x,y])=>({tr,x,y})):null;
     const a=P.a||{reps:[]};
-    mostrarResultado({blob:new Blob(partes,{type:tipo||"video/mp4"}),frames,track,a,meta:{ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana},novo:false,asp:P.asp,desenhado:!!P.desenhado,id:vd.id,podeApagar:!!(EU&&EU.treinador)});
+    mostrarResultado({blob:new Blob(partes,{type:tipo||"video/mp4"}),frames,track,a,meta:{ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana,treino:vd.treino},novo:false,asp:P.asp,desenhado:!!P.desenhado,id:vd.id,podeApagar:!!(EU&&EU.treinador)});
   }catch(e){ const st=$("#vd-st"); if(st) st.textContent=(e&&e.mensagem)||"Não consegui baixar o vídeo. Tente de novo."; }
 }
 // ---------- v49: checagens de técnica, nota por repetição, painel ao vivo, fantasma e relatório ----------
@@ -3657,7 +3667,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218200007";
+const APP_VER="20261218203740";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
