@@ -598,6 +598,9 @@ table.series .pc-txt{display:none}
 dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .ex .obs-abre .link{all:unset;cursor:pointer;font-size:13.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .ex .obs-abre .link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
+.ex .vid-row .link{all:unset;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--brand-ink,var(--ink));text-decoration:underline;text-underline-offset:3px}
+.ex .vid-row .link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .ex .obs-c[hidden]{display:none}
 .reg-form .bl[hidden],.chips-loc[hidden]{display:none}
 .reg-form .depois-abre{margin:0}
@@ -654,6 +657,19 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
 .vid-corte{display:grid;gap:10px}
+.vid-corte-l{display:grid;gap:4px;font-size:13px;color:var(--muted)}.vid-corte-l input{accent-color:var(--brand)}
+.an-v{position:absolute;left:-9999px;width:2px;height:2px;opacity:0}
+.vid-palco .an-c{position:static;pointer-events:auto;height:auto}
+.an-c{width:100%;max-height:60vh;object-fit:contain;cursor:crosshair;touch-action:manipulation}
+.vid-modo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vid-modo label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);cursor:pointer;font-size:12.5px;color:var(--muted)}
+.vid-modo label:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.vid-modo b{display:block;color:var(--ink);font-size:14px}
+.vid-modo input{accent-color:var(--brand);margin-top:3px}
+.vid-dica{margin:0;font-size:13px;background:color-mix(in srgb,var(--brand) 12%,var(--surface));border-radius:10px;padding:10px 12px}
+.vid-legenda{margin:-4px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vid-legenda span{width:10px;height:10px;border-radius:50%;display:inline-block}
+.vid-kpis small{display:block;font-size:10.5px;color:var(--muted)}
 .vid-corte label{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .vid-corte label b{font-family:var(--f-mono);color:var(--ink);justify-self:end}
 .vid-corte input{grid-column:1/-1;width:100%;accent-color:var(--brand)}
@@ -2540,17 +2556,32 @@ const vidComecaExc=nome=>VID_EXC_PRIMEIRO.test(desesc(nome||""));
 function vidAngulo(a,b,c){ const v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[1]]; const d=Math.hypot(...v1)*Math.hypot(...v2); if(!d) return null; return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI; }
 function vidSuavizar(xs,k){ return xs.map((_,i)=>{ let s=0,n=0; for(let j=Math.max(0,i-k);j<=Math.min(xs.length-1,i+k);j++){ if(xs[j]!=null){ s+=xs[j]; n++; } } return n?s/n:null; }); }
 // frames: [{t, p:{idx:[x,y,vis]}}], escala em proporção da imagem (x já multiplicado pela razão largura/altura)
+// repetições num sinal 1D: sai da posição inicial (u > 0,6) e volta (u < 0,25). Devolve índices [início, ponto mais longe, fim]
+function detectarReps(T,s){
+  const n0=Math.max(3,T.findIndex(t=>t>T[0]+.4)), base=s.slice(0,n0).reduce((a,b)=>a+b,0)/n0;
+  const ext=s.reduce((m,x)=>Math.abs(x-base)>Math.abs(m-base)?x:m,base); if(ext===base) return [];
+  const u=s.map(x=>(x-base)/(ext-base));
+  const reps=[]; let ini=0, pico=-1, fora=false;
+  for(let k=0;k<u.length;k++){
+    if(!fora){ if(u[k]<.06) ini=k; if(u[k]>.6){ fora=true; pico=k; } }
+    else { if(u[k]>u[pico]) pico=k; if(u[k]<.25){ let fim=k; while(fim+1<u.length&&u[fim]>.06&&u[fim+1]<u[fim]) fim++; reps.push({a:ini,p:pico,b:fim}); fora=false; ini=fim; k=fim; } }
+  }
+  const amps=reps.map(r=>Math.abs(s[r.p]-s[r.a])).sort((a,b)=>a-b), am=amps[Math.floor(amps.length/2)];
+  for(let k=reps.length-1;k>=0;k--) if(Math.abs(s[reps[k].p]-s[reps[k].a])<am*.55) reps.splice(k,1);
+  return reps;
+}
+const vidMedia=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function vidPerda(vs){ vs=vs.filter(v=>v!=null); if(vs.length<2) return null; const v0=Math.max(...vs.slice(0,2)), vl=vs[vs.length-1]; return v0>0?(v0-vl)/v0*100:null; }
 function analisarSerie(frames,excPrimeiro){
   let F=frames.filter(f=>f.p&&f.p[11]&&f.p[23]); if(F.length<10) return {erro:"Não encontrei o corpo no vídeo. Confira as orientações (corpo inteiro, de lado, boa luz) e grave de novo."};
   const vis=i=>F.reduce((s,f)=>s+((f.p[i]&&f.p[i][2])||0),0)/F.length;
   const lado=(vis(11)+vis(13)+vis(15)+vis(23)+vis(25)+vis(27))>=(vis(12)+vis(14)+vis(16)+vis(24)+vis(26)+vis(28))?0:1;
-  const L=i=>i+lado; // 11/12, 13/14...
+  const L=i=>i+lado;
   const tronco=(()=>{ const ds=F.map(f=>f.p[L(11)]&&f.p[L(23)]?Math.hypot(f.p[L(11)][0]-f.p[L(23)][0],f.p[L(11)][1]-f.p[L(23)][1]):null).filter(x=>x).sort((a,b)=>a-b); return ds[Math.floor(ds.length/2)]||0.3; })();
-  // v48: tira os trechos em que a pessoa anda (chegando ou saindo do aparelho): quadril e tornozelo longe da posição da série, ao mesmo tempo
+  // tira os trechos em que a pessoa anda: quadril e tornozelo longe da posição da série, ao mesmo tempo
   { const xs=i=>F.map(f=>f.p[i]&&f.p[i][2]>.3?f.p[i][0]:null), med=a=>{ const b=a.filter(x=>x!=null).sort((x,y)=>x-y); return b.length?b[Math.floor(b.length/2)]:null; };
     const hx=xs(L(23)), ax=xs(L(27)), mh=med(hx), ma=med(ax);
     if(mh!=null&&ma!=null){ const lim=.35*tronco; const F2=F.filter((f,k)=>!(hx[k]!=null&&ax[k]!=null&&Math.abs(hx[k]-mh)>lim&&Math.abs(ax[k]-ma)>lim)); if(F2.length>=10) F=F2; } }
-  // escolhe o ponto que mais se move ao longo do eixo principal do movimento
   let melhor=null;
   [11,13,15,23,25,27].map(L).forEach(i=>{
     const P=F.map(f=>f.p[i]&&f.p[i][2]>.3?[f.p[i][0],f.p[i][1]]:null); if(P.filter(Boolean).length<F.length*.6) return;
@@ -2562,16 +2593,8 @@ function analisarSerie(frames,excPrimeiro){
     if(!melhor||amp>melhor.amp) melhor={i,s,amp};
   });
   if(!melhor||melhor.amp<tronco*.15) return {erro:"Quase não houve movimento no vídeo. Filme a série inteira, de lado, com o corpo todo aparecendo."};
-  const T=F.map(f=>f.t), s=melhor.s.map((x,k)=>x!=null?x:(k?melhor.s[k-1]:0));
-  const n0=Math.max(3,T.findIndex(t=>t>T[0]+.4)), base=s.slice(0,n0).reduce((a,b)=>a+b,0)/n0;
-  const ext=s.reduce((m,x)=>Math.abs(x-base)>Math.abs(m-base)?x:m,base), u=s.map(x=>(x-base)/(ext-base));
-  // repetições: sai da posição inicial (u > 0,6) e volta (u < 0,25)
-  const reps=[]; let ini=0, pico=-1, fora=false;
-  for(let k=0;k<u.length;k++){
-    if(!fora){ if(u[k]<.06) ini=k; if(u[k]>.6){ fora=true; pico=k; } }
-    else { if(u[k]>u[pico]) pico=k; if(u[k]<.25){ let fim=k; while(fim+1<u.length&&u[fim]>.06&&u[fim+1]<u[fim]) fim++; reps.push({a:ini,p:pico,b:fim}); fora=false; ini=fim; k=fim; } }
-  }
-  { const amps=reps.map(r=>Math.abs(s[r.p]-s[r.a])).sort((a,b)=>a-b), am=amps[Math.floor(amps.length/2)]; for(let k=reps.length-1;k>=0;k--) if(Math.abs(s[reps[k].p]-s[reps[k].a])<am*.55) reps.splice(k,1); }
+  const T=F.map(f=>f.t), TR=F.map(f=>f.tr), s=melhor.s.map((x,k)=>x!=null?x:(k?melhor.s[k-1]:0));
+  const reps=detectarReps(T,s);
   if(!reps.length) return {erro:"Não consegui contar as repetições. Confira se a série inteira aparece no vídeo, do começo ao fim."};
   const ang=(f,a,b,c)=>f.p[a]&&f.p[b]&&f.p[c]?vidAngulo(f.p[a],f.p[b],f.p[c]):null;
   const ARTS=[["Joelho",L(23),L(25),L(27)],["Quadril",L(11),L(23),L(25)],["Cotovelo",L(11),L(13),L(15)],["Ombro",L(13),L(11),L(23)]];
@@ -2579,28 +2602,66 @@ function analisarSerie(frames,excPrimeiro){
     const ida=T[r.p]-T[r.a], volta=T[r.b]-T[r.p], desl=Math.abs(s[r.p]-s[r.a])/tronco, desl2=Math.abs(s[r.p]-s[r.b])/tronco;
     const conc=excPrimeiro?volta:ida, exc=excPrimeiro?ida:volta, dc=excPrimeiro?desl2:desl;
     const arts=ARTS.map(([nome,a,b,c])=>{ const v=F.slice(r.a,r.b+1).map(f=>ang(f,a,b,c)).filter(x=>x!=null); return v.length?{nome,min:Math.min(...v),max:Math.max(...v)}:null; }).filter(Boolean);
-    return {ini:T[r.a],fim:T[r.b],conc,exc,amp:Math.max(desl,desl2),vel:conc>0?dc/conc:null,arts};
+    return {ini:TR[r.a],meio:TR[r.p],fim:TR[r.b],conc,exc,amp:Math.max(desl,desl2),vel:conc>0?dc/conc:null,arts};
   });
-  const vs=R.map(r=>r.vel).filter(v=>v!=null), v0=Math.max(...vs.slice(0,2)), vl=vs[vs.length-1];
-  const perda=vs.length>=2&&v0>0?(v0-vl)/v0*100:null;
-  const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const amp=R.length>=2?(R[R.length-1].amp-R[0].amp)/R[0].amp*100:null;
-  // articulação que mais se mexe nas repetições
-  const art=["Joelho","Quadril","Cotovelo","Ombro"].map(n=>({n,r:media(R.map(r=>{const a=r.arts.find(x=>x.nome===n);return a?a.max-a.min:0;}))})).sort((a,b)=>b.r-a.r)[0];
-  return {reps:R,perda,conc:media(R.map(r=>r.conc)),exc:media(R.map(r=>r.exc)),amp,art:art&&art.r>15?art.n:null,lado:lado?"direito":"esquerdo",ponto:melhor.i};
+  const art=["Joelho","Quadril","Cotovelo","Ombro"].map(n=>({n,r:vidMedia(R.map(r=>{const a=r.arts.find(x=>x.nome===n);return a?a.max-a.min:0;}))})).sort((a,b)=>b.r-a.r)[0];
+  return {modo:"corpo",reps:R,perda:vidPerda(R.map(r=>r.vel)),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc)),amp,art:art&&art.r>15?art.n:null,lado:lado?"direito":"esquerdo"};
+}
+// barra: track = [{t, tr, x, y}] em pixels da imagem reduzida; mPorPx = metros por pixel (pelo diâmetro da anilha)
+function analisarBarra(track,mPorPx,excPrimeiro){
+  const P=track.filter(q=>q.x!=null); if(P.length<10) return {erro:"Perdi a anilha no vídeo. Marque o centro da anilha de novo, com ela bem visível de lado."};
+  const T=P.map(q=>q.t), TR=P.map(q=>q.tr), y=vidSuavizar(P.map(q=>q.y),2), x=vidSuavizar(P.map(q=>q.x),2);
+  const reps=detectarReps(T,y);
+  if(!reps.length) return {erro:"Não consegui contar as repetições pela barra. Confira se a anilha aparece de lado o tempo todo e se o trecho tem a série inteira."};
+  const R=reps.map(r=>{
+    const ida=T[r.p]-T[r.a], volta=T[r.b]-T[r.p], d1=Math.abs(y[r.p]-y[r.a])*mPorPx, d2=Math.abs(y[r.p]-y[r.b])*mPorPx;
+    const conc=excPrimeiro?volta:ida, exc=excPrimeiro?ida:volta, dc=excPrimeiro?d2:d1, de=excPrimeiro?d1:d2;
+    // velocidade de pico da concêntrica (média móvel curta)
+    const [c0,c1]=excPrimeiro?[r.p,r.b]:[r.a,r.p]; let pico=0; for(let k=c0+2;k<=c1;k++){ const dt=T[k]-T[k-2]; if(dt>0) pico=Math.max(pico,Math.abs(y[k]-y[k-2])*mPorPx/dt); }
+    const xs=x.slice(r.a,r.b+1);
+    return {ini:TR[r.a],meio:TR[r.p],fim:TR[r.b],conc,exc,velC:conc>0?dc/conc:null,velE:exc>0?de/exc:null,pico,rom:Math.max(d1,d2)*100,desvio:(Math.max(...xs)-Math.min(...xs))*mPorPx*100,
+      ia:r.a,ip:r.p,ib:r.b};
+  });
+  const vs=R.map(r=>r.velC);
+  return {modo:"barra",reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc)),vMedia:vidMedia(vs.filter(v=>v!=null)),
+    amp:R.length>=2?(R[R.length-1].rom-R[0].rom)/R[0].rom*100:null,excPrimeiro};
 }
 function resumoAnalise(a){
-  const f1=v=>num(v,1);
+  const f1=v=>num(v,1), f2=v=>num(v,2);
   const partes=[`${a.reps.length} ${a.reps.length===1?"repetição":"repetições"}`];
+  if(a.modo==="barra"&&a.reps[0]&&a.reps[0].velC!=null) partes.push(`velocidade da barra: ${f2(a.reps[0].velC)} m/s na 1ª e ${f2(a.reps[a.reps.length-1].velC)} m/s na última`);
   if(a.perda!=null) partes.push(`perda de velocidade de ${Math.round(a.perda)}%`);
   if(a.conc!=null) partes.push(`concêntrica média ${f1(a.conc)} s`);
   if(a.exc!=null) partes.push(`excêntrica média ${f1(a.exc)} s`);
-  if(a.amp!=null&&Math.abs(a.amp)>=5) partes.push(`amplitude da última ${Math.round(Math.abs(a.amp))}% ${a.amp<0?"menor":"maior"} que a da primeira`);
+  if(a.modo==="barra"&&a.reps.length) partes.push(`percurso médio ${Math.round(vidMedia(a.reps.map(r=>r.rom)))} cm`);
+  else if(a.amp!=null&&Math.abs(a.amp)>=5) partes.push(`amplitude da última ${Math.round(Math.abs(a.amp))}% ${a.amp<0?"menor":"maior"} que a da primeira`);
   return partes.join(" · ");
 }
 function leituraPerda(p){ if(p==null) return ""; if(p<10) return "Velocidade praticamente mantida: a série ficou longe da falha."; if(p<20) return "Queda moderada de velocidade: esforço intermediário."; if(p<35) return "Queda grande de velocidade: a série chegou perto da falha."; return "Queda muito grande de velocidade: série na falha ou muito perto dela."; }
 
+// ---- rastreio da anilha (comparação de blocos em tons de cinza, no próprio celular) ----
+const BARRA_W=320; // largura da imagem reduzida usada no rastreio
+function cinza(ctx,w,h){ const d=ctx.getImageData(0,0,w,h).data, g=new Uint8Array(w*h); for(let i=0,j=0;j<g.length;i+=4,j++) g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8; return g; }
+function criarRastreio(g,w,h,cx,cy,r){
+  const m=Math.max(6,Math.round(r*.75)); // metade do lado do bloco
+  const pega=(g,x,y)=>{ const t=new Float32Array((2*m+1)*(2*m+1)); let k=0; for(let j=-m;j<=m;j++) for(let i=-m;i<=m;i++){ const xx=Math.min(w-1,Math.max(0,Math.round(x+i))), yy=Math.min(h-1,Math.max(0,Math.round(y+j))); t[k++]=g[yy*w+xx]; } return t; };
+  let tpl=pega(g,cx,cy), x=cx, y=cy, vx=0, vy=0;
+  const custo=(g,px,py,passo)=>{ let s=0,k=0; for(let j=-m;j<=m;j+=passo){ const yy=py+j; for(let i=-m;i<=m;i+=passo){ const xx=px+i; const v=(xx<0||yy<0||xx>=w||yy>=h)?128:g[yy*w+xx]; s+=Math.abs(v-tpl[(j+m)*(2*m+1)+(i+m)]); k++; } } return s/k; };
+  return {passo(g){
+    const R=Math.max(8,Math.round(r*.9)), px=Math.round(x+vx), py=Math.round(y+vy);
+    let best=[px,py], bc=1e9;
+    for(let dy=-R;dy<=R;dy+=2) for(let dx=-R;dx<=R;dx+=2){ const c=custo(g,px+dx,py+dy,2); if(c<bc){ bc=c; best=[px+dx,py+dy]; } }
+    const [bx,by]=best; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const c=custo(g,bx+dx,by+dy,1); if(c<bc){ bc=c; best=[bx+dx,by+dy]; } }
+    vx=.5*vx+.5*(best[0]-x); vy=.5*vy+.5*(best[1]-y); x=best[0]; y=best[1];
+    if(bc<40){ const nt=pega(g,x,y); for(let k=0;k<tpl.length;k++) tpl[k]=.9*tpl[k]+.1*nt[k]; } // acompanha mudanças de luz devagar
+    return {x,y,erro:bc};
+  }};
+}
+
 // ---- tela ----
+const VID_BARRA_EX=/supino|agach|terra|levantamento|remada curvada|remada cavalinho|desenvolvimento militar|desenvolvimento com barra|smith|good morning|stiff|hip thrust|elevação pélvica|clean|arranco|arremesso|power/i;
+const vidPareceBarra=nome=>VID_BARRA_EX.test(desesc(nome||""))&&!/halter|máquina|maquina|cabo|polia|banda|el[áa]stico/i.test(desesc(nome||""));
 function vidOv(html){ let ov=$("#vid-ov"); if(!ov){ ov=document.createElement("div"); ov.id="vid-ov"; ov.className="vid-ov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); document.body.appendChild(ov); }
   ov.innerHTML=`<div class="vid-box">${html}</div>`; ov.hidden=false; document.body.classList.add("com-modal"); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return ov; }
 function vidFechar(){ const ov=$("#vid-ov"); if(!ov) return; ov.querySelectorAll("video").forEach(v=>{ try{ v.pause(); if(v.src.startsWith("blob:")) URL.revokeObjectURL(v.src); }catch(e){} }); ov.hidden=true; ov.innerHTML=""; document.body.classList.remove("com-modal"); }
@@ -2609,21 +2670,27 @@ const VID_ORIENT=`<ol class="vid-orient">
   <li><b>Corpo inteiro.</b> Da cabeça aos pés no vídeo, com uns 2 a 3 metros de distância. Na máquina, deixe à mostra o lado que se mexe.</li>
   <li><b>Celular em pé</b> (vertical) e parado do início ao fim.</li>
   <li><b>Boa luz</b>, sem contraluz (não filme de frente para janela). Roupa que contraste com o fundo ajuda.</li>
-  <li><b>A série inteira.</b> Comece a gravar 2 segundos antes da primeira repetição e pare 2 segundos depois da última. Até 60 segundos.</li>
+  <li><b>A série inteira.</b> Depois você corta o vídeo e deixa só a série. Até 60 segundos de série.</li>
   <li><b>Só você</b> no vídeo, sem outra pessoa passando na frente.</li></ol>`;
+const VID_ORIENT_BARRA=`<p class="vid-dica"><b>Seguindo a barra:</b> a anilha precisa aparecer <b>de frente para a câmera</b> (o celular exatamente de lado, na altura da barra), sem nada passando na frente dela. Assim a velocidade sai em metros por segundo.</p>`;
 function abrirAnaliseVideo(e){
-  const nome=desesc(e.ex), excP=vidComecaExc(e.ex);
+  const nome=desesc(e.ex), excP=vidComecaExc(e.ex), barra=vidPareceBarra(e.ex);
   const ov=vidOv(`<header class="vid-h"><div><b>Analisar série por vídeo</b><span>${e.ex}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
     <div class="vid-corpo"><p class="sub">Como gravar para a análise funcionar:</p>${VID_ORIENT}
+    <div class="vid-modo" role="radiogroup" aria-label="O que acompanhar"><label><input type="radio" name="vd-modo" value="barra"${barra?" checked":""}><span><b>Seguir a barra</b>pela anilha · velocidade em m/s</span></label><label><input type="radio" name="vd-modo" value="corpo"${barra?"":" checked"}><span><b>Pontos do corpo</b>máquinas, halteres e peso corporal</span></label></div>
+    <div id="vd-dica-barra"${barra?"":" hidden"}>${VID_ORIENT_BARRA}</div>
     <div class="vid-campos"><label>Carga da série (kg)<input id="vd-kg" type="text" inputmode="decimal" maxlength="6" placeholder="opcional"></label>
-      <label>A série começa<select id="vd-fase"><option value="exc"${excP?" selected":""}>descendo (excêntrica)</option><option value="conc"${excP?"":" selected"}>subindo / puxando (concêntrica)</option></select></label></div>
+      <label>A série começa<select id="vd-fase"><option value="exc"${excP?" selected":""}>descendo (excêntrica)</option><option value="conc"${excP?"":" selected"}>subindo / puxando (concêntrica)</option></select></label>
+      <label id="vd-anilha-l"${barra?"":" hidden"}>Diâmetro da anilha<select id="vd-anilha"><option value="0.45" selected>45 cm (olímpica, de 10 kg para cima)</option><option value="0.40">40 cm</option><option value="0.35">35 cm</option><option value="0.30">30 cm</option><option value="0.25">25 cm</option></select></label></div>
     <div class="vid-bts"><label class="btn">Gravar agora<input type="file" accept="video/*" capture="environment" hidden class="vd-in"></label><label class="btn ghost">Escolher da galeria<input type="file" accept="video/*" hidden class="vd-in"></label></div>
     <p class="sub vid-priv">O vídeo é analisado no seu celular e fica guardado no app para o Eduardo ver. Só você e ele têm acesso.</p></div>`);
+  ov.querySelectorAll('[name="vd-modo"]').forEach(r=>r.addEventListener("change",()=>{ const b=ov.querySelector('[name="vd-modo"]:checked').value==="barra"; $("#vd-dica-barra").hidden=!b; $("#vd-anilha-l").hidden=!b; }));
   ov.querySelectorAll(".vd-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
-    const meta={ex:nome,treino:desesc(e.t),semana:TR_W,kg:$("#vd-kg").value.replace(",","."),excPrimeiro:$("#vd-fase").value==="exc",data:new Date().toLocaleDateString("sv-SE")};
+    const meta={ex:nome,treino:desesc(e.t),semana:TR_W,kg:$("#vd-kg").value.replace(",","."),excPrimeiro:$("#vd-fase").value==="exc",data:new Date().toLocaleDateString("sv-SE"),
+      modo:ov.querySelector('[name="vd-modo"]:checked').value,anilha:+$("#vd-anilha").value||.45};
     cortarVideo(f,meta); }));
 }
-// v48: o aluno escolhe o trecho da série (tira a parte em que chega no aparelho, ajeita a barra etc.)
+// o aluno escolhe o trecho da série (tira a parte em que chega no aparelho, ajeita a barra etc.)
 function cortarVideo(arquivo,meta){
   const url=URL.createObjectURL(arquivo);
   const ov=vidOv(`<header class="vid-h"><div><b>Escolha o trecho da série</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
@@ -2631,19 +2698,38 @@ function cortarVideo(arquivo,meta){
     <div class="vid-palco"><video id="ct-v" src="${url}" playsinline muted controls></video></div>
     <div class="vid-corte"><label>Começo <b id="ct-a-t">0,0 s</b><input id="ct-a" type="range" min="0" max="0" step="0.1" value="0"></label>
       <label>Fim <b id="ct-b-t">–</b><input id="ct-b" type="range" min="0" max="0" step="0.1" value="0"></label></div>
-    <div class="vid-bts"><button type="button" class="btn ghost" id="ct-ver">Ver o trecho</button><button type="button" class="btn" id="ct-ok" disabled>Analisar este trecho</button></div></div>`);
+    <div class="vid-bts"><button type="button" class="btn ghost" id="ct-ver">Ver o trecho</button><button type="button" class="btn" id="ct-ok" disabled>${meta.modo==="barra"?"Próximo: marcar a anilha":"Analisar este trecho"}</button></div></div>`);
   const v=$("#ct-v"), a=$("#ct-a"), b=$("#ct-b"), f1=x=>num(+x,1)+" s";
   v.addEventListener("loadedmetadata",()=>{ const d=Math.floor(v.duration*10)/10; [a,b].forEach(r=>r.max=d); b.value=d; $("#ct-b-t").textContent=f1(d); $("#ct-ok").disabled=false; });
   const mexeu=qual=>{ if(+a.value>+b.value-0.5){ if(qual==="a") a.value=Math.max(0,+b.value-0.5); else b.value=Math.min(+b.max,+a.value+0.5); } $("#ct-a-t").textContent=f1(a.value); $("#ct-b-t").textContent=f1(b.value); v.pause(); v.currentTime=qual==="a"?+a.value:+b.value; };
   a.addEventListener("input",()=>mexeu("a")); b.addEventListener("input",()=>mexeu("b"));
   $("#ct-ver").addEventListener("click",()=>{ v.currentTime=+a.value; v.play(); const fim=()=>{ if(v.currentTime>=+b.value){ v.pause(); v.removeEventListener("timeupdate",fim); } }; v.addEventListener("timeupdate",fim); });
-  $("#ct-ok").addEventListener("click",()=>{ v.pause(); URL.revokeObjectURL(url); meta.ini=+a.value; meta.fim=+b.value; processarVideo(arquivo,meta); });
+  $("#ct-ok").addEventListener("click",()=>{ v.pause(); URL.revokeObjectURL(url); meta.ini=+a.value; meta.fim=+b.value; if(meta.modo==="barra") marcarAnilha(arquivo,meta); else processarVideo(arquivo,meta); });
+}
+// barra: o aluno toca no centro da anilha e ajusta o círculo ao tamanho dela (isso dá a escala em metros)
+function marcarAnilha(arquivo,meta){
+  const url=URL.createObjectURL(arquivo);
+  const ov=vidOv(`<header class="vid-h"><div><b>Marque a anilha</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><p class="sub"><b>1.</b> Toque no centro da anilha. <b>2.</b> Ajuste o círculo para ficar do tamanho dela.</p>
+    <div class="vid-palco"><canvas id="an-c" class="an-c"></canvas></div>
+    <label class="vid-corte-l">Tamanho do círculo<input id="an-r" type="range" min="4" max="60" step="0.5" value="14"></label>
+    <div class="vid-bts"><button type="button" class="btn" id="an-ok" disabled>Analisar</button></div><video id="an-v" src="${url}" playsinline muted preload="auto" class="an-v"></video></div>`);
+  const v=$("#an-v"), cv=$("#an-c"), g=cv.getContext("2d"), sl=$("#an-r"); let c=null;
+  const desenhar=()=>{ g.drawImage(v,0,0,cv.width,cv.height); if(!c) return; const r=+sl.value/100*cv.width;
+    g.lineWidth=Math.max(2,cv.width/200); g.strokeStyle="#A3C46E"; g.beginPath(); g.arc(c[0],c[1],r,0,7); g.stroke(); g.fillStyle="#A3C46E"; g.beginPath(); g.arc(c[0],c[1],Math.max(3,cv.width/120),0,7); g.fill(); };
+  let pos=false; const ir=()=>{ if(pos) return; pos=true; v.currentTime=meta.ini||0.01; };
+  v.addEventListener("loadedmetadata",ir); v.addEventListener("loadeddata",ir);
+  v.addEventListener("seeked",()=>{ const k=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)); cv.width=Math.round(v.videoWidth*k); cv.height=Math.round(v.videoHeight*k); desenhar(); });
+  cv.addEventListener("click",ev=>{ const b=cv.getBoundingClientRect(); c=[(ev.clientX-b.left)/b.width*cv.width,(ev.clientY-b.top)/b.height*cv.height]; $("#an-ok").disabled=false; desenhar(); });
+  sl.addEventListener("input",desenhar);
+  $("#an-ok").addEventListener("click",()=>{ meta.anCentro=[c[0]/cv.width,c[1]/cv.height]; meta.anRaio=+sl.value/100; URL.revokeObjectURL(url); processarVideo(arquivo,meta); });
 }
 function vidTipoGravacao(){ const t=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]; return window.MediaRecorder?t.find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } })||"":""; }
 async function processarVideo(arquivo,meta){
+  const barra=meta.modo==="barra";
   const ov=vidOv(`<header class="vid-h"><div><b>Analisando…</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Cancelar">✕</button></header>
     <div class="vid-corpo"><div class="vid-palco"><video id="vd-v" playsinline muted></video><canvas id="vd-c"></canvas></div>
-    <div class="vid-prog"><span id="vd-pb"></span></div><p class="sub" id="vd-st" role="status">Preparando a análise (na primeira vez demora um pouco mais)…</p></div>`);
+    <div class="vid-prog"><span id="vd-pb"></span></div><p class="sub" id="vd-st" role="status">${barra?"Preparando…":"Preparando a análise (na primeira vez demora um pouco mais)…"}</p></div>`);
   const v=$("#vd-v"), cv=$("#vd-c"), st=$("#vd-st"), pb=$("#vd-pb");
   const url=URL.createObjectURL(arquivo); v.src=url;
   try{
@@ -2651,24 +2737,37 @@ async function processarVideo(arquivo,meta){
     const ini=meta.ini||0, fimT=Math.min(v.duration,meta.fim||v.duration);
     if(!(v.duration>0)) throw {msg:"Não consegui abrir este vídeo."};
     if(fimT-ini>62) throw {msg:"O trecho tem mais de 60 segundos. Escolha só a série."};
+    const pose=barra?null:await carregarPose();
     if(ini>0){ v.currentTime=ini; await new Promise(ok=>{ v.onseeked=ok; setTimeout(ok,1500); }); }
-    const pose=await carregarPose();
-    const W0=v.videoWidth, H0=v.videoHeight, k=Math.min(1,960/Math.max(W0,H0)), W=Math.round(W0*k/2)*2, H=Math.round(H0*k/2)*2;
+    const W0=v.videoWidth, H0=v.videoHeight, k=Math.min(1,960/Math.max(W0,H0)), W=Math.round(W0*k/2)*2, H=Math.round(H0*k/2)*2, asp=W0/H0;
     cv.width=W; cv.height=H; const g=cv.getContext("2d");
+    // gravação "limpa" (sem desenhos) numa tela separada; os desenhos são refeitos na hora de assistir
+    const rc=document.createElement("canvas"); rc.width=W; rc.height=H; const rg=rc.getContext("2d");
     const tipo=vidTipoGravacao(); let rec=null, pedacos=[], t0=null;
-    if(tipo&&cv.captureStream){ rec=new MediaRecorder(cv.captureStream(30),{mimeType:tipo,videoBitsPerSecond:1500000}); rec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) pedacos.push(ev.data); }; }
-    const frames=[], asp=W0/H0; let ultimo=-1;
-    st.textContent="Analisando o movimento. Deixe esta tela aberta.";
+    if(tipo&&rc.captureStream){ rec=new MediaRecorder(rc.captureStream(30),{mimeType:tipo,videoBitsPerSecond:1500000}); rec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) pedacos.push(ev.data); }; }
+    // barra: imagem reduzida para o rastreio
+    const bw=BARRA_W, bh=Math.round(BARRA_W*H0/W0), bc=document.createElement("canvas"); bc.width=bw; bc.height=bh; const bg=bc.getContext("2d",{willReadFrequently:true});
+    let rastreio=null; const track=[];
+    const frames=[]; let ultimo=-1;
+    st.textContent=barra?"Seguindo a barra. Deixe esta tela aberta.":"Analisando o movimento. Deixe esta tela aberta.";
     await new Promise((ok,er)=>{
       const passo=(agora,md)=>{
         if(ov.hidden) return er({cancel:true});
         const tv=md&&md.mediaTime!=null?md.mediaTime:v.currentTime;
-        g.drawImage(v,0,0,W,H);
+        rg.drawImage(v,0,0,W,H); g.drawImage(rc,0,0);
         if(t0==null) t0=performance.now();
-        if(tv>ultimo&&tv>=ini-0.01){ ultimo=tv; let r=null; try{ r=pose.detectForVideo(v,Math.round(tv*1000)+1); }catch(e){}
-          const lm=r&&r.landmarks&&r.landmarks[0]; const p={};
-          if(lm) VID_PTS.forEach(i=>{ const q=lm[i]; if(q) p[i]=[q.x*asp,q.y,q.visibility??1]; });
-          frames.push({t:tv,tr:(performance.now()-t0)/1000,p:lm?p:null}); vidDesenhar(g,lm?p:null,W,H,asp); }
+        if(tv>ultimo&&tv>=ini-0.01){ ultimo=tv; const tr=(performance.now()-t0)/1000;
+          if(barra){
+            bg.drawImage(v,0,0,bw,bh); const gr=cinza(bg,bw,bh);
+            if(!rastreio) rastreio=criarRastreio(gr,bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw);
+            const q=track.length?rastreio.passo(gr):{x:meta.anCentro[0]*bw,y:meta.anCentro[1]*bh};
+            track.push({t:tv,tr,x:q.x,y:q.y}); vidDesenharTrilha(g,track,W/bw,null);
+          } else {
+            let r=null; try{ r=pose.detectForVideo(v,Math.round(tv*1000)+1); }catch(e){}
+            const lm=r&&r.landmarks&&r.landmarks[0]; const p={};
+            if(lm) VID_PTS.forEach(i=>{ const q=lm[i]; if(q) p[i]=[q.x*asp,q.y,q.visibility??1]; });
+            frames.push({t:tv,tr,p:lm?p:null}); vidDesenhar(g,lm?p:null,W,H,asp);
+          } }
         pb.style.width=Math.min(100,(tv-ini)/(fimT-ini)*100)+"%";
         if(v.ended||tv>=fimT-0.05){ v.pause(); return ok(); }
         v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null));
@@ -2677,13 +2776,14 @@ async function processarVideo(arquivo,meta){
       if(rec) rec.start(500);
       v.play().then(()=>{ v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null)); }).catch(er);
     });
-    // o vídeo guardado é o gravado do canvas: menor e já com o esqueleto desenhado. Sem gravador no aparelho, guarda o original.
-    let blob=arquivo, desenhado=false;
-    if(rec){ await new Promise(ok=>{ rec.onstop=ok; rec.stop(); }); const b=new Blob(pedacos,{type:tipo.split(";")[0]}); if(b.size>50000){ blob=b; desenhado=true; } }
-    if(!desenhado) frames.forEach(f=>f.tr=f.t);
-    const a=analisarSerie(frames,meta.excPrimeiro);
+    let blob=arquivo, proprio=false;
+    if(rec){ await new Promise(ok=>{ rec.onstop=ok; rec.stop(); }); const b=new Blob(pedacos,{type:tipo.split(";")[0]}); if(b.size>50000){ blob=b; proprio=true; } }
+    if(!proprio){ frames.forEach(f=>f.tr=f.t); track.forEach(q=>q.tr=q.t); } // sem gravador: guarda o original e usa o tempo do próprio vídeo
+    let a;
+    if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro); }
+    else a=analisarSerie(frames,meta.excPrimeiro);
     if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
-    mostrarResultado({blob,frames,a,meta,novo:true,asp,W,H,desenhado});
+    mostrarResultado({blob,frames,track:barra?track.map(q=>({tr:q.tr,x:q.x/bw,y:q.y/bh})):null,a,meta,novo:true,asp});
   }catch(e){ if(e&&e.cancel) return; st.textContent=(e&&e.msg)||"Não consegui analisar este vídeo. Tente gravar de novo seguindo as orientações."; console.error(e); }
 }
 function vidDesenhar(g,p,W,H,asp){
@@ -2692,32 +2792,65 @@ function vidDesenhar(g,p,W,H,asp){
   VID_LIG.forEach(([a,b])=>{ const A=xy(a),B=xy(b); if(A&&B){ g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke(); } });
   VID_PTS.forEach(i=>{ const A=xy(i); if(A){ g.beginPath(); g.arc(A[0],A[1],Math.max(3,W/140),0,7); g.fill(); } });
 }
+// trilha simples durante o processamento (pontos em pixels da imagem reduzida × escala)
+function vidDesenharTrilha(g,track,esc,_){
+  if(track.length<2) return; g.lineWidth=3; g.strokeStyle="rgba(255,255,255,.85)"; g.beginPath();
+  track.slice(-90).forEach((q,i)=>{ const x=q.x*esc, y=q.y*esc; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
+  const q=track[track.length-1]; g.fillStyle="#A3C46E"; g.beginPath(); g.arc(q.x*esc,q.y*esc,7,0,7); g.fill();
+}
+// barra na hora de assistir: trilha da repetição atual (descida em laranja, subida em verde) e a velocidade de cada fase
+const COR_DESCE="#F29A4A", COR_SOBE="#A3C46E";
+function vidDesenharBarra(g,track,a,t,dw,dh){
+  if(!track||!track.length) return;
+  const P=i=>[track[i].x*dw,track[i].y*dh], fs=Math.max(12,dw/26), r2=v=>v==null?"–":num(v,2);
+  let atual=-1; a.reps.forEach((r,k)=>{ if(t>=r.ini-0.05) atual=k; });
+  // trilhas: repetições anteriores bem claras, a atual forte e só até o instante atual
+  a.reps.forEach((r,k)=>{ if(k>atual) return;
+    const i0=track.findIndex(q=>q.tr>=r.ini), ip=track.findIndex(q=>q.tr>=r.meio), i1=track.findIndex(q=>q.tr>=r.fim);
+    if(i0<0||ip<0) return; const fim=k===atual?track.findIndex(q=>q.tr>t):-1, lim=fim<0?(i1<0?track.length-1:i1):fim;
+    const seg=(a0,b0,cor,op)=>{ if(b0<=a0) return; g.globalAlpha=op; g.strokeStyle=cor; g.lineWidth=k===atual?Math.max(3,dw/110):2; g.beginPath(); for(let i=a0;i<=b0;i++){ const [x,y]=P(i); i===a0?g.moveTo(x,y):g.lineTo(x,y); } g.stroke(); g.globalAlpha=1; };
+    const op=k===atual?1:.25, primeira=a.excPrimeiro?COR_DESCE:COR_SOBE, segunda=a.excPrimeiro?COR_SOBE:COR_DESCE;
+    seg(i0,Math.min(ip,lim),primeira,op); if(lim>ip) seg(ip,lim,segunda,op);
+  });
+  // ponto da anilha agora
+  let iq=track.findIndex(q=>q.tr>t); iq=iq<0?track.length-1:Math.max(0,iq-1); const [qx,qy]=P(iq);
+  g.fillStyle="#fff"; g.beginPath(); g.arc(qx,qy,Math.max(4,dw/90),0,7); g.fill(); g.strokeStyle="#000"; g.lineWidth=1.5; g.stroke();
+  // placa com as velocidades de cada repetição (a atual em destaque)
+  g.font=`600 ${fs}px "IBM Plex Mono",ui-monospace,monospace`; g.textBaseline="top";
+  const linhas=a.reps.map((r,k)=>({k,txt:`${k+1}ª  ↓ ${r2(r.velE)}  ↑ ${r2(r.velC)} m/s`})).filter(x=>x.k<=atual);
+  const lw=Math.min(dw*.9,g.measureText("10ª  ↓ 0,00  ↑ 0,00 m/s").width+fs), lh=fs*1.35, x0=dw*.04, y0=dh*.03;
+  if(linhas.length){ g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(x0-fs*.4,y0-fs*.3,lw,lh*linhas.length+fs*.4);
+    linhas.forEach((l,i)=>{ g.fillStyle=l.k===atual?"#fff":"rgba(255,255,255,.65)"; g.fillText(l.txt,x0,y0+i*lh); }); }
+}
 function tabelaReps(a){
-  const f1=v=>v==null?"–":num(v,1);
+  const f1=v=>v==null?"–":num(v,1), f2=v=>v==null?"–":num(v,2);
+  if(a.modo==="barra") return `<div class="tablewrap"><table class="vid-tab"><tr><th>Rep.</th><th>Subida (m/s)</th><th>Pico (m/s)</th><th>Descida (m/s)</th><th>Concêntrica</th><th>Excêntrica</th><th>Percurso</th></tr>${a.reps.map((r,i)=>`<tr><td>${i+1}ª</td><td><b>${f2(r.velC)}</b></td><td>${f2(r.pico)}</td><td>${f2(r.velE)}</td><td>${f1(r.conc)} s</td><td>${f1(r.exc)} s</td><td>${Math.round(r.rom)} cm</td></tr>`).join("")}</table></div>
+    <p class="sub vid-nota">Subida = velocidade média da fase concêntrica, a usada nos estudos de treino por velocidade. Medida pela anilha, com a escala do diâmetro que você escolheu. Se a anilha não estiver bem de lado para a câmera, os valores em m/s ficam menores que os reais (a perda de velocidade, em %, continua valendo).</p>`;
   return `<div class="tablewrap"><table class="vid-tab"><tr><th>Rep.</th><th>Concêntrica</th><th>Excêntrica</th><th>Velocidade</th>${a.art?`<th>${a.art}</th>`:""}</tr>${a.reps.map((r,i)=>{
     const v0=a.reps[0].vel, rel=r.vel!=null&&v0?Math.round(r.vel/v0*100):null; const ar=a.art&&r.arts.find(x=>x.nome===a.art);
     return `<tr><td>${i+1}ª</td><td>${f1(r.conc)} s</td><td>${f1(r.exc)} s</td><td>${rel!=null?rel+"%":"–"}</td>${a.art?`<td>${ar?`${Math.round(ar.min)}° a ${Math.round(ar.max)}°`:"–"}</td>`:""}</tr>`; }).join("")}</table></div>
     <p class="sub vid-nota">Velocidade em relação à 1ª repetição. ${a.art?`${a.art}: menor e maior ângulo em cada repetição (lado ${a.lado}). `:""}Medidas aproximadas, de uma câmera só: use como apoio ao seu olhar.</p>`;
 }
 function mostrarResultado(o){
-  const {a,meta}=o, url=URL.createObjectURL(o.blob);
+  const {a,meta}=o, url=URL.createObjectURL(o.blob), barra=a.modo==="barra", f2=v=>v==null?"–":num(v,2);
+  const k1=barra?`<div><span>Velocidade 1ª → última</span><b>${f2(a.reps[0].velC)} → ${f2(a.reps[a.reps.length-1].velC)}</b><small>m/s na subida</small></div>`:`<div><span>Repetições</span><b>${a.reps.length}</b></div>`;
   const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}${meta.semana?` · semana ${meta.semana}`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
     <div class="vid-corpo"><div class="vid-palco"><video id="vr-v" src="${url}" playsinline controls muted></video><canvas id="vr-c"></canvas></div>
-      <div class="vid-kpis"><div><span>Repetições</span><b>${a.reps.length}</b></div><div><span>Perda de velocidade</span><b>${a.perda!=null?Math.round(a.perda)+"%":"–"}</b></div><div><span>Concêntrica média</span><b>${a.conc!=null?num(a.conc,1)+" s":"–"}</b></div><div><span>Excêntrica média</span><b>${a.exc!=null?num(a.exc,1)+" s":"–"}</b></div></div>
+      ${barra?`<p class="vid-legenda"><span style="background:${COR_DESCE}"></span>descida <span style="background:${COR_SOBE}"></span>subida · as velocidades de cada repetição aparecem no vídeo enquanto ele roda</p>`:""}
+      <div class="vid-kpis">${k1}${barra?`<div><span>Repetições</span><b>${a.reps.length}</b></div>`:""}<div><span>Perda de velocidade</span><b>${a.perda!=null?Math.round(a.perda)+"%":"–"}</b></div><div><span>Concêntrica média</span><b>${a.conc!=null?num(a.conc,1)+" s":"–"}</b></div>${barra?"":`<div><span>Excêntrica média</span><b>${a.exc!=null?num(a.exc,1)+" s":"–"}</b></div>`}</div>
       ${a.perda!=null?`<p class="vid-leitura">${leituraPerda(a.perda)}</p>`:""}
       ${tabelaReps(a)}
       ${o.novo?`<div class="vid-bts"><button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="vr-salvar">Salvar no app</button></div><p class="sub" id="vr-msg" role="status"></p>`
         :`${o.podeApagar?`<div class="vid-bts"><button type="button" class="link-btn" id="vr-apagar">Apagar este vídeo</button></div>`:""}`}</div>`);
-  // o vídeo novo já tem o esqueleto desenhado (gravado do canvas); o salvo é redesenhado com os pontos guardados
-  const v=$("#vr-v"), cv=$("#vr-c");
-  if(!o.desenhado){ const g=cv.getContext("2d"); const fr=o.frames||[];
-    const pintar=()=>{ const dp=devicePixelRatio||1, ew=v.clientWidth, eh=v.clientHeight; cv.width=ew*dp; cv.height=eh*dp; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
-      if(!v.videoWidth) return; const k=Math.min(ew/v.videoWidth,eh/v.videoHeight), dw=v.videoWidth*k, dh=v.videoHeight*k; // área real do vídeo (sem as faixas pretas)
-      g.setTransform(dp,0,0,dp,(ew-dw)/2*dp,(eh-dh)/2*dp);
-      const t=v.currentTime; let f=null; for(const x of fr){ if(x.tr<=t+0.02) f=x; else break; } if(f) vidDesenhar(g,f.p,dw,dh,o.asp||1); };
-    v.addEventListener("timeupdate",pintar); v.addEventListener("seeked",pintar); v.addEventListener("loadeddata",pintar);
-    const loop=()=>{ if(!document.body.contains(v)) return; if(!v.paused) pintar(); requestAnimationFrame(loop); }; loop(); }
-  else cv.hidden=true;
+  const v=$("#vr-v"), cv=$("#vr-c"), g=cv.getContext("2d"), fr=o.frames||[];
+  const pintar=()=>{ const dp=devicePixelRatio||1, ew=v.clientWidth, eh=v.clientHeight; cv.width=ew*dp; cv.height=eh*dp; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
+    if(!v.videoWidth||o.desenhado) return; const k=Math.min(ew/v.videoWidth,eh/v.videoHeight), dw=v.videoWidth*k, dh=v.videoHeight*k; // área real do vídeo (sem as faixas pretas)
+    g.setTransform(dp,0,0,dp,(ew-dw)/2*dp,(eh-dh)/2*dp);
+    const t=v.currentTime;
+    if(barra) vidDesenharBarra(g,o.track,a,t,dw,dh);
+    else { let f=null; for(const x of fr){ if(x.tr<=t+0.02) f=x; else break; } if(f) vidDesenhar(g,f.p,dw,dh,o.asp||1); } };
+  ["timeupdate","seeked","loadeddata","pause"].forEach(ev=>v.addEventListener(ev,pintar));
+  const loop=()=>{ if(!document.body.contains(v)) return; if(!v.paused) pintar(); requestAnimationFrame(loop); }; loop();
   if(o.novo) $("#vr-salvar").addEventListener("click",()=>salvarVideo(o));
   const ap=$("#vr-apagar"); if(ap) ap.addEventListener("click",async()=>{ if(!confirm("Apagar este vídeo? Ele vai para a lixeira do Drive.")) return; ap.disabled=true;
     try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:o.id}); vidFechar(); await recarregarAluno("Vídeo apagado."); }catch(e){ alert((e&&e.mensagem)||"Não consegui apagar."); ap.disabled=false; } });
@@ -2726,15 +2859,18 @@ const b64DeBlob=b=>new Promise((ok,er)=>{ const r=new FileReader(); r.onload=()=
 async function salvarVideo(o){
   const b=$("#vr-salvar"), msg=$("#vr-msg"); b.disabled=true;
   const {a,meta}=o, T=3*1024*1024, n=Math.ceil(o.blob.size/T);
-  if(n>12){ msg.textContent="Vídeo grande demais para enviar. Grave só a série, até 60 segundos."; return; }
+  if(n>12){ msg.textContent="Vídeo grande demais para enviar. Corte só a série, até 60 segundos."; b.disabled=false; return; }
   const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("");
   const r3=x=>Math.round(x*1000)/1000;
-  const pose=JSON.stringify({v:1,asp:o.asp,desenhado:!!o.desenhado,lado:a.lado,f:o.frames.map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),a});
+  const pose=JSON.stringify({v:2,asp:o.asp,modo:a.modo,
+    f:a.modo==="barra"?[]:o.frames.map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),
+    b:o.track?o.track.map(q=>[r3(q.tr),r3(q.x),r3(q.y)]):null,a});
   try{
     for(let i=0;i<n;i++){
       msg.textContent=`Enviando… ${Math.round(i/n*100)}%`;
       const dados=await b64DeBlob(o.blob.slice(i*T,(i+1)*T));
       const corpo={acao:"videoParte",token:TOKEN,nome:ALUNO,id,parte:i,total:n,dados};
+      const vC=a.modo==="barra"&&a.reps[0]?a.reps[0].velC:null;
       if(i===n-1) Object.assign(corpo,{pose,meta:{tipo:o.blob.type,data:meta.data,treino:meta.treino,semana:meta.semana,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,resumo:resumoAnalise(a)}});
       let tent=0; for(;;){ try{ await api(corpo); break; }catch(e){ if(++tent>=3||(e&&e.erro&&e.erro!=="rede")) throw e; await new Promise(r=>setTimeout(r,1500*tent)); } }
     }
@@ -2745,12 +2881,13 @@ async function abrirVideoSalvo(vd){
   const ov=vidOv(`<header class="vid-h"><div><b>${esc(vd.ex)}</b><span>${fmtDL(vd.data)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
     <div class="vid-corpo"><div class="vid-prog"><span id="vd-pb"></span></div><p class="sub" id="vd-st">Baixando o vídeo…</p></div>`);
   try{
-    const partes=[]; let total=1;
-    for(let i=0;i<total;i++){ const r=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,parte:i}); total=r.total||1; partes.push(Uint8Array.from(atob(r.dados),c=>c.charCodeAt(0))); var tipo=r.tipo; if($("#vd-pb")) $("#vd-pb").style.width=Math.round((i+1)/total*100)+"%"; if(ov.hidden) return; }
+    const partes=[]; let total=1, tipo="";
+    for(let i=0;i<total;i++){ const r=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,parte:i}); total=r.total||1; tipo=r.tipo||tipo; partes.push(Uint8Array.from(atob(r.dados),c=>c.charCodeAt(0))); if($("#vd-pb")) $("#vd-pb").style.width=Math.round((i+1)/total*100)+"%"; if(ov.hidden) return; }
     const rp=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,qual:"pose"}); let P={}; try{ P=JSON.parse(rp.pose||"{}"); }catch(e){}
     const frames=(P.f||[]).map(([tr,pts])=>({tr,p:pts?Object.fromEntries(VID_PTS.map((i,k)=>[i,pts[k]]).filter(x=>x[1])):null}));
+    const track=P.b?P.b.map(([tr,x,y])=>({tr,x,y})):null;
     const a=P.a||{reps:[]};
-    mostrarResultado({blob:new Blob(partes,{type:tipo||"video/mp4"}),frames,a,meta:{ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana},novo:false,asp:P.asp,desenhado:!!P.desenhado,id:vd.id,podeApagar:!!(EU&&EU.treinador)});
+    mostrarResultado({blob:new Blob(partes,{type:tipo||"video/mp4"}),frames,track,a,meta:{ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana},novo:false,asp:P.asp,desenhado:!!P.desenhado,id:vd.id,podeApagar:!!(EU&&EU.treinador)});
   }catch(e){ const st=$("#vd-st"); if(st) st.textContent=(e&&e.mensagem)||"Não consegui baixar o vídeo. Tente de novo."; }
 }
 function videosDoEx(e){ const n=norm(desesc(e.ex)); return ((ALUNOS[ALUNO]&&ALUNOS[ALUNO].videos)||[]).filter(v=>norm(v.ex)===n).sort((a,b)=>a.data<b.data?1:-1); }
@@ -3190,7 +3327,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218141454";
+const APP_VER="20261218142641";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
