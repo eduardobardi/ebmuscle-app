@@ -2854,17 +2854,29 @@ async function processarVideo(arquivo,meta){
     let a; const trackN=track.map(q=>({tr:q.tr,x:q.x/bw,y:q.y/bh}));
     if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro);
       if(!a.erro){ const y0=Math.max(...track.map(q=>q.y)); a.sinal=track.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx;
-        try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp}); }catch(e){ console.error(e); } } }
+        a.anRaio=meta.anRaio; try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
     else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,null); }catch(e){ console.error(e); } } }
     if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
     mostrarResultado({blob,frames,track:barra?trackN:null,a,meta,novo:true,asp});
   }catch(e){ if(e&&e.cancel) return; st.textContent=(e&&e.msg)||"Não consegui analisar este vídeo. Tente gravar de novo seguindo as orientações."; console.error(e); }
 }
-function vidDesenhar(g,p,W,H,asp,cor){
-  if(!p) return; g.lineWidth=Math.max(2,W/180); g.strokeStyle=cor||"rgba(163,196,110,.95)"; g.fillStyle="#fff";
-  const xy=i=>p[i]&&p[i][2]>.3?[p[i][0]/asp*W,p[i][1]*H]:null;
-  VID_LIG.forEach(([a,b])=>{ const A=xy(a),B=xy(b); if(A&&B){ g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke(); } });
-  VID_PTS.forEach(i=>{ const A=xy(i); if(A){ g.beginPath(); g.arc(A[0],A[1],Math.max(3,W/140),0,7); g.fill(); } });
+// lado mais visível neste quadro (0 = esquerdo, 1 = direito). De lado, o outro lado fica escondido e o MediaPipe chuta
+const visLado=(p,o)=>[11,13,15,23,25,27].reduce((s,i)=>s+((p[i+o]&&p[i+o][2])||0),0);
+const ladoFrame=p=>visLado(p,0)>=visLado(p,1)?0:1;
+const SEGS=[[11,13],[13,15],[11,23],[23,25],[25,27]];
+function segRef(F){ const R={}; SEGS.forEach(([a,b])=>{ const v=F.filter(f=>f.p).map(f=>{ const o=ladoFrame(f.p), p=f.p; return p[a+o]&&p[b+o]&&p[a+o][2]>.3&&p[b+o][2]>.3?Math.hypot(p[a+o][0]-p[b+o][0],p[a+o][1]-p[b+o][1]):null; }).filter(x=>x).sort((x,y)=>x-y); R[a+"-"+b]=v.length>=5?v[Math.floor(v.length*.75)]:null; }); return R; }
+function vidDesenhar(g,p,W,H,asp,cor,anilha,ref){
+  if(!p) return; const o=ladoFrame(p), lw=Math.max(3,W/130), r=Math.max(4,W/95);
+  const sl=(a,b)=>p[a+o]&&p[b+o]?Math.hypot(p[a+o][0]-p[b+o][0],p[a+o][1]-p[b+o][1]):0, ok=(a,b)=>!ref||!ref[a+"-"+b]||(sl(a,b)>.6*ref[a+"-"+b]&&sl(a,b)<1.4*ref[a+"-"+b]);
+  const ruim=new Set(); if(!ok(23,25)){ ruim.add(25+o); ruim.add(27+o); } else if(!ok(25,27)) ruim.add(27+o); if(!ok(11,13)){ ruim.add(13+o); ruim.add(15+o); } else if(!ok(13,15)) ruim.add(15+o);
+  const atras=i=>ruim.has(i)||anilha&&[13,14,15,16,25,26,27,28].includes(i)&&Math.hypot(p[i][0]/asp-anilha.x,p[i][1]*H/W-anilha.y*H/W)<anilha.r*1.05;
+  const xy=i=>p[i]&&p[i][2]>.3&&!atras(i)?[p[i][0]/asp*W,p[i][1]*H]:null;
+  const pts=[11,13,15,23,25,27].map(i=>i+o);
+  g.lineCap="round"; g.lineWidth=lw; g.strokeStyle=cor||"rgba(163,196,110,.95)";
+  [[11,13],[13,15],[11,23],[23,25],[25,27]].forEach(([a,b])=>{ const A=xy(a+o),B=xy(b+o); if(A&&B){ g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke(); } });
+  // bolinhas nas articulações (como nos vídeos de referência), com contorno para aparecer em qualquer fundo
+  pts.forEach(i=>{ const A=xy(i); if(A){ g.beginPath(); g.arc(A[0],A[1],r,0,7); g.fillStyle="#fff"; g.fill(); g.lineWidth=Math.max(1.5,W/400); g.strokeStyle=cor||"#A3C46E"; g.stroke(); } });
+  const n=xy(0); if(n){ g.beginPath(); g.arc(n[0],n[1],r*.8,0,7); g.fillStyle="#fff"; g.fill(); }
 }
 // trilha simples durante o processamento (pontos em pixels da imagem reduzida × escala)
 function vidDesenharTrilha(g,track,esc,_){
@@ -2934,7 +2946,8 @@ function mostrarResultado(o){
     if(!v.videoWidth||o.desenhado) return; const k=Math.min(ew/v.videoWidth,eh/v.videoHeight), dw=v.videoWidth*k, dh=v.videoHeight*k; // área real do vídeo (sem as faixas pretas)
     g.setTransform(dp,0,0,dp,(ew-dw)/2*dp,(eh-dh)/2*dp);
     let f=null; for(const x of fr){ if(x.tr<=t+0.02) f=x; else break; }
-    if(f&&f.p) vidDesenhar(g,f.p,dw,dh,o.asp||1,corDaRep(a,t)||(barra?"rgba(255,255,255,.55)":null));
+    let an=null; if(barra&&o.track&&a.anRaio){ const q=o.track.reduce((b,q)=>Math.abs(q.tr-t)<Math.abs(b.tr-t)?q:b,o.track[0]); an={x:q.x,y:q.y,r:a.anRaio}; }
+    if(f&&f.p) vidDesenhar(g,f.p,dw,dh,o.asp||1,corDaRep(a,t)||(barra?"rgba(255,255,255,.55)":null),an,o.segRef||(o.segRef=segRef(fr)));
     if(fant&&fx&&fx.checked) desenharFantasma(g,fant.quadro(t),dw,dh,o.asp||1);
     if(barra) vidDesenharBarra(g,o.track,a,t,dw,dh); };
   ["timeupdate","seeked","loadeddata","pause"].forEach(ev=>v.addEventListener(ev,pintar)); if(fx) fx.addEventListener("change",pintar);
@@ -2997,8 +3010,20 @@ function cmPorUnidade(F,lado,altura){
 }
 // medidas de cada repetição a partir do esqueleto (e da barra, se houver)
 function metricasRep(F,lado,r,extra){
-  const L=i=>i+lado, W=F.filter(f=>f.p&&f.tr>=r.ini-0.02&&f.tr<=r.fim+0.02);
-  const ang=(a,b,c)=>W.map(f=>f.p[a]&&f.p[b]&&f.p[c]&&f.p[a][2]>.3&&f.p[b][2]>.3&&f.p[c][2]>.3?vidAngulo(f.p[a],f.p[b],f.p[c]):null).filter(x=>x!=null);
+  const L=i=>i+lado; let W=F.filter(f=>f.p&&f.tr>=r.ini-0.02&&f.tr<=r.fim+0.02);
+  // modo barra: joelho/tornozelo/punho que caem dentro da anilha estão escondidos atrás dela (o MediaPipe inventa a posição): descarta
+  if(extra&&extra.track&&extra.anRaio){ const asp=extra.asp||1, rr=extra.anRaio*asp*1.05;
+    W=W.map(f=>{ const q=extra.track.reduce((b,q)=>Math.abs(q.tr-f.tr)<Math.abs(b.tr-f.tr)?q:b,extra.track[0]); const cx=q.x*asp, cy=q.y, p={};
+      Object.keys(f.p).forEach(i=>{ const v=f.p[i]; p[i]=(Math.hypot(v[0]-cx,v[1]-cy)<rr&&[13,14,15,16,25,26,27,28].includes(+i))?[v[0],v[1],0]:v; }); return {...f,p}; }); }
+  // em cada quadro usa o lado mais visível e descarta quadros em que os segmentos ficam com tamanho absurdo (ponto trocado de lugar)
+  const seg=(p,a,b)=>p[a]&&p[b]?Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1]):null;
+  const MS=segRef(F);
+  const okSeg=(p,o,a,b)=>{ const m=MS[a+"-"+b], v=seg(p,a+o,b+o); return m&&v&&v>.6*m&&v<1.4*m; };
+  const ang=(a,b,c)=>W.map(f=>{ const o=ladoFrame(f.p), A=a-lado+o, B=b-lado+o, C=c-lado+o, p=f.p;
+    if(!(p[A]&&p[B]&&p[C]&&p[A][2]>.3&&p[B][2]>.3&&p[C][2]>.3)) return null;
+    const ab=[a-lado,b-lado].sort((x,y)=>x-y), bc=[b-lado,c-lado].sort((x,y)=>x-y);
+    if((MS[ab.join("-")]&&!okSeg(p,o,ab[0],ab[1]))||(MS[bc.join("-")]&&!okSeg(p,o,bc[0],bc[1]))) return null;
+    return vidAngulo(p[A],p[B],p[C]); }).filter(x=>x!=null);
   const mm=v=>v.length>=3?[Math.min(...v),Math.max(...v)]:[null,null];
   const [jMin,jMax]=mm(ang(L(23),L(25),L(27))), [qMin,qMax]=mm(ang(L(11),L(23),L(25))), [cMin,cMax]=mm(ang(L(11),L(13),L(15))), [oMin,oMax]=mm(ang(L(13),L(11),L(23)));
   const tronco=W.map(f=>{ const s=f.p[L(11)],h=f.p[L(23)]; return s&&h&&s[2]>.3&&h[2]>.3?Math.abs(Math.atan2(s[0]-h[0],h[1]-s[1])*180/Math.PI):null; }).filter(x=>x!=null);
@@ -3037,10 +3062,11 @@ const REGRAS_TEC=[
     {id:"ext",nome:"Extensão no topo",alvo:"160° ou mais",val:m=>m.cotoveloMax,fmt:gr,cor:v=>faixa(v,160,150),dica:"Estenda os cotovelos no topo."},
     {id:"traj",nome:"Trajetória da barra",alvo:"desvio até 10 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,10,15,true),dica:"Faça a barra subir e descer sempre no mesmo caminho."},
     R_DESCIDA,R_CONST]},
-  {teste:/terra|stiff|rdl|romeno|good morning/i,nome:"Levantamento terra / stiff",itens:[
-    {id:"quad",nome:"Quadril estendido no topo",alvo:"165° ou mais",val:m=>m.quadrilMax,fmt:gr,cor:v=>faixa(v,165,155),dica:"Termine com o quadril totalmente estendido."},
-    {id:"pe",nome:"Barra perto do corpo",alvo:"até 8 cm do meio do pé",val:m=>m.barraPe,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Mantenha a barra raspando nas pernas."},
-    {...R_DESCIDA,cor:v=>faixa(v,.8,.5),alvo:"0,8 s ou mais",dica:"Desça a barra com controle, sem largar."},R_CONST]},
+  // por enquanto, no stiff e no terra, só a flexão do joelho (pedido do Eduardo em 18/12)
+  {teste:/stiff|rdl|romeno|good morning/i,nome:"Stiff",itens:[
+    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"150° a 175°",val:m=>m.joelhoMin,fmt:gr,cor:v=>v==null?null:(v>=150&&v<=175?OK:(v>=140&&v<150)||v>175?LIM:RUIM),dica:"No stiff, mantenha o joelho só levemente flexionado, sem agachar."}]},
+  {teste:/terra|deadlift/i,nome:"Levantamento terra",itens:[
+    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"só medida",val:m=>m.joelhoMin,fmt:gr,cor:()=>null,dica:""}]},
   {teste:/remada/i,nome:"Remada",itens:[
     R_TRONCO_EST(10,15),
     {id:"cot",nome:"Amplitude da puxada (cotovelo)",alvo:"90° ou menos",val:m=>m.cotoveloMin,fmt:gr,cor:v=>faixa(v,90,105,true),dica:"Puxe até o cotovelo passar da linha do tronco."},
@@ -3631,7 +3657,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218174701";
+const APP_VER="20261218200007";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
