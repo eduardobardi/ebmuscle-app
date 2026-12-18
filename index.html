@@ -653,6 +653,11 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.vid-corte{display:grid;gap:10px}
+.vid-corte label{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.vid-corte label b{font-family:var(--f-mono);color:var(--ink);justify-self:end}
+.vid-corte input{grid-column:1/-1;width:100%;accent-color:var(--brand)}
+#ct-v{max-height:46vh}
 .vid-row{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0}
 .vid-ov{position:fixed;inset:0;z-index:1000;background:rgba(10,16,18,.72);display:flex;align-items:flex-end;justify-content:center}
 .vid-ov[hidden]{display:none}
@@ -2536,11 +2541,15 @@ function vidAngulo(a,b,c){ const v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[
 function vidSuavizar(xs,k){ return xs.map((_,i)=>{ let s=0,n=0; for(let j=Math.max(0,i-k);j<=Math.min(xs.length-1,i+k);j++){ if(xs[j]!=null){ s+=xs[j]; n++; } } return n?s/n:null; }); }
 // frames: [{t, p:{idx:[x,y,vis]}}], escala em proporção da imagem (x já multiplicado pela razão largura/altura)
 function analisarSerie(frames,excPrimeiro){
-  const F=frames.filter(f=>f.p&&f.p[11]&&f.p[23]); if(F.length<10) return {erro:"Não encontrei o corpo no vídeo. Confira as orientações (corpo inteiro, de lado, boa luz) e grave de novo."};
+  let F=frames.filter(f=>f.p&&f.p[11]&&f.p[23]); if(F.length<10) return {erro:"Não encontrei o corpo no vídeo. Confira as orientações (corpo inteiro, de lado, boa luz) e grave de novo."};
   const vis=i=>F.reduce((s,f)=>s+((f.p[i]&&f.p[i][2])||0),0)/F.length;
   const lado=(vis(11)+vis(13)+vis(15)+vis(23)+vis(25)+vis(27))>=(vis(12)+vis(14)+vis(16)+vis(24)+vis(26)+vis(28))?0:1;
   const L=i=>i+lado; // 11/12, 13/14...
   const tronco=(()=>{ const ds=F.map(f=>f.p[L(11)]&&f.p[L(23)]?Math.hypot(f.p[L(11)][0]-f.p[L(23)][0],f.p[L(11)][1]-f.p[L(23)][1]):null).filter(x=>x).sort((a,b)=>a-b); return ds[Math.floor(ds.length/2)]||0.3; })();
+  // v48: tira os trechos em que a pessoa anda (chegando ou saindo do aparelho): quadril e tornozelo longe da posição da série, ao mesmo tempo
+  { const xs=i=>F.map(f=>f.p[i]&&f.p[i][2]>.3?f.p[i][0]:null), med=a=>{ const b=a.filter(x=>x!=null).sort((x,y)=>x-y); return b.length?b[Math.floor(b.length/2)]:null; };
+    const hx=xs(L(23)), ax=xs(L(27)), mh=med(hx), ma=med(ax);
+    if(mh!=null&&ma!=null){ const lim=.35*tronco; const F2=F.filter((f,k)=>!(hx[k]!=null&&ax[k]!=null&&Math.abs(hx[k]-mh)>lim&&Math.abs(ax[k]-ma)>lim)); if(F2.length>=10) F=F2; } }
   // escolhe o ponto que mais se move ao longo do eixo principal do movimento
   let melhor=null;
   [11,13,15,23,25,27].map(L).forEach(i=>{
@@ -2562,6 +2571,7 @@ function analisarSerie(frames,excPrimeiro){
     if(!fora){ if(u[k]<.06) ini=k; if(u[k]>.6){ fora=true; pico=k; } }
     else { if(u[k]>u[pico]) pico=k; if(u[k]<.25){ let fim=k; while(fim+1<u.length&&u[fim]>.06&&u[fim+1]<u[fim]) fim++; reps.push({a:ini,p:pico,b:fim}); fora=false; ini=fim; k=fim; } }
   }
+  { const amps=reps.map(r=>Math.abs(s[r.p]-s[r.a])).sort((a,b)=>a-b), am=amps[Math.floor(amps.length/2)]; for(let k=reps.length-1;k>=0;k--) if(Math.abs(s[reps[k].p]-s[reps[k].a])<am*.55) reps.splice(k,1); }
   if(!reps.length) return {erro:"Não consegui contar as repetições. Confira se a série inteira aparece no vídeo, do começo ao fim."};
   const ang=(f,a,b,c)=>f.p[a]&&f.p[b]&&f.p[c]?vidAngulo(f.p[a],f.p[b],f.p[c]):null;
   const ARTS=[["Joelho",L(23),L(25),L(27)],["Quadril",L(11),L(23),L(25)],["Cotovelo",L(11),L(13),L(15)],["Ombro",L(13),L(11),L(23)]];
@@ -2611,7 +2621,23 @@ function abrirAnaliseVideo(e){
     <p class="sub vid-priv">O vídeo é analisado no seu celular e fica guardado no app para o Eduardo ver. Só você e ele têm acesso.</p></div>`);
   ov.querySelectorAll(".vd-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
     const meta={ex:nome,treino:desesc(e.t),semana:TR_W,kg:$("#vd-kg").value.replace(",","."),excPrimeiro:$("#vd-fase").value==="exc",data:new Date().toLocaleDateString("sv-SE")};
-    processarVideo(f,meta); }));
+    cortarVideo(f,meta); }));
+}
+// v48: o aluno escolhe o trecho da série (tira a parte em que chega no aparelho, ajeita a barra etc.)
+function cortarVideo(arquivo,meta){
+  const url=URL.createObjectURL(arquivo);
+  const ov=vidOv(`<header class="vid-h"><div><b>Escolha o trecho da série</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><p class="sub">Deixe só a série: do momento em que você está posicionado até o fim da última repetição. Tire a parte em que você chega ou sai do aparelho.</p>
+    <div class="vid-palco"><video id="ct-v" src="${url}" playsinline muted controls></video></div>
+    <div class="vid-corte"><label>Começo <b id="ct-a-t">0,0 s</b><input id="ct-a" type="range" min="0" max="0" step="0.1" value="0"></label>
+      <label>Fim <b id="ct-b-t">–</b><input id="ct-b" type="range" min="0" max="0" step="0.1" value="0"></label></div>
+    <div class="vid-bts"><button type="button" class="btn ghost" id="ct-ver">Ver o trecho</button><button type="button" class="btn" id="ct-ok" disabled>Analisar este trecho</button></div></div>`);
+  const v=$("#ct-v"), a=$("#ct-a"), b=$("#ct-b"), f1=x=>num(+x,1)+" s";
+  v.addEventListener("loadedmetadata",()=>{ const d=Math.floor(v.duration*10)/10; [a,b].forEach(r=>r.max=d); b.value=d; $("#ct-b-t").textContent=f1(d); $("#ct-ok").disabled=false; });
+  const mexeu=qual=>{ if(+a.value>+b.value-0.5){ if(qual==="a") a.value=Math.max(0,+b.value-0.5); else b.value=Math.min(+b.max,+a.value+0.5); } $("#ct-a-t").textContent=f1(a.value); $("#ct-b-t").textContent=f1(b.value); v.pause(); v.currentTime=qual==="a"?+a.value:+b.value; };
+  a.addEventListener("input",()=>mexeu("a")); b.addEventListener("input",()=>mexeu("b"));
+  $("#ct-ver").addEventListener("click",()=>{ v.currentTime=+a.value; v.play(); const fim=()=>{ if(v.currentTime>=+b.value){ v.pause(); v.removeEventListener("timeupdate",fim); } }; v.addEventListener("timeupdate",fim); });
+  $("#ct-ok").addEventListener("click",()=>{ v.pause(); URL.revokeObjectURL(url); meta.ini=+a.value; meta.fim=+b.value; processarVideo(arquivo,meta); });
 }
 function vidTipoGravacao(){ const t=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]; return window.MediaRecorder?t.find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } })||"":""; }
 async function processarVideo(arquivo,meta){
@@ -2622,7 +2648,10 @@ async function processarVideo(arquivo,meta){
   const url=URL.createObjectURL(arquivo); v.src=url;
   try{
     await new Promise((ok,er)=>{ v.onloadedmetadata=ok; v.onerror=()=>er(new Error("formato")); });
-    if(!(v.duration>0)||v.duration>62){ throw {msg:v.duration>62?"O vídeo tem mais de 60 segundos. Grave só a série.":"Não consegui abrir este vídeo."}; }
+    const ini=meta.ini||0, fimT=Math.min(v.duration,meta.fim||v.duration);
+    if(!(v.duration>0)) throw {msg:"Não consegui abrir este vídeo."};
+    if(fimT-ini>62) throw {msg:"O trecho tem mais de 60 segundos. Escolha só a série."};
+    if(ini>0){ v.currentTime=ini; await new Promise(ok=>{ v.onseeked=ok; setTimeout(ok,1500); }); }
     const pose=await carregarPose();
     const W0=v.videoWidth, H0=v.videoHeight, k=Math.min(1,960/Math.max(W0,H0)), W=Math.round(W0*k/2)*2, H=Math.round(H0*k/2)*2;
     cv.width=W; cv.height=H; const g=cv.getContext("2d");
@@ -2636,12 +2665,12 @@ async function processarVideo(arquivo,meta){
         const tv=md&&md.mediaTime!=null?md.mediaTime:v.currentTime;
         g.drawImage(v,0,0,W,H);
         if(t0==null) t0=performance.now();
-        if(tv>ultimo){ ultimo=tv; let r=null; try{ r=pose.detectForVideo(v,Math.round(tv*1000)+1); }catch(e){}
+        if(tv>ultimo&&tv>=ini-0.01){ ultimo=tv; let r=null; try{ r=pose.detectForVideo(v,Math.round(tv*1000)+1); }catch(e){}
           const lm=r&&r.landmarks&&r.landmarks[0]; const p={};
           if(lm) VID_PTS.forEach(i=>{ const q=lm[i]; if(q) p[i]=[q.x*asp,q.y,q.visibility??1]; });
           frames.push({t:tv,tr:(performance.now()-t0)/1000,p:lm?p:null}); vidDesenhar(g,lm?p:null,W,H,asp); }
-        pb.style.width=Math.min(100,tv/v.duration*100)+"%";
-        if(v.ended||tv>=v.duration-0.05) return ok();
+        pb.style.width=Math.min(100,(tv-ini)/(fimT-ini)*100)+"%";
+        if(v.ended||tv>=fimT-0.05){ v.pause(); return ok(); }
         v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null));
       };
       v.onended=()=>setTimeout(ok,150);
@@ -3161,7 +3190,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218140027";
+const APP_VER="20261218141454";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
