@@ -623,6 +623,15 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .tr-cron2{margin-top:18px}
 .cron.cron-baixo .info b{font-size:15px}
 .reg-form .reg-ok{justify-self:start;margin-top:4px}
+.cron-mini{all:unset;box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,#11191b 88%,transparent);color:#fff;font-size:12.5px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cron-mini[hidden]{display:none}
+.cron-mini b{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.cron-mini .tr{opacity:.75}
+.cron-mini .pt{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:pulse 1.2s infinite alternate}
+.cron-mini:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.cam-nativa{all:unset;cursor:pointer;margin-top:2px;font-size:13px;color:rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
+.cam-nativa[hidden]{display:none}
+.cam-nativa:focus-visible{outline:2px solid var(--brand)}
 .cam-zoom{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;z-index:2;min-width:44px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:15px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:30px}
 .cam-zoom[hidden]{display:none}
 .cam-disparo{all:unset;cursor:pointer;width:72px;height:72px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #000,0 0 0 9px #fff}
@@ -2128,6 +2137,17 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 let CRON=null; try{ CRON=JSON.parse(guardar.get("eb_cron")||"null"); }catch(e){ CRON=null; }
 let cronTick=null, POS_ENCERRAR=null, PEDIR_OBS=false;
 const fmtTempo=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(s).padStart(2,"0");};
+// v44: cronômetro pequeno fixo embaixo, enquanto o treino roda (em qualquer tela)
+(function(){
+  const iniciar=()=>{ if(document.getElementById("cron-mini")) return;
+    const el=document.createElement("button"); el.type="button"; el.id="cron-mini"; el.className="cron-mini"; el.hidden=true; document.body.appendChild(el);
+    el.addEventListener("click",()=>{ try{ if(!CRON||CRON.aluno!==ALUNO) return; const tb=$("#t-treino"); if(tb&&tb.getAttribute("aria-selected")!=="true") tb.click();
+      TR_T=CRON.treino; TR_W=CRON.semana; renderTreino(); setTimeout(()=>{ const c=$("#cron-fim2")||$("#tr-cron"); if(c) c.scrollIntoView({behavior:"smooth",block:"center"}); },80); }catch(e){} });
+    setInterval(()=>{ let on=false; try{ on=!!(CRON&&ALUNO&&CRON.aluno===ALUNO)&&!document.body.classList.contains("com-modal")&&!document.querySelector(".cam-ov"); }catch(e){}
+      el.hidden=!on; if(on){ const t=fmtTempo(Date.now()-CRON.inicio); el.innerHTML=`<span class="pt" aria-hidden="true"></span><b>${t}</b><span class="tr">Treino ${esc(CRON.treino)}</span>`; el.setAttribute("aria-label",`Treino ${CRON.treino} em andamento, ${t}. Toque para ir ao treino.`); } },1000);
+  };
+  if(document.body) iniciar(); else document.addEventListener("DOMContentLoaded",iniciar);
+})();
 function renderCron(){
   const el=$("#tr-cron"); if(!el) return;
   clearInterval(cronTick); cronTick=null;
@@ -2701,7 +2721,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261217060000";
+const APP_VER="20261218131731";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -2875,7 +2895,8 @@ async function abrirCameraTreino(t,w,min,pse){
   ov.innerHTML=`<div class="cam-palco"><video playsinline autoplay muted></video><img class="cam-res" alt="Foto do treino com o resumo" hidden><p class="cam-aviso" hidden></p><button type="button" class="cam-zoom" hidden aria-label="Trocar para lente grande angular">0,5x</button><div class="cam-zooms" role="group" aria-label="Zoom"><button type="button" data-z="1" aria-pressed="true">1x</button><button type="button" data-z="1.5" aria-pressed="false">1,5x</button><button type="button" data-z="2" aria-pressed="false">2x</button><button type="button" data-z="3" aria-pressed="false">3x</button></div></div>
     <div class="cam-barra" data-modo="cam"><button type="button" class="cam-bt cam-x" aria-label="Fechar câmera">✕</button><button type="button" class="cam-disparo" aria-label="Tirar foto"></button><button type="button" class="cam-bt cam-virar" aria-label="Trocar câmera"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14.3-3.3L20 8M20 15a8 8 0 0 1-14.3 3.3L4 16M20 3v5h-5M4 21v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="cam-barra" data-modo="res" hidden><button type="button" class="cam-bt cam-x3" aria-label="Fechar e voltar ao app">✕</button><button type="button" class="btn ghost cam-outra">Tirar outra</button><button type="button" class="btn cam-salvar">Salvar ou compartilhar</button></div>
-    <div class="cam-barra" data-modo="arq" hidden><button type="button" class="btn ghost cam-x2">Fechar</button><label class="btn cam-escolher">Tirar ou escolher foto<input type="file" accept="image/*" capture="user" hidden></label></div>`;
+    <div class="cam-barra" data-modo="arq" hidden><button type="button" class="btn ghost cam-x2">Fechar</button><label class="btn cam-escolher">Tirar ou escolher foto<input type="file" accept="image/*" capture="user" hidden></label></div>
+    <label class="cam-nativa">Usar a câmera do celular (melhor qualidade)<input type="file" accept="image/*" capture hidden class="in-nativa"></label>`;
   document.body.appendChild(ov); document.body.classList.add("com-modal");
   const palco=ov.querySelector(".cam-palco"), video=ov.querySelector("video"), res=ov.querySelector(".cam-res"), aviso=ov.querySelector(".cam-aviso");
   const ESC=1.5; // v40: foto final em 1620 × 2160 (antes 1080 × 1440)
@@ -2893,7 +2914,7 @@ async function abrirCameraTreino(t,w,min,pse){
   const btZoom=ov.querySelector(".cam-zoom");
   const acharUltra=async()=>{ try{ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
     ultra=ds.find(d=>/ultra|grande[- ]angular|0[.,]5/i.test(d.label||""))||null; }catch(e){ ultra=null; } };
-  const modo=m=>{ ov.querySelectorAll(".cam-barra").forEach(b=>b.hidden=b.dataset.modo!==m); };
+  const modo=m=>{ ov.querySelectorAll(".cam-barra").forEach(b=>b.hidden=b.dataset.modo!==m); const nt=ov.querySelector(".cam-nativa"); if(nt) nt.hidden=m!=="cam"; };
   const parar=()=>{ if(stream){ stream.getTracks().forEach(x=>x.stop()); stream=null; } };
   const fechar=()=>{ parar(); if(urlRes) URL.revokeObjectURL(urlRes); ov.remove(); document.body.classList.remove("com-modal"); document.removeEventListener("keydown",tecla); window.scrollTo({top:0}); };
   const tecla=ev=>{ if(ev.key==="Escape") fechar(); }; document.addEventListener("keydown",tecla);
@@ -2933,10 +2954,10 @@ async function abrirCameraTreino(t,w,min,pse){
   ov.querySelector(".cam-x2").addEventListener("click",fechar);
   ov.querySelector(".cam-x3").addEventListener("click",fechar);
   ov.querySelector(".cam-outra").addEventListener("click",()=>{ res.hidden=true; zooms.hidden=false; camada.hidden=false; if(video.hidden&&!stream&&!aviso.hidden) modo("arq"); ligar(); });
-  ov.querySelector('input[type="file"]').addEventListener("change",async ev=>{
+  ov.querySelectorAll('input[type="file"]').forEach(inp=>inp.addEventListener("change",async ev=>{
     const f=ev.target.files&&ev.target.files[0]; ev.target.value=""; if(!f) return;
     const u=URL.createObjectURL(f); try{ const im=await carregarImg(u); mostrar(await compor(im,im.naturalWidth,im.naturalHeight,false)); }catch(e){ aviso.hidden=false; aviso.textContent="Não consegui abrir essa foto. Tente outra."; } finally{ URL.revokeObjectURL(u); }
-  });
+  }));
   ov.querySelector(".cam-salvar").addEventListener("click",async()=>{
     if(!blob) return;
     const nome=`treino-${String(info.t).toLowerCase()}-semana-${info.w}-${info.data}.jpg`, arq=new File([blob],nome,{type:"image/jpeg"});
