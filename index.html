@@ -2573,16 +2573,12 @@ function vidSuavizar(xs,k){ return xs.map((_,i)=>{ let s=0,n=0; for(let j=Math.m
 // frames: [{t, p:{idx:[x,y,vis]}}], escala em proporção da imagem (x já multiplicado pela razão largura/altura)
 // repetições num sinal 1D: sai da posição inicial (u > 0,6) e volta (u < 0,25). Devolve índices [início, ponto mais longe, fim]
 function detectarReps(T,s){
-  const n0=Math.max(3,T.findIndex(t=>t>T[0]+.4)), base=s.slice(0,n0).reduce((a,b)=>a+b,0)/n0;
-  const ext=s.reduce((m,x)=>Math.abs(x-base)>Math.abs(m-base)?x:m,base); if(ext===base) return [];
-  const u=s.map(x=>(x-base)/(ext-base));
-  const reps=[]; let ini=0, pico=-1, fora=false;
-  for(let k=0;k<u.length;k++){
-    if(!fora){ if(u[k]<.06) ini=k; if(u[k]>.6){ fora=true; pico=k; } }
-    else { if(u[k]>u[pico]) pico=k; if(u[k]<.25){ let fim=k; while(fim+1<u.length&&u[fim]>.06&&u[fim+1]<u[fim]) fim++; reps.push({a:ini,p:pico,b:fim}); fora=false; ini=fim; k=fim; } }
-  }
-  const amps=reps.map(r=>Math.abs(s[r.p]-s[r.a])).sort((a,b)=>a-b), am=amps[Math.floor(amps.length/2)];
-  for(let k=reps.length-1;k>=0;k--) if(Math.abs(s[reps[k].p]-s[reps[k].a])<am*.55) reps.splice(k,1);
+  const ord=[...s].sort((a,b)=>a-b), faixaT=ord[Math.floor(ord.length*.97)]-ord[Math.floor(ord.length*.03)]; if(!(faixaT>0)) return [];
+  const F=fasesDoSinal(T,s,.3*faixaT); if(!F.length) return [];
+  // "ida" = sentido da primeira fase (sai da posição inicial); repetição = ida + volta
+  const ida=F[0].sobe, amps=F.map(f=>f.amp).sort((a,b)=>a-b), med=amps[Math.floor(amps.length/2)], reps=[];
+  for(let k=0;k<F.length;k++){ const f=F[k]; if(f.sobe!==ida||f.amp<.5*med) continue; const v=F[k+1]&&F[k+1].sobe!==ida?F[k+1]:null;
+    if(v&&v.amp>=.5*med){ reps.push({a:f.a,p:f.b,b:v.b}); k++; } else if(!v&&k===F.length-1) reps.push({a:f.a,p:f.b,b:f.b}); }
   return reps;
 }
 const vidMedia=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -2629,23 +2625,47 @@ function analisarSerie(frames,excPrimeiro,altura){
   return {modo:"corpo",cm,sinal,reps:R,perda:vidPerda(R.map(r=>r.vel)),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc)),amp,art:art&&art.r>15?art.n:null,lado:lado?"direito":"esquerdo"};
 }
 // barra: track = [{t, tr, x, y}] em pixels da imagem reduzida; mPorPx = metros por pixel (pelo diâmetro da anilha)
+// pontos de virada do movimento (picos e vales), com histerese: só vira quando volta mais que "lim"
+function zigzag(s,lim){
+  const piv=[0]; let dir=0, ext=0;
+  for(let k=1;k<s.length;k++){
+    if(dir>=0&&s[k]>s[ext]&&dir!==0||dir===0&&Math.abs(s[k]-s[0])>Math.abs(s[ext]-s[0])) ext=k;
+    if(dir<=0&&s[k]<s[ext]&&dir!==0) ext=k;
+    if(dir===0){ if(Math.abs(s[ext]-s[0])>=lim){ dir=s[ext]>s[0]?1:-1; } continue; }
+    if(dir>0&&s[ext]-s[k]>=lim){ piv.push(ext); dir=-1; ext=k; }
+    else if(dir<0&&s[k]-s[ext]>=lim){ piv.push(ext); dir=1; ext=k; }
+  }
+  if(dir!==0) piv.push(ext);
+  const fim=s.length-1; if(piv[piv.length-1]!==fim&&Math.abs(s[fim]-s[piv[piv.length-1]])>=lim) piv.push(fim);
+  return piv;
+}
+// fases entre pontos de virada; tempo de cada fase medido de 2% a 98% do deslocamento (ignora pausas no começo e no fim)
+function fasesDoSinal(T,s,lim){
+  const piv=zigzag(s,lim), F=[];
+  for(let k=0;k+1<piv.length;k++){ const a=piv[k], b=piv[k+1], d=s[b]-s[a], amp=Math.abs(d);
+    let i5=a, i95=b; for(let i=a;i<=b;i++){ if(Math.abs(s[i]-s[a])>=.02*amp){ i5=i; break; } } for(let i=a;i<=b;i++){ if(Math.abs(s[i]-s[a])>=.98*amp){ i95=i; break; } }
+    F.push({a,b,sobe:d>0,amp,dt:Math.max(1e-3,T[i95]-T[i5]),i5,i95}); }
+  return F;
+}
+// barra: concêntrica = a barra subindo, sempre. Cada subida é uma repetição; a descida dela é a anterior (ou a seguinte, quando a série começa do chão)
 function analisarBarra(track,mPorPx,excPrimeiro){
   const P=track.filter(q=>q.x!=null); if(P.length<10) return {erro:"Perdi a anilha no vídeo. Marque o centro da anilha de novo, com ela bem visível de lado."};
-  const T=P.map(q=>q.t), TR=P.map(q=>q.tr), y=vidSuavizar(P.map(q=>q.y),2), x=vidSuavizar(P.map(q=>q.x),2);
-  const reps=detectarReps(T,y);
-  if(!reps.length) return {erro:"Não consegui contar as repetições pela barra. Confira se a anilha aparece de lado o tempo todo e se o trecho tem a série inteira."};
-  const R=reps.map(r=>{
-    const ida=T[r.p]-T[r.a], volta=T[r.b]-T[r.p], d1=Math.abs(y[r.p]-y[r.a])*mPorPx, d2=Math.abs(y[r.p]-y[r.b])*mPorPx;
-    const conc=excPrimeiro?volta:ida, exc=excPrimeiro?ida:volta, dc=excPrimeiro?d2:d1, de=excPrimeiro?d1:d2;
-    // velocidade de pico da concêntrica (média móvel curta)
-    const [c0,c1]=excPrimeiro?[r.p,r.b]:[r.a,r.p]; let pico=0; for(let k=c0+2;k<=c1;k++){ const dt=T[k]-T[k-2]; if(dt>0) pico=Math.max(pico,Math.abs(y[k]-y[k-2])*mPorPx/dt); }
-    const xs=x.slice(r.a,r.b+1);
-    return {ini:TR[r.a],meio:TR[r.p],fim:TR[r.b],conc,exc,velC:conc>0?dc/conc:null,velE:exc>0?de/exc:null,pico,rom:Math.max(d1,d2)*100,desvio:(Math.max(...xs)-Math.min(...xs))*mPorPx*100,
-      ia:r.a,ip:r.p,ib:r.b};
+  const T=P.map(q=>q.t), TR=P.map(q=>q.tr), h=vidSuavizar(P.map(q=>-q.y*mPorPx),1), x=vidSuavizar(P.map(q=>q.x*mPorPx),1); // em metros; h para cima
+  const ord=[...h].sort((a,b)=>a-b), faixaT=ord[Math.floor(ord.length*.95)]-ord[Math.floor(ord.length*.05)];
+  if(faixaT<0.04) return {erro:"A barra quase não se mexeu no trecho. Confira se marcou o centro da anilha e se o trecho tem a série."};
+  const F=fasesDoSinal(T,h,Math.max(.03,.3*faixaT));
+  const ups=F.map((f,k)=>({f,k})).filter(o=>o.f.sobe); if(!ups.length) return {erro:"Não consegui contar as repetições pela barra. Confira se a anilha aparece de lado o tempo todo e se o trecho tem a série inteira."};
+  const med=ups.map(o=>o.f.amp).sort((a,b)=>a-b)[Math.floor(ups.length/2)];
+  const R=ups.filter(o=>o.f.amp>=.5*med).map(({f,k})=>{
+    const ant=F[k-1]&&!F[k-1].sobe&&F[k-1].amp>=.5*med?F[k-1]:null, seg=F[k+1]&&!F[k+1].sobe&&F[k+1].amp>=.5*med?F[k+1]:null;
+    const e=ant||seg; // descida desta repetição
+    let pico=0; for(let i=f.a+2;i<=f.b;i++){ const dt=T[i]-T[i-2]; if(dt>0) pico=Math.max(pico,(h[i]-h[i-2])/dt); }
+    const i0=Math.min(f.a,e?e.a:f.a), i1=Math.max(f.b,e?e.b:f.b), xs=x.slice(i0,i1+1);
+    return {ini:TR[i0],meio:TR[ant?f.a:f.b],fim:TR[i1],cIni:TR[f.i5],cFim:TR[f.i95],conc:f.dt,exc:e?e.dt:null,velC:.96*f.amp/f.dt,velE:e?.96*e.amp/e.dt:null,pico,rom:f.amp*100,desvio:(Math.max(...xs)-Math.min(...xs))*100};
   });
   const vs=R.map(r=>r.velC);
-  return {modo:"barra",reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc)),vMedia:vidMedia(vs.filter(v=>v!=null)),
-    amp:R.length>=2?(R[R.length-1].rom-R[0].rom)/R[0].rom*100:null,excPrimeiro};
+  return {modo:"barra",reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc).filter(v=>v!=null)),vMedia:vidMedia(vs),
+    amp:R.length>=2?(R[R.length-1].rom-R[0].rom)/R[0].rom*100:null};
 }
 function resumoAnalise(a){
   const f1=v=>num(v,1), f2=v=>num(v,2);
@@ -2663,18 +2683,29 @@ function leituraPerda(p){ if(p==null) return ""; if(p<10) return "Velocidade pra
 // ---- rastreio da anilha (comparação de blocos em tons de cinza, no próprio celular) ----
 const BARRA_W=320; // largura da imagem reduzida usada no rastreio
 function cinza(ctx,w,h){ const d=ctx.getImageData(0,0,w,h).data, g=new Uint8Array(w*h); for(let i=0,j=0;j<g.length;i+=4,j++) g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8; return g; }
+// rastreio da anilha por "anéis": a média de cinza em círculos concêntricos não muda quando a anilha gira (letras, logo),
+// e a borda da anilha (contraste entre dentro e fora) segura o centro no lugar certo
 function criarRastreio(g,w,h,cx,cy,r){
-  const m=Math.max(6,Math.round(r*.75)); // metade do lado do bloco
-  const pega=(g,x,y)=>{ const t=new Float32Array((2*m+1)*(2*m+1)); let k=0; for(let j=-m;j<=m;j++) for(let i=-m;i<=m;i++){ const xx=Math.min(w-1,Math.max(0,Math.round(x+i))), yy=Math.min(h-1,Math.max(0,Math.round(y+j))); t[k++]=g[yy*w+xx]; } return t; };
-  let tpl=pega(g,cx,cy), x=cx, y=cy, vx=0, vy=0;
-  const custo=(g,px,py,passo)=>{ let s=0,k=0; for(let j=-m;j<=m;j+=passo){ const yy=py+j; for(let i=-m;i<=m;i+=passo){ const xx=px+i; const v=(xx<0||yy<0||xx>=w||yy>=h)?128:g[yy*w+xx]; s+=Math.abs(v-tpl[(j+m)*(2*m+1)+(i+m)]); k++; } } return s/k; };
+  const A=24, RF=[.15,.3,.45,.6,.75,.88], ang=[...Array(A)].map((_,i)=>2*Math.PI*i/A);
+  const anel=f=>ang.map(a=>[Math.round(Math.cos(a)*f*r),Math.round(Math.sin(a)*f*r)]);
+  const AN=RF.map(anel), BI=anel(.92), BO=anel(1.1);
+  const px=(g,x,y)=>g[(y<0?0:y>=h?h-1:y)*w+(x<0?0:x>=w?w-1:x)];
+  const media=(g,x,y,of)=>{ let s=0; for(const [dx,dy] of of) s+=px(g,x+dx,y+dy); return s/of.length; };
+  const desc=(g,x,y)=>AN.map(of=>media(g,x,y,of));
+  const borda=(g,x,y)=>{ let s=0; for(let i=0;i<A;i++) s+=Math.abs(px(g,x+BO[i][0],y+BO[i][1])-px(g,x+BI[i][0],y+BI[i][1])); return s/A; };
+  const custo=(g,x,y)=>{ const d=desc(g,x,y); let c=0; for(let k=0;k<d.length;k++) c+=Math.abs(d[k]-ref[k]); return c-1.5*borda(g,x,y); };
+  let x=Math.round(cx), y=Math.round(cy), vx=0, vy=0, ref=desc(g,x,y), cm=0, nq=0;
   return {passo(g){
-    const R=Math.max(8,Math.round(r*1.2)), px=Math.round(x+vx), py=Math.round(y+vy);
-    let best=[px,py], bc=1e9;
-    for(let dy=-R;dy<=R;dy+=2) for(let dx=-R;dx<=R;dx+=2){ const c=custo(g,px+dx,py+dy,2); if(c<bc){ bc=c; best=[px+dx,py+dy]; } }
-    const [bx,by]=best; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ const c=custo(g,bx+dx,by+dy,1); if(c<bc){ bc=c; best=[bx+dx,by+dy]; } }
-    vx=.5*vx+.5*(best[0]-x); vy=.5*vy+.5*(best[1]-y); x=best[0]; y=best[1];
-    if(bc<40){ const nt=pega(g,x,y); for(let k=0;k<tpl.length;k++) tpl[k]=.9*tpl[k]+.1*nt[k]; } // acompanha mudanças de luz devagar
+    const R=Math.max(8,Math.round(r*.5)), qx=Math.round(x+vx), qy=Math.round(y+vy);
+    let bx=qx, by=qy, bc=1e9;
+    for(let dy=-R;dy<=R;dy+=2) for(let dx=-R;dx<=R;dx+=2){ const c=custo(g,qx+dx,qy+dy); if(c<bc){ bc=c; bx=qx+dx; by=qy+dy; } }
+    const cx2=bx, cy2=by; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const c=custo(g,cx2+dx,cy2+dy); if(c<bc){ bc=c; bx=cx2+dx; by=cy2+dy; } }
+    // quadro ruim (borrado, preto, algo na frente): a anilha "some". Mantém a posição em vez de pular para outro lugar
+    const dd=(()=>{ const d=desc(g,bx,by); let c=0; for(let k=0;k<d.length;k++) c+=Math.abs(d[k]-ref[k]); return c; })(); // diferença de aparência (sempre positiva)
+    if(nq>5&&dd>cm*3+20){ vx*=.5; vy*=.5; return {x,y,erro:dd,perdido:true}; }
+    nq++; cm=nq<=5?(cm*(nq-1)+dd)/nq:.9*cm+.1*dd;
+    vx=.5*vx+.5*(bx-x); vy=.5*vy+.5*(by-y); x=bx; y=by;
+    const d=desc(g,x,y); for(let k=0;k<ref.length;k++) ref[k]=.95*ref[k]+.05*d[k]; // acompanha mudança de luz devagar
     return {x,y,erro:bc};
   }};
 }
@@ -2803,7 +2834,7 @@ async function processarVideo(arquivo,meta){
         v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null));
       };
       v.onended=()=>setTimeout(ok,150);
-      if(rec) rec.start(500);
+      if(rec){ rec.start(500); t0=performance.now(); } // o tempo da análise conta a partir do início da gravação, para o desenho bater com o vídeo salvo
       v.play().then(()=>{ v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null)); }).catch(er);
     });
     let blob=arquivo, proprio=false;
@@ -2844,26 +2875,22 @@ function vidDesenharTrilha(g,track,esc,_){
 // barra na hora de assistir: trilha da repetição atual (descida em laranja, subida em verde) e a velocidade de cada fase
 const COR_DESCE="#F29A4A", COR_SOBE="#A3C46E";
 function vidDesenharBarra(g,track,a,t,dw,dh){
-  if(!track||!track.length) return;
+  if(!track||track.length<2) return;
   const P=i=>[track[i].x*dw,track[i].y*dh], fs=Math.max(12,dw/26), r2=v=>v==null?"–":num(v,2);
-  let atual=-1; a.reps.forEach((r,k)=>{ if(t>=r.ini-0.05) atual=k; });
-  // trilhas: repetições anteriores bem claras, a atual forte e só até o instante atual
-  a.reps.forEach((r,k)=>{ if(k>atual) return;
-    const i0=track.findIndex(q=>q.tr>=r.ini), ip=track.findIndex(q=>q.tr>=r.meio), i1=track.findIndex(q=>q.tr>=r.fim);
-    if(i0<0||ip<0) return; const fim=k===atual?track.findIndex(q=>q.tr>t):-1, lim=fim<0?(i1<0?track.length-1:i1):fim;
-    const seg=(a0,b0,cor,op)=>{ if(b0<=a0) return; g.globalAlpha=op; g.strokeStyle=cor; g.lineWidth=k===atual?Math.max(3,dw/110):2; g.beginPath(); for(let i=a0;i<=b0;i++){ const [x,y]=P(i); i===a0?g.moveTo(x,y):g.lineTo(x,y); } g.stroke(); g.globalAlpha=1; };
-    const op=k===atual?1:.25, primeira=a.excPrimeiro?COR_DESCE:COR_SOBE, segunda=a.excPrimeiro?COR_SOBE:COR_DESCE;
-    seg(i0,Math.min(ip,lim),primeira,op); if(lim>ip) seg(ip,lim,segunda,op);
-  });
-  // ponto da anilha agora
-  let iq=track.findIndex(q=>q.tr>t); iq=iq<0?track.length-1:Math.max(0,iq-1); const [qx,qy]=P(iq);
-  g.fillStyle="#fff"; g.beginPath(); g.arc(qx,qy,Math.max(4,dw/90),0,7); g.fill(); g.strokeStyle="#000"; g.lineWidth=1.5; g.stroke();
-  // placa com as velocidades de cada repetição (a atual em destaque)
+  let iq=track.findIndex(q=>q.tr>t); iq=iq<0?track.length-1:Math.max(0,iq-1);
+  // trilha contínua dos últimos 2,5 s: laranja descendo, verde subindo (fica mais forte perto do agora)
+  let i0=iq; while(i0>0&&track[i0-1].tr>t-2.5) i0--;
+  g.lineCap="round"; g.lineWidth=Math.max(3,dw/100);
+  for(let i=i0+1;i<=iq;i++){ const [x0,y0]=P(i-1),[x1,y1]=P(i); g.globalAlpha=.25+.75*(1-(t-track[i].tr)/2.5); g.strokeStyle=y1<y0-0.5?COR_SOBE:y1>y0+0.5?COR_DESCE:"#fff"; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); }
+  g.globalAlpha=1;
+  const [qx,qy]=P(iq); g.fillStyle="#fff"; g.beginPath(); g.arc(qx,qy,Math.max(4,dw/90),0,7); g.fill(); g.strokeStyle="#000"; g.lineWidth=1.5; g.stroke();
+  // placa: velocidade de cada repetição já feita (subida ↑ e descida ↓), a atual em destaque
+  const k=repNoTempo(a,t);
   g.font=`600 ${fs}px "IBM Plex Mono",ui-monospace,monospace`; g.textBaseline="top";
-  const linhas=a.reps.map((r,k)=>({k,txt:`${k+1}ª  ↓ ${r2(r.velE)}  ↑ ${r2(r.velC)} m/s`})).filter(x=>x.k<=atual);
-  const lw=Math.min(dw*.9,g.measureText("10ª  ↓ 0,00  ↑ 0,00 m/s").width+fs), lh=fs*1.35, x0=dw*.04, y0=dh*.03;
+  const linhas=a.reps.map((r,i)=>({i,r})).filter(o=>o.i<=k).slice(-8).map(({i,r})=>({i,txt:`${i+1}ª ${t>=r.cFim?`↑ ${r2(r.velC)}`:"↑ …  "}${r.velE!=null?`  ↓ ${r2(r.velE)}`:""} m/s`}));
+  const lw=Math.min(dw*.92,g.measureText("10ª ↑ 0,00  ↓ 0,00 m/s").width+fs), lh=fs*1.35, x0=dw*.04, y0=dh*.03;
   if(linhas.length){ g.fillStyle="rgba(0,0,0,.6)"; g.fillRect(x0-fs*.4,y0-fs*.3,lw,lh*linhas.length+fs*.4);
-    linhas.forEach((l,i)=>{ g.fillStyle=l.k===atual?"#fff":"rgba(255,255,255,.65)"; g.fillText(l.txt,x0,y0+i*lh); }); }
+    linhas.forEach((l,n)=>{ g.fillStyle=l.i===k?"#fff":"rgba(255,255,255,.65)"; g.fillText(l.txt,x0,y0+n*lh); }); }
 }
 function tabelaReps(a){
   const f1=v=>v==null?"–":num(v,1), f2=v=>v==null?"–":num(v,2);
@@ -2931,7 +2958,7 @@ async function salvarVideo(o){
   const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("");
   const r3=x=>Math.round(x*1000)/1000;
   const pose=JSON.stringify({v:2,asp:o.asp,modo:a.modo,
-    f:a.modo==="barra"?[]:o.frames.map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),
+    f:(o.frames||[]).map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),
     b:o.track?o.track.map(q=>[r3(q.tr),r3(q.x),r3(q.y)]):null,a});
   try{
     for(let i=0;i<n;i++){
@@ -3604,7 +3631,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218144302";
+const APP_VER="20261218174701";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
