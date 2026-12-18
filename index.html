@@ -623,6 +623,11 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .tr-cron2{margin-top:18px}
 .cron.cron-baixo .info b{font-size:15px}
 .reg-form .reg-ok{justify-self:start;margin-top:4px}
+.push-card{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;font-size:13.5px;background:var(--surface)}
+.push-card b{display:block;font-size:14px}
+.push-card span{color:var(--muted);font-size:12.5px}
+.push-card .acoes{display:flex;gap:8px}
+.push-card .btn{padding:7px 12px;font-size:13px}
 .cron-mini{all:unset;box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,#11191b 88%,transparent);color:#fff;font-size:12.5px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cron-mini[hidden]{display:none}
 .cron-mini b{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
@@ -854,6 +859,7 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
     <div class="escolha"><span class="lbl">Treino</span><div class="chips" id="tr-treinos" role="group" aria-label="Escolha o treino"></div></div>
     <div class="escolha"><span class="lbl">Semana</span><div class="chips rolar" id="tr-semanas" role="group" aria-label="Escolha a semana"></div></div>
     <div id="tr-cron"></div>
+    <div id="tr-push" hidden></div>
     <div id="tr-sessao"></div>
     <div class="aviso-sujo" id="tr-aviso" hidden role="alert"><span>Você tem alterações que ainda não foram salvas. Trocar mesmo assim?</span><span class="actions"><button type="button" class="btn ghost" id="tr-aviso-nao">Continuar editando</button><button type="button" class="btn perigo" id="tr-aviso-sim">Descartar e trocar</button></span></div>
     <div class="ex-lista" id="tr-lista"></div>
@@ -2148,7 +2154,43 @@ const fmtTempo=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600)
   };
   if(document.body) iniciar(); else document.addEventListener("DOMContentLoaded",iniciar);
 })();
+// v45: lembretes (notificações). iPhone só recebe com o app na tela inicial (iOS 16.4+)
+const PUSH_VAPID="BIOAslFw6reoKRcM7OXvIYVZA7hqehl3MQoViVARdlWjmyTdJlpG9UQS9ajCmRCW6ERdYexVTK0aIPR-KOZ7lTw";
+const pushSuporta=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const telaInicial=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let SWREG=null;
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").then(r=>{SWREG=r; pushSincronizar();}).catch(()=>{}); }
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0));};
+async function pushAtivar(){
+  const perm=await Notification.requestPermission(); if(perm!=="granted"){ renderPush(); return; }
+  const reg=SWREG||await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSH_VAPID)});
+  await api({acao:"pushSalvar",token:TOKEN,sub:sub.toJSON(),ligado:true}); guardar.set("eb_push_ok",sub.endpoint);
+  try{ reg.showNotification("Lembretes ativados",{body:"Você vai receber avisos do treino por aqui.",icon:"icon-192.png",tag:"eb-teste"}); }catch(e){}
+  renderPush();
+}
+async function pushSincronizar(){ // garante que o servidor tem a inscrição atual (ela pode mudar sozinha)
+  try{ if(!TOKEN||!pushSuporta()||Notification.permission!=="granted") return; const reg=SWREG||await navigator.serviceWorker.ready; const sub=await reg.pushManager.getSubscription(); if(!sub) return;
+    if(guardar.get("eb_push_ok")===sub.endpoint) return; await api({acao:"pushSalvar",token:TOKEN,sub:sub.toJSON(),ligado:true}); guardar.set("eb_push_ok",sub.endpoint); }catch(e){}
+}
+function renderPush(){
+  const el=$("#tr-push"); if(!el) return; let h="";
+  try{
+    const dispensou=guardar.get("eb_push_nao");
+    if(EU&&(!EU.treinador||/^eduardo/i.test(ALUNO||""))&&!dispensou&&!(window.Notification&&Notification.permission==="denied")&&!(window.Notification&&Notification.permission==="granted"&&guardar.get("eb_push_ok"))){
+      if(ehIOS()&&!telaInicial()) h=`<div class="push-card"><div><b>Lembretes do treino</b><span>No iPhone, os avisos só chegam com o app na tela inicial: toque em Compartilhar e depois em "Adicionar à Tela de Início".</span></div><div class="acoes"><button type="button" class="btn ghost" data-push="nao">Ok</button></div></div>`;
+      else if(pushSuporta()) h=`<div class="push-card"><div><b>Lembretes do treino</b><span>Aviso quando faltar a PSE ou quando passar dias sem treinar.</span></div><div class="acoes"><button type="button" class="btn ghost" data-push="nao">Agora não</button><button type="button" class="btn" data-push="sim">Ativar</button></div></div>`;
+    }
+  }catch(e){}
+  el.innerHTML=h; el.hidden=!h;
+  el.querySelectorAll("[data-push]").forEach(b=>b.addEventListener("click",async()=>{
+    if(b.dataset.push==="nao"){ guardar.set("eb_push_nao","1"); renderPush(); return; }
+    b.disabled=true; b.textContent="Ativando…"; try{ await pushAtivar(); }catch(e){ b.disabled=false; b.textContent="Tentar de novo"; }
+  }));
+}
 function renderCron(){
+  try{ renderPush(); pushSincronizar(); }catch(e){}
   const el=$("#tr-cron"); if(!el) return;
   clearInterval(cronTick); cronTick=null;
   { const c2=cron2(); if(c2) c2.innerHTML=""; }
@@ -2721,7 +2763,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218131731";
+const APP_VER="20261218132006";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
