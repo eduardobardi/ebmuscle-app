@@ -653,6 +653,36 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.vid-row{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0}
+.vid-ov{position:fixed;inset:0;z-index:1000;background:rgba(10,16,18,.72);display:flex;align-items:flex-end;justify-content:center}
+.vid-ov[hidden]{display:none}
+.vid-box{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 0 calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.vid-ov{align-items:center}.vid-box{border-radius:18px}}
+.vid-h{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.vid-h b{display:block;font-size:16px}.vid-h span{color:var(--muted);font-size:13px}
+.vid-x{all:unset;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
+.vid-corpo{padding:14px 16px;display:grid;gap:12px}
+.vid-orient{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.vid-campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vid-campos label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.vid-bts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.vid-bts .btn{cursor:pointer}
+.vid-priv{font-size:12px}
+.vid-palco{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.vid-palco video{width:100%;max-height:62vh;display:block}
+.vid-palco canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#vd-v{position:absolute;inset:0;opacity:.01;pointer-events:none;width:100%;height:100%}
+#vd-c{position:static;width:100%;height:auto;max-height:62vh;object-fit:contain}
+.vid-prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.vid-prog span{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.vid-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vid-kpis div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px}
+.vid-kpis span{display:block;font-size:11px;color:var(--muted);line-height:1.2}.vid-kpis b{font-family:var(--f-mono);font-size:18px}
+@media (max-width:480px){.vid-kpis{grid-template-columns:1fr 1fr}}
+.vid-leitura{margin:0;font-size:14px;border-left:3px solid var(--brand);padding-left:10px}
+.vid-nota{font-size:12px}
+.vid-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vid-lista button{all:unset;cursor:pointer;display:grid;gap:2px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.vid-lista span{font-size:12.5px;color:var(--muted)}
 .cron-mini{all:unset;box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,#11191b 88%,transparent);color:#fff;font-size:12.5px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cron-mini[hidden]{display:none}
 .cron-mini b{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
@@ -787,7 +817,7 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
 #avd .avd-item span{font-size:13.5px;color:var(--ink-2)}#avd .avd-item small{font-size:12px;color:var(--muted)}
 @media (max-width:600px){#avd .avd-row{grid-template-columns:1fr}#avd .avd-defs{grid-template-columns:1fr!important}#avd .avd-esc button{font-size:13px;padding:9px 0}}
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://storage.googleapis.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -929,6 +959,8 @@ dl.campos > .obs-abre{display:block;margin:2px 0 0}
     </div>
     <h2 class="sec">Força</h2>
     <div id="forca-box" style="display:grid;gap:16px"></div>
+    <h2 class="sec">Vídeos das séries</h2>
+    <div class="panel"><div class="head"><h2>Análises por vídeo</h2><span class="sub">repetições, tempo de cada fase e perda de velocidade</span></div><div id="videos-box"></div></div>
     <h2 class="sec">Por grupo muscular</h2>
     <div class="panel">
       <div class="head"><h2>Mapa muscular</h2><label for="mapa-sem" style="min-width:150px">Semana<select id="mapa-sem"></select></label></div>
@@ -1262,7 +1294,7 @@ function renderExt(){
     return `<tr><td class="t">${e.t}</td><td class="t">${e.ex}</td>${vs.map(v=>`<td>${v!=null?num(v):'<span class="dash">–</span>'}</td>`).join("")}<td>${vr!=null?`<span class="chip ${vr>0.02?"ok":vr<-0.02?"crit":"warn"}" style="margin:0">${vr>=0?"+":""}${Math.round(vr*100)}%</span>`:"–"}</td><td>${mxk==null?"–":mxk>1?num(mxk,0)+" kg":"peso corporal"}</td></tr>`;}).join("");
   renderGrp();
   renderExEx();
-  renderMulti(); try{ renderForca(); renderMapa(); }catch(e){ console.error(e); }
+  renderMulti(); try{ renderForca(); renderMapa(); renderVideosCargas(); }catch(e){ console.error(e); }
 }
 function renderExEx(){
   const W=semanasExt(); const e=EXT.ex[+$("#sel-ex").value||0];
@@ -1946,6 +1978,7 @@ function renderTreino(){
         <label class="or-b or-prof"><span class="or-l">Observação do professor <i>só na semana ${TR_W}</i></span><textarea class="in-nota auto" rows="1" maxlength="400" placeholder="Um recado para o aluno nesta semana">${esc(metSem)}</textarea></label></div></details>`:""}
       <dl class="campos">
         ${ed||linkOk?`<div><dt>Link</dt><dd>${ed?`<input class="in-link" type="url" placeholder="https://… (vídeo do exercício)" value="${esc(e.link||"")}">`:(linkOk?`<a class="video" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Ver vídeo do exercício</a>`:'<span class="dash">sem vídeo</span>')}</dd></div>`:""}
+        ${soOr?"":(()=>{ const nv=videosDoEx(e).length; return `<div class="vid-row"><button type="button" class="link vid-abrir">Analisar série por vídeo</button>${nv?`<button type="button" class="link vid-ver-ex">Ver vídeos (${nv})</button>`:""}</div>`; })()}
         ${obsW?"":`<div class="obs-abre"><button type="button" class="link obs-ex-abrir">Clique aqui para reportar alguma observação</button></div>`}
         <div class="obs-c"${obsW?"":" hidden"}><dt>Observação sobre o exercício</dt><dd><textarea class="in-obs" rows="2" maxlength="300" placeholder="Como foi? Dor, dificuldade, ajuste de carga…">${esc(obsW)}</textarea></dd></div>
       </dl>
@@ -1953,6 +1986,7 @@ function renderTreino(){
     </article>`;
   };
   $("#tr-lista").innerHTML = montarGrupos(lista,cardHtml)||'<p class="sub">Nenhum exercício neste treino.</p>';
+  $("#tr-lista").querySelectorAll(".vid-abrir,.vid-ver-ex").forEach(b=>b.addEventListener("click",()=>{ const e=EXT.ex[+b.closest("article.ex").dataset.i]; if(!e) return; if(b.classList.contains("vid-abrir")) abrirAnaliseVideo(e); else listaVideos(videosDoEx(e),e.ex); }));
   $("#tr-lista").querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",()=>{
     if(x.dataset.f==="1"){ // v38: carga aceita vírgula ou ponto em qualquer teclado (Android e iPhone)
       const v0=x.value; let v=v0.replace(/,/g,".").replace(/[^0-9.]/g,""); const i=v.indexOf("."); if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,"");
@@ -2478,6 +2512,232 @@ function renderMapa(){
     <ul class="mapa-lista">${gs.map(([g,n])=>`<li><span style="background:color-mix(in srgb,var(--brand) ${Math.round(25+75*n/Math.max(...gs.map(x=>x[1])))}%,var(--surface))"></span>${g}<b>${n}</b></li>`).join("")||"<li>Sem séries nesta semana.</li>"}</ul>`;
 }
 
+// ---------- v47: análise da série por vídeo ----------
+// O vídeo é processado no próprio celular (MediaPipe Pose, do Google). Depois vai comprimido para o Drive do Eduardo.
+const MP_VER="0.10.14";
+const MP_MODELO="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+const VID_PTS=[0,11,12,13,14,15,16,23,24,25,26,27,28]; // pontos guardados: nariz, ombros, cotovelos, punhos, quadris, joelhos, tornozelos
+const VID_LIG=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+let POSE=null;
+async function carregarPose(){
+  if(POSE) return POSE;
+  const m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+  const fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+  const criar=d=>m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MP_MODELO,delegate:d},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{ POSE=await criar("GPU"); }catch(e){ POSE=await criar("CPU"); }
+  return POSE;
+}
+// exercícios que começam pela fase excêntrica (descendo / voltando com a carga)
+const VID_EXC_PRIMEIRO=/agach|supino|leg ?press|hack|afundo|búlgar|bulgar|stiff|flexão de braço|apoio|desenvolvimento|pêndulo|pendulo|sumô|sumo|panturrilha|crucifixo|voador|peck|mergulho|paralela|good morning/i;
+const vidComecaExc=nome=>VID_EXC_PRIMEIRO.test(desesc(nome||""));
+
+// ---- análise (funções puras, testáveis) ----
+function vidAngulo(a,b,c){ const v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[1]]; const d=Math.hypot(...v1)*Math.hypot(...v2); if(!d) return null; return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI; }
+function vidSuavizar(xs,k){ return xs.map((_,i)=>{ let s=0,n=0; for(let j=Math.max(0,i-k);j<=Math.min(xs.length-1,i+k);j++){ if(xs[j]!=null){ s+=xs[j]; n++; } } return n?s/n:null; }); }
+// frames: [{t, p:{idx:[x,y,vis]}}], escala em proporção da imagem (x já multiplicado pela razão largura/altura)
+function analisarSerie(frames,excPrimeiro){
+  const F=frames.filter(f=>f.p&&f.p[11]&&f.p[23]); if(F.length<10) return {erro:"Não encontrei o corpo no vídeo. Confira as orientações (corpo inteiro, de lado, boa luz) e grave de novo."};
+  const vis=i=>F.reduce((s,f)=>s+((f.p[i]&&f.p[i][2])||0),0)/F.length;
+  const lado=(vis(11)+vis(13)+vis(15)+vis(23)+vis(25)+vis(27))>=(vis(12)+vis(14)+vis(16)+vis(24)+vis(26)+vis(28))?0:1;
+  const L=i=>i+lado; // 11/12, 13/14...
+  const tronco=(()=>{ const ds=F.map(f=>f.p[L(11)]&&f.p[L(23)]?Math.hypot(f.p[L(11)][0]-f.p[L(23)][0],f.p[L(11)][1]-f.p[L(23)][1]):null).filter(x=>x).sort((a,b)=>a-b); return ds[Math.floor(ds.length/2)]||0.3; })();
+  // escolhe o ponto que mais se move ao longo do eixo principal do movimento
+  let melhor=null;
+  [11,13,15,23,25,27].map(L).forEach(i=>{
+    const P=F.map(f=>f.p[i]&&f.p[i][2]>.3?[f.p[i][0],f.p[i][1]]:null); if(P.filter(Boolean).length<F.length*.6) return;
+    const ok=P.filter(Boolean), mx=ok.reduce((s,p)=>s+p[0],0)/ok.length, my=ok.reduce((s,p)=>s+p[1],0)/ok.length;
+    let sxx=0,syy=0,sxy=0; ok.forEach(p=>{ const dx=p[0]-mx, dy=p[1]-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy; });
+    const th=.5*Math.atan2(2*sxy,sxx-syy), ax=[Math.cos(th),Math.sin(th)];
+    const s=vidSuavizar(P.map(p=>p?(p[0]-mx)*ax[0]+(p[1]-my)*ax[1]:null),2);
+    const v=s.filter(x=>x!=null).sort((a,b)=>a-b), amp=v[Math.floor(v.length*.97)]-v[Math.floor(v.length*.03)];
+    if(!melhor||amp>melhor.amp) melhor={i,s,amp};
+  });
+  if(!melhor||melhor.amp<tronco*.15) return {erro:"Quase não houve movimento no vídeo. Filme a série inteira, de lado, com o corpo todo aparecendo."};
+  const T=F.map(f=>f.t), s=melhor.s.map((x,k)=>x!=null?x:(k?melhor.s[k-1]:0));
+  const n0=Math.max(3,T.findIndex(t=>t>T[0]+.4)), base=s.slice(0,n0).reduce((a,b)=>a+b,0)/n0;
+  const ext=s.reduce((m,x)=>Math.abs(x-base)>Math.abs(m-base)?x:m,base), u=s.map(x=>(x-base)/(ext-base));
+  // repetições: sai da posição inicial (u > 0,6) e volta (u < 0,25)
+  const reps=[]; let ini=0, pico=-1, fora=false;
+  for(let k=0;k<u.length;k++){
+    if(!fora){ if(u[k]<.06) ini=k; if(u[k]>.6){ fora=true; pico=k; } }
+    else { if(u[k]>u[pico]) pico=k; if(u[k]<.25){ let fim=k; while(fim+1<u.length&&u[fim]>.06&&u[fim+1]<u[fim]) fim++; reps.push({a:ini,p:pico,b:fim}); fora=false; ini=fim; k=fim; } }
+  }
+  if(!reps.length) return {erro:"Não consegui contar as repetições. Confira se a série inteira aparece no vídeo, do começo ao fim."};
+  const ang=(f,a,b,c)=>f.p[a]&&f.p[b]&&f.p[c]?vidAngulo(f.p[a],f.p[b],f.p[c]):null;
+  const ARTS=[["Joelho",L(23),L(25),L(27)],["Quadril",L(11),L(23),L(25)],["Cotovelo",L(11),L(13),L(15)],["Ombro",L(13),L(11),L(23)]];
+  const R=reps.map(r=>{
+    const ida=T[r.p]-T[r.a], volta=T[r.b]-T[r.p], desl=Math.abs(s[r.p]-s[r.a])/tronco, desl2=Math.abs(s[r.p]-s[r.b])/tronco;
+    const conc=excPrimeiro?volta:ida, exc=excPrimeiro?ida:volta, dc=excPrimeiro?desl2:desl;
+    const arts=ARTS.map(([nome,a,b,c])=>{ const v=F.slice(r.a,r.b+1).map(f=>ang(f,a,b,c)).filter(x=>x!=null); return v.length?{nome,min:Math.min(...v),max:Math.max(...v)}:null; }).filter(Boolean);
+    return {ini:T[r.a],fim:T[r.b],conc,exc,amp:Math.max(desl,desl2),vel:conc>0?dc/conc:null,arts};
+  });
+  const vs=R.map(r=>r.vel).filter(v=>v!=null), v0=Math.max(...vs.slice(0,2)), vl=vs[vs.length-1];
+  const perda=vs.length>=2&&v0>0?(v0-vl)/v0*100:null;
+  const media=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const amp=R.length>=2?(R[R.length-1].amp-R[0].amp)/R[0].amp*100:null;
+  // articulação que mais se mexe nas repetições
+  const art=["Joelho","Quadril","Cotovelo","Ombro"].map(n=>({n,r:media(R.map(r=>{const a=r.arts.find(x=>x.nome===n);return a?a.max-a.min:0;}))})).sort((a,b)=>b.r-a.r)[0];
+  return {reps:R,perda,conc:media(R.map(r=>r.conc)),exc:media(R.map(r=>r.exc)),amp,art:art&&art.r>15?art.n:null,lado:lado?"direito":"esquerdo",ponto:melhor.i};
+}
+function resumoAnalise(a){
+  const f1=v=>num(v,1);
+  const partes=[`${a.reps.length} ${a.reps.length===1?"repetição":"repetições"}`];
+  if(a.perda!=null) partes.push(`perda de velocidade de ${Math.round(a.perda)}%`);
+  if(a.conc!=null) partes.push(`concêntrica média ${f1(a.conc)} s`);
+  if(a.exc!=null) partes.push(`excêntrica média ${f1(a.exc)} s`);
+  if(a.amp!=null&&Math.abs(a.amp)>=5) partes.push(`amplitude da última ${Math.round(Math.abs(a.amp))}% ${a.amp<0?"menor":"maior"} que a da primeira`);
+  return partes.join(" · ");
+}
+function leituraPerda(p){ if(p==null) return ""; if(p<10) return "Velocidade praticamente mantida: a série ficou longe da falha."; if(p<20) return "Queda moderada de velocidade: esforço intermediário."; if(p<35) return "Queda grande de velocidade: a série chegou perto da falha."; return "Queda muito grande de velocidade: série na falha ou muito perto dela."; }
+
+// ---- tela ----
+function vidOv(html){ let ov=$("#vid-ov"); if(!ov){ ov=document.createElement("div"); ov.id="vid-ov"; ov.className="vid-ov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); document.body.appendChild(ov); }
+  ov.innerHTML=`<div class="vid-box">${html}</div>`; ov.hidden=false; document.body.classList.add("com-modal"); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return ov; }
+function vidFechar(){ const ov=$("#vid-ov"); if(!ov) return; ov.querySelectorAll("video").forEach(v=>{ try{ v.pause(); if(v.src.startsWith("blob:")) URL.revokeObjectURL(v.src); }catch(e){} }); ov.hidden=true; ov.innerHTML=""; document.body.classList.remove("com-modal"); }
+const VID_ORIENT=`<ol class="vid-orient">
+  <li><b>De lado.</b> Celular apoiado (no chão, num banco ou tripé), de lado para você, na altura do quadril. Ninguém segurando na mão.</li>
+  <li><b>Corpo inteiro.</b> Da cabeça aos pés no vídeo, com uns 2 a 3 metros de distância. Na máquina, deixe à mostra o lado que se mexe.</li>
+  <li><b>Celular em pé</b> (vertical) e parado do início ao fim.</li>
+  <li><b>Boa luz</b>, sem contraluz (não filme de frente para janela). Roupa que contraste com o fundo ajuda.</li>
+  <li><b>A série inteira.</b> Comece a gravar 2 segundos antes da primeira repetição e pare 2 segundos depois da última. Até 60 segundos.</li>
+  <li><b>Só você</b> no vídeo, sem outra pessoa passando na frente.</li></ol>`;
+function abrirAnaliseVideo(e){
+  const nome=desesc(e.ex), excP=vidComecaExc(e.ex);
+  const ov=vidOv(`<header class="vid-h"><div><b>Analisar série por vídeo</b><span>${e.ex}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><p class="sub">Como gravar para a análise funcionar:</p>${VID_ORIENT}
+    <div class="vid-campos"><label>Carga da série (kg)<input id="vd-kg" type="text" inputmode="decimal" maxlength="6" placeholder="opcional"></label>
+      <label>A série começa<select id="vd-fase"><option value="exc"${excP?" selected":""}>descendo (excêntrica)</option><option value="conc"${excP?"":" selected"}>subindo / puxando (concêntrica)</option></select></label></div>
+    <div class="vid-bts"><label class="btn">Gravar agora<input type="file" accept="video/*" capture="environment" hidden class="vd-in"></label><label class="btn ghost">Escolher da galeria<input type="file" accept="video/*" hidden class="vd-in"></label></div>
+    <p class="sub vid-priv">O vídeo é analisado no seu celular e fica guardado no app para o Eduardo ver. Só você e ele têm acesso.</p></div>`);
+  ov.querySelectorAll(".vd-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+    const meta={ex:nome,treino:desesc(e.t),semana:TR_W,kg:$("#vd-kg").value.replace(",","."),excPrimeiro:$("#vd-fase").value==="exc",data:new Date().toLocaleDateString("sv-SE")};
+    processarVideo(f,meta); }));
+}
+function vidTipoGravacao(){ const t=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]; return window.MediaRecorder?t.find(x=>{ try{ return MediaRecorder.isTypeSupported(x); }catch(e){ return false; } })||"":""; }
+async function processarVideo(arquivo,meta){
+  const ov=vidOv(`<header class="vid-h"><div><b>Analisando…</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Cancelar">✕</button></header>
+    <div class="vid-corpo"><div class="vid-palco"><video id="vd-v" playsinline muted></video><canvas id="vd-c"></canvas></div>
+    <div class="vid-prog"><span id="vd-pb"></span></div><p class="sub" id="vd-st" role="status">Preparando a análise (na primeira vez demora um pouco mais)…</p></div>`);
+  const v=$("#vd-v"), cv=$("#vd-c"), st=$("#vd-st"), pb=$("#vd-pb");
+  const url=URL.createObjectURL(arquivo); v.src=url;
+  try{
+    await new Promise((ok,er)=>{ v.onloadedmetadata=ok; v.onerror=()=>er(new Error("formato")); });
+    if(!(v.duration>0)||v.duration>62){ throw {msg:v.duration>62?"O vídeo tem mais de 60 segundos. Grave só a série.":"Não consegui abrir este vídeo."}; }
+    const pose=await carregarPose();
+    const W0=v.videoWidth, H0=v.videoHeight, k=Math.min(1,960/Math.max(W0,H0)), W=Math.round(W0*k/2)*2, H=Math.round(H0*k/2)*2;
+    cv.width=W; cv.height=H; const g=cv.getContext("2d");
+    const tipo=vidTipoGravacao(); let rec=null, pedacos=[], t0=null;
+    if(tipo&&cv.captureStream){ rec=new MediaRecorder(cv.captureStream(30),{mimeType:tipo,videoBitsPerSecond:1500000}); rec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) pedacos.push(ev.data); }; }
+    const frames=[], asp=W0/H0; let ultimo=-1;
+    st.textContent="Analisando o movimento. Deixe esta tela aberta.";
+    await new Promise((ok,er)=>{
+      const passo=(agora,md)=>{
+        if(ov.hidden) return er({cancel:true});
+        const tv=md&&md.mediaTime!=null?md.mediaTime:v.currentTime;
+        g.drawImage(v,0,0,W,H);
+        if(t0==null) t0=performance.now();
+        if(tv>ultimo){ ultimo=tv; let r=null; try{ r=pose.detectForVideo(v,Math.round(tv*1000)+1); }catch(e){}
+          const lm=r&&r.landmarks&&r.landmarks[0]; const p={};
+          if(lm) VID_PTS.forEach(i=>{ const q=lm[i]; if(q) p[i]=[q.x*asp,q.y,q.visibility??1]; });
+          frames.push({t:tv,tr:(performance.now()-t0)/1000,p:lm?p:null}); vidDesenhar(g,lm?p:null,W,H,asp); }
+        pb.style.width=Math.min(100,tv/v.duration*100)+"%";
+        if(v.ended||tv>=v.duration-0.05) return ok();
+        v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null));
+      };
+      v.onended=()=>setTimeout(ok,150);
+      if(rec) rec.start(500);
+      v.play().then(()=>{ v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(()=>passo(0,null)); }).catch(er);
+    });
+    // o vídeo guardado é o gravado do canvas: menor e já com o esqueleto desenhado. Sem gravador no aparelho, guarda o original.
+    let blob=arquivo, desenhado=false;
+    if(rec){ await new Promise(ok=>{ rec.onstop=ok; rec.stop(); }); const b=new Blob(pedacos,{type:tipo.split(";")[0]}); if(b.size>50000){ blob=b; desenhado=true; } }
+    if(!desenhado) frames.forEach(f=>f.tr=f.t);
+    const a=analisarSerie(frames,meta.excPrimeiro);
+    if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
+    mostrarResultado({blob,frames,a,meta,novo:true,asp,W,H,desenhado});
+  }catch(e){ if(e&&e.cancel) return; st.textContent=(e&&e.msg)||"Não consegui analisar este vídeo. Tente gravar de novo seguindo as orientações."; console.error(e); }
+}
+function vidDesenhar(g,p,W,H,asp){
+  if(!p) return; g.lineWidth=Math.max(2,W/180); g.strokeStyle="rgba(163,196,110,.95)"; g.fillStyle="#fff";
+  const xy=i=>p[i]&&p[i][2]>.3?[p[i][0]/asp*W,p[i][1]*H]:null;
+  VID_LIG.forEach(([a,b])=>{ const A=xy(a),B=xy(b); if(A&&B){ g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke(); } });
+  VID_PTS.forEach(i=>{ const A=xy(i); if(A){ g.beginPath(); g.arc(A[0],A[1],Math.max(3,W/140),0,7); g.fill(); } });
+}
+function tabelaReps(a){
+  const f1=v=>v==null?"–":num(v,1);
+  return `<div class="tablewrap"><table class="vid-tab"><tr><th>Rep.</th><th>Concêntrica</th><th>Excêntrica</th><th>Velocidade</th>${a.art?`<th>${a.art}</th>`:""}</tr>${a.reps.map((r,i)=>{
+    const v0=a.reps[0].vel, rel=r.vel!=null&&v0?Math.round(r.vel/v0*100):null; const ar=a.art&&r.arts.find(x=>x.nome===a.art);
+    return `<tr><td>${i+1}ª</td><td>${f1(r.conc)} s</td><td>${f1(r.exc)} s</td><td>${rel!=null?rel+"%":"–"}</td>${a.art?`<td>${ar?`${Math.round(ar.min)}° a ${Math.round(ar.max)}°`:"–"}</td>`:""}</tr>`; }).join("")}</table></div>
+    <p class="sub vid-nota">Velocidade em relação à 1ª repetição. ${a.art?`${a.art}: menor e maior ângulo em cada repetição (lado ${a.lado}). `:""}Medidas aproximadas, de uma câmera só: use como apoio ao seu olhar.</p>`;
+}
+function mostrarResultado(o){
+  const {a,meta}=o, url=URL.createObjectURL(o.blob);
+  const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}${meta.semana?` · semana ${meta.semana}`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><div class="vid-palco"><video id="vr-v" src="${url}" playsinline controls muted></video><canvas id="vr-c"></canvas></div>
+      <div class="vid-kpis"><div><span>Repetições</span><b>${a.reps.length}</b></div><div><span>Perda de velocidade</span><b>${a.perda!=null?Math.round(a.perda)+"%":"–"}</b></div><div><span>Concêntrica média</span><b>${a.conc!=null?num(a.conc,1)+" s":"–"}</b></div><div><span>Excêntrica média</span><b>${a.exc!=null?num(a.exc,1)+" s":"–"}</b></div></div>
+      ${a.perda!=null?`<p class="vid-leitura">${leituraPerda(a.perda)}</p>`:""}
+      ${tabelaReps(a)}
+      ${o.novo?`<div class="vid-bts"><button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="vr-salvar">Salvar no app</button></div><p class="sub" id="vr-msg" role="status"></p>`
+        :`${o.podeApagar?`<div class="vid-bts"><button type="button" class="link-btn" id="vr-apagar">Apagar este vídeo</button></div>`:""}`}</div>`);
+  // o vídeo novo já tem o esqueleto desenhado (gravado do canvas); o salvo é redesenhado com os pontos guardados
+  const v=$("#vr-v"), cv=$("#vr-c");
+  if(!o.desenhado){ const g=cv.getContext("2d"); const fr=o.frames||[];
+    const pintar=()=>{ const dp=devicePixelRatio||1, ew=v.clientWidth, eh=v.clientHeight; cv.width=ew*dp; cv.height=eh*dp; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
+      if(!v.videoWidth) return; const k=Math.min(ew/v.videoWidth,eh/v.videoHeight), dw=v.videoWidth*k, dh=v.videoHeight*k; // área real do vídeo (sem as faixas pretas)
+      g.setTransform(dp,0,0,dp,(ew-dw)/2*dp,(eh-dh)/2*dp);
+      const t=v.currentTime; let f=null; for(const x of fr){ if(x.tr<=t+0.02) f=x; else break; } if(f) vidDesenhar(g,f.p,dw,dh,o.asp||1); };
+    v.addEventListener("timeupdate",pintar); v.addEventListener("seeked",pintar); v.addEventListener("loadeddata",pintar);
+    const loop=()=>{ if(!document.body.contains(v)) return; if(!v.paused) pintar(); requestAnimationFrame(loop); }; loop(); }
+  else cv.hidden=true;
+  if(o.novo) $("#vr-salvar").addEventListener("click",()=>salvarVideo(o));
+  const ap=$("#vr-apagar"); if(ap) ap.addEventListener("click",async()=>{ if(!confirm("Apagar este vídeo? Ele vai para a lixeira do Drive.")) return; ap.disabled=true;
+    try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:o.id}); vidFechar(); await recarregarAluno("Vídeo apagado."); }catch(e){ alert((e&&e.mensagem)||"Não consegui apagar."); ap.disabled=false; } });
+}
+const b64DeBlob=b=>new Promise((ok,er)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=er; r.readAsDataURL(b); });
+async function salvarVideo(o){
+  const b=$("#vr-salvar"), msg=$("#vr-msg"); b.disabled=true;
+  const {a,meta}=o, T=3*1024*1024, n=Math.ceil(o.blob.size/T);
+  if(n>12){ msg.textContent="Vídeo grande demais para enviar. Grave só a série, até 60 segundos."; return; }
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("");
+  const r3=x=>Math.round(x*1000)/1000;
+  const pose=JSON.stringify({v:1,asp:o.asp,desenhado:!!o.desenhado,lado:a.lado,f:o.frames.map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),a});
+  try{
+    for(let i=0;i<n;i++){
+      msg.textContent=`Enviando… ${Math.round(i/n*100)}%`;
+      const dados=await b64DeBlob(o.blob.slice(i*T,(i+1)*T));
+      const corpo={acao:"videoParte",token:TOKEN,nome:ALUNO,id,parte:i,total:n,dados};
+      if(i===n-1) Object.assign(corpo,{pose,meta:{tipo:o.blob.type,data:meta.data,treino:meta.treino,semana:meta.semana,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,resumo:resumoAnalise(a)}});
+      let tent=0; for(;;){ try{ await api(corpo); break; }catch(e){ if(++tent>=3||(e&&e.erro&&e.erro!=="rede")) throw e; await new Promise(r=>setTimeout(r,1500*tent)); } }
+    }
+    msg.textContent="Salvo!"; vidFechar(); await recarregarAluno("Vídeo salvo. O Eduardo já consegue ver.");
+  }catch(e){ msg.textContent=(e&&e.mensagem)||"Não consegui enviar. Confira a internet e toque em Salvar de novo."; b.disabled=false; }
+}
+async function abrirVideoSalvo(vd){
+  const ov=vidOv(`<header class="vid-h"><div><b>${esc(vd.ex)}</b><span>${fmtDL(vd.data)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><div class="vid-prog"><span id="vd-pb"></span></div><p class="sub" id="vd-st">Baixando o vídeo…</p></div>`);
+  try{
+    const partes=[]; let total=1;
+    for(let i=0;i<total;i++){ const r=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,parte:i}); total=r.total||1; partes.push(Uint8Array.from(atob(r.dados),c=>c.charCodeAt(0))); var tipo=r.tipo; if($("#vd-pb")) $("#vd-pb").style.width=Math.round((i+1)/total*100)+"%"; if(ov.hidden) return; }
+    const rp=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,qual:"pose"}); let P={}; try{ P=JSON.parse(rp.pose||"{}"); }catch(e){}
+    const frames=(P.f||[]).map(([tr,pts])=>({tr,p:pts?Object.fromEntries(VID_PTS.map((i,k)=>[i,pts[k]]).filter(x=>x[1])):null}));
+    const a=P.a||{reps:[]};
+    mostrarResultado({blob:new Blob(partes,{type:tipo||"video/mp4"}),frames,a,meta:{ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana},novo:false,asp:P.asp,desenhado:!!P.desenhado,id:vd.id,podeApagar:!!(EU&&EU.treinador)});
+  }catch(e){ const st=$("#vd-st"); if(st) st.textContent=(e&&e.mensagem)||"Não consegui baixar o vídeo. Tente de novo."; }
+}
+function videosDoEx(e){ const n=norm(desesc(e.ex)); return ((ALUNOS[ALUNO]&&ALUNOS[ALUNO].videos)||[]).filter(v=>norm(v.ex)===n).sort((a,b)=>a.data<b.data?1:-1); }
+function listaVideos(lista,titulo){
+  const ov=vidOv(`<header class="vid-h"><div><b>${titulo}</b><span>${lista.length} vídeo${lista.length===1?"":"s"}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><ul class="vid-lista">${lista.map((v,i)=>`<li><button type="button" data-i="${i}"><b>${esc(v.ex)}</b><span>${fmtDL(v.data)}${v.semana?` · semana ${v.semana}`:""}${v.kg?` · ${num(v.kg,v.kg%1?1:0)} kg`:""}</span><span>${v.reps!=null?`${v.reps} reps`:""}${v.perda!=null?` · perda de velocidade ${Math.round(v.perda)}%`:""}</span></button></li>`).join("")}</ul></div>`);
+  ov.querySelectorAll(".vid-lista button").forEach(b=>b.addEventListener("click",()=>abrirVideoSalvo(lista[+b.dataset.i])));
+}
+function renderVideosCargas(){
+  const box=$("#videos-box"); if(!box) return;
+  const L=[...((ALUNOS[ALUNO]&&ALUNOS[ALUNO].videos)||[])].sort((a,b)=>a.data<b.data?1:-1);
+  if(!L.length){ box.innerHTML=`<p class="sub">Nenhum vídeo ainda. Em cada exercício da aba Treino tem o botão "Analisar série por vídeo".</p>`; return; }
+  box.innerHTML=`<div class="tablewrap"><table><tr><th>Data</th><th>Exercício</th><th>Carga</th><th>Reps</th><th>Perda de velocidade</th><th>Concêntrica</th><th></th></tr>${L.map((v,i)=>`<tr><td>${fmtDL(v.data)}</td><td class="t">${esc(v.ex)}${v.semana?`<small> · S${v.semana}</small>`:""}</td><td>${v.kg?num(v.kg,v.kg%1?1:0)+" kg":"–"}</td><td>${v.reps??"–"}</td><td>${v.perda!=null?Math.round(v.perda)+"%":"–"}</td><td>${v.conc!=null?num(v.conc,1)+" s":"–"}</td><td><button type="button" class="link-btn vid-ver" data-i="${i}">Assistir</button></td></tr>`).join("")}</table></div>`;
+  box.querySelectorAll(".vid-ver").forEach(b=>b.addEventListener("click",()=>abrirVideoSalvo(L[+b.dataset.i])));
+}
+
 function recordeNaSemana(e,w){
   const ss=e.sets[w]||[]; if(!ss.length) return false;
   const kg=Math.max(...ss.map(x=>x[1])); if(!(kg>1)) return false;
@@ -2901,7 +3161,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218135651";
+const APP_VER="20261218140027";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
