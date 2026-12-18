@@ -1,0 +1,26 @@
+name: Lembretes do app
+on:
+  schedule:
+    - cron: "7 12 * * *"   # 09:07 em Brasília: PSE de ontem, dias sem treinar
+    - cron: "7 0 * * *"    # 21:07 em Brasília: PSE de hoje
+  workflow_dispatch:
+    inputs:
+      modo: { description: "manha ou noite", default: "manha" }
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --omit=dev --no-audit --no-fund
+        working-directory: lembretes
+      - run: node enviar.mjs
+        working-directory: lembretes
+        env:
+          MODO: ${{ github.event.inputs.modo || (github.event.schedule == '7 0 * * *' && 'noite' || 'manha') }}
+          API_URL: https://script.google.com/macros/s/AKfycbw_09R-IcFWFkEPSvhk8fR74_WP38spIJZycksoEOY63jiijUxijvtnh8A16TSxYwTq/exec
+          VAPID_PUBLIC: BIOAslFw6reoKRcM7OXvIYVZA7hqehl3MQoViVARdlWjmyTdJlpG9UQS9ajCmRCW6ERdYexVTK0aIPR-KOZ7lTw
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_CHAVE: ${{ secrets.PUSH_CHAVE }}
