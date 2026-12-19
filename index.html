@@ -2693,8 +2693,10 @@ function analisarBarra(track,mPorPx,excPrimeiro){
     const i0=Math.min(f.a,e?e.a:f.a), i1=Math.max(f.b,e?e.b:f.b), xs=x.slice(i0,i1+1);
     return {ini:TR[i0],meio:TR[comecaEmbaixo?f.b:f.a],fim:TR[i1],cIni:TR[f.i5],cFim:TR[f.i95],conc:f.dt,exc:e?e.dt:null,velC:.96*f.amp/f.dt,velE:e?.96*e.amp/e.dt:null,pico,rom:f.amp*100,desvio:(Math.max(...xs)-Math.min(...xs))*100};
   });
-  const vs=R.map(r=>r.velC);
-  return {modo:"barra",reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc).filter(v=>v!=null)),vMedia:vidMedia(vs),
+  const vs=R.map(r=>r.velC), ult=F[F.length-1], ultUsada=validas.length&&validas[validas.length-1].k>F.length-2;
+  const aviso=!comecaEmbaixo&&ult&&!ult.sobe&&ult.amp>=.5*med&&!ultUsada?"O vídeo terminou com a barra embaixo: a última descida não teve a subida gravada e ficou fora da contagem.":
+    comecaEmbaixo&&F[0]&&!F[0].sobe&&F[0].amp>=.5*med?"O vídeo começou no meio de uma descida: ela ficou fora da contagem.":null;
+  return {modo:"barra",aviso,reps:R,perda:vidPerda(vs),conc:vidMedia(R.map(r=>r.conc)),exc:vidMedia(R.map(r=>r.exc).filter(v=>v!=null)),vMedia:vidMedia(vs),
     amp:R.length>=2?(R[R.length-1].rom-R[0].rom)/R[0].rom*100:null};
 }
 function resumoAnalise(a){
@@ -2706,6 +2708,7 @@ function resumoAnalise(a){
   if(a.exc!=null) partes.push(`excêntrica média ${f1(a.exc)} s`);
   if(a.modo==="barra"&&a.reps.length) partes.push(`percurso médio ${Math.round(vidMedia(a.reps.map(r=>r.rom)))} cm`);
   else if(a.amp!=null&&Math.abs(a.amp)>=5) partes.push(`amplitude da última ${Math.round(Math.abs(a.amp))}% ${a.amp<0?"menor":"maior"} que a da primeira`);
+  if(a.aviso) partes.push(a.aviso);
   return partes.join(" · ");
 }
 function leituraPerda(p){ if(p==null) return ""; if(p<10) return "Velocidade praticamente mantida: a série ficou longe da falha."; if(p<20) return "Queda moderada de velocidade: esforço intermediário."; if(p<35) return "Queda grande de velocidade: a série chegou perto da falha."; return "Queda muito grande de velocidade: série na falha ou muito perto dela."; }
@@ -2715,6 +2718,46 @@ const BARRA_W=320; // largura da imagem reduzida usada no rastreio
 function cinza(ctx,w,h){ const d=ctx.getImageData(0,0,w,h).data, g=new Uint8Array(w*h); for(let i=0,j=0;j<g.length;i+=4,j++) g[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8; return g; }
 // rastreio da anilha por "anéis": a média de cinza em círculos concêntricos não muda quando a anilha gira (letras, logo),
 // e a borda da anilha (contraste entre dentro e fora) segura o centro no lugar certo
+// detector de anilha por círculo (Hough com gradiente), meia resolução, com continuidade
+function criarDetectorAnilha(w,h,cx,cy,r){
+  const s=2, W=w>>1, H=h>>1, N=W*H;
+  const g=new Float32Array(N), acc=new Float32Array(N), tmp=new Float32Array(N);
+  let R=r/s, X=cx/s, Y=cy/s, perdidos=0, vx=0, vy=0;
+  function reduzir(src){ for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=(2*y)*w+2*x; g[y*W+x]=(src[i]+src[i+1]+src[i+w]+src[i+w+1])*.25; } }
+  function votar(x0,y0,x1,y1,rr){
+    acc.fill(0); const r0=rr*.85, r1=rr*1.15, st=Math.max(1,(r1-r0)/6);
+    const ex0=Math.max(1,Math.floor(x0-r1)), ex1=Math.min(W-2,Math.ceil(x1+r1)), ey0=Math.max(1,Math.floor(y0-r1)), ey1=Math.min(H-2,Math.ceil(y1+r1));
+    for(let y=ey0;y<=ey1;y++) for(let x=ex0;x<=ex1;x++){
+      const i=y*W+x, gx=g[i+1]-g[i-1]+.5*(g[i+1-W]-g[i-1-W]+g[i+1+W]-g[i-1+W]), gy=g[i+W]-g[i-W]+.5*(g[i+W+1]-g[i-W+1]+g[i+W-1]-g[i-W-1]);
+      const m=Math.hypot(gx,gy); if(m<18) continue; const ux=gx/m, uy=gy/m, wv=Math.min(m,80);
+      for(let q=r0;q<=r1;q+=st){ // borda externa da anilha: escuro dentro, claro fora -> centro contra o gradiente
+        const a=Math.round(x-ux*q), b=Math.round(y-uy*q);
+        if(a>=x0&&a<=x1&&b>=y0&&b<=y1) acc[b*W+a]+=wv; }
+    }
+    // suaviza 3x3 duas vezes
+    for(let k=0;k<2;k++){ for(let y=y0+1;y<y1;y++) for(let x=x0+1;x<x1;x++){ const i=y*W+x; tmp[i]=(acc[i-1]+acc[i]+acc[i+1]+acc[i-W]+acc[i+W])/5; } for(let y=y0+1;y<y1;y++) for(let x=x0+1;x<x1;x++){ const i=y*W+x; acc[i]=tmp[i]; } }
+    let best=-1,bx=X,by=Y; for(let y=y0+1;y<y1;y++) for(let x=x0+1;x<x1;x++){ const v=acc[y*W+x]; if(v>best){best=v;bx=x;by=y;} }
+    let sx=0,sy=0; if(bx>x0+1&&bx<x1-1&&by>y0+1&&by<y1-1){ const c=acc[by*W+bx], l=acc[by*W+bx-1], r2=acc[by*W+bx+1], u=acc[(by-1)*W+bx], d=acc[(by+1)*W+bx];
+      const dx=l-2*c+r2, dy=u-2*c+d; if(dx<0) sx=Math.max(-.5,Math.min(.5,.5*(l-r2)/dx)); if(dy<0) sy=Math.max(-.5,Math.min(.5,.5*(u-d)/dy)); }
+    return {v:best/(2*Math.PI*rr*40),x:bx+sx,y:by+sy};
+  }
+  function raio(x,y){ // melhor raio pela força da borda no anel
+    let best=-1,br=R; for(let q=R*.9;q<=R*1.1;q+=R*.025){ let s=0; for(let k=0;k<48;k++){ const a=2*Math.PI*k/48, c=Math.cos(a), sn=Math.sin(a);
+        const xi=Math.round(x+c*(q+2)), yi=Math.round(y+sn*(q+2)), xo=Math.round(x+c*(q-2)), yo=Math.round(y+sn*(q-2));
+        if(xi<0||yi<0||xi>=W||yi>=H||xo<0||yo<0||xo>=W||yo>=H) continue; s+=g[yi*W+xi]-g[yo*W+xo]; }
+      if(s>best){best=s;br=q;} } return br; }
+  function passo(src){
+    reduzir(src);
+    const px=X+vx, py=Y+vy, jan=R*(perdidos?1.6:.8);
+    let o=votar(Math.max(1,Math.round(px-jan)),Math.max(1,Math.round(py-jan)),Math.min(W-2,Math.round(px+jan)),Math.min(H-2,Math.round(py+jan)),R);
+    if(o.v<.14){ const gl=votar(1,1,W-2,H-2,R); if(gl.v>.3) o=gl; }
+    if(o.v<.12){ perdidos++; X+=vx*.5; Y+=vy*.5; vx*=.5; vy*=.5; return {x:X*s,y:Y*s,r:R*s,ok:false,v:o.v}; }
+    const nvx=o.x-X, nvy=o.y-Y; vx=.5*vx+.5*nvx; vy=.5*vy+.5*nvy; X=o.x; Y=o.y; perdidos=0;
+    R=.85*R+.15*raio(X,Y);
+    return {x:X*s,y:Y*s,r:R*s,ok:true,v:o.v};
+  }
+  return {passo};
+}
 function criarRastreio(g,w,h,cx,cy,r){
   const A=24, RF=[.15,.3,.45,.6,.75,.88], ang=[...Array(A)].map((_,i)=>2*Math.PI*i/A);
   const anel=f=>ang.map(a=>[Math.round(Math.cos(a)*f*r),Math.round(Math.sin(a)*f*r)]);
@@ -2852,7 +2895,7 @@ async function processarVideo(arquivo,meta){
         if(tv>ultimo&&tv>=ini-0.01){ ultimo=tv; const tr=(performance.now()-t0)/1000;
           if(barra){
             bg.drawImage(v,0,0,bw,bh); const gr=cinza(bg,bw,bh);
-            if(!rastreio) rastreio=criarRastreio(gr,bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw);
+            if(!rastreio) rastreio=criarDetectorAnilha(bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw);
             const q=track.length?rastreio.passo(gr):{x:meta.anCentro[0]*bw,y:meta.anCentro[1]*bh};
             track.push({t:tv,tr,x:q.x,y:q.y}); vidDesenharTrilha(g,track,W/bw,null);
           }
@@ -3380,7 +3423,7 @@ async function execAnalisar(arquivo,meta){
       if(ov.hidden) return; const t=ini+i/EXEC_FPS; await buscarQuadro(v,t); const tr=i/EXEC_FPS;
       g.drawImage(v,0,0,W,H);
       if(barra){ bg.drawImage(v,0,0,bw,bh); const gr=cinza(bg,bw,bh);
-        if(!rastreio){ rastreio=criarRastreio(gr,bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw); track.push({t,tr,x:meta.anCentro[0]*bw,y:meta.anCentro[1]*bh}); }
+        if(!rastreio){ rastreio=criarDetectorAnilha(bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw); track.push({t,tr,x:meta.anCentro[0]*bw,y:meta.anCentro[1]*bh}); }
         else { const q=rastreio.passo(gr); track.push({t,tr,x:q.x,y:q.y}); }
         vidDesenharTrilha(g,track,W/bw,null); }
       if(pose){ let r=null; try{ r=pose.detectForVideo(v,poseTs()); }catch(e){}
@@ -3603,7 +3646,7 @@ function execResultado(o,novo){
       <div class="vid-kpis">${kv("Nota média",tec&&tec.nota!=null?tec.nota:"–","de 0 a 100")}${kv("Repetições",a.reps.length)}${kv("Perda de velocidade",a.perda!=null?Math.round(a.perda)+"%":"–")}
         ${a.reps[0]&&a.reps[0].velC!=null?kv("Subida 1ª → última",`${f2(a.reps[0].velC)} → ${f2(a.reps[a.reps.length-1].velC)}`,"m/s"):kv("Concêntrica média",a.conc!=null?num(a.conc,1)+" s":"–")}</div>
       ${a.perda!=null?`<p class="vid-leitura">${leituraPerda(a.perda)}</p>`:""}
-      ${tabelaTec(a)}
+      ${a.aviso?`<p class="vid-leitura">${esc(a.aviso)}</p>`:""}${tabelaTec(a)}
       <h3 class="vid-sub">Velocidade e tempo</h3>${tabelaReps(a)}
       <div class="vid-bts"><button type="button" class="btn ghost" id="xr-pdf">Relatório (PDF)</button><button type="button" class="btn ghost" id="xr-share">Compartilhar vídeo</button>
         ${novo?`<button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="xr-salvar">Salvar</button>`:`${o.limpo?`<button type="button" class="btn ghost" id="xr-rean">Reanalisar</button>`:""}<button type="button" class="link-btn" id="xr-apagar">Apagar</button>`}</div>
@@ -4170,7 +4213,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218220710";
+const APP_VER="20261218221500";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
