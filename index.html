@@ -681,6 +681,7 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .vid-opcoes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12.5px;color:var(--muted)}
 .vid-opcoes .vid-fant{display:flex;flex-direction:row;gap:8px;align-items:center;grid-template-columns:none;font-size:13px;color:var(--ink)}.vid-fant input{accent-color:var(--brand);width:18px;height:18px;flex:none;margin:0}
 .vid-sub{margin:6px 0 -4px;font-size:15px}
+.vid-veredito{margin:0;font-size:14px;line-height:1.45}
 .tec-tab td.t{display:flex;align-items:center;gap:7px}.tec-tab td.alvo{color:var(--muted);font-size:12px}
 .tec-tab tr.tec-nota td{border-bottom:2px solid var(--line)}
 .tec-res{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px}.tec-res li.c::marker{color:#E8B84A}.tec-res li.f::marker{color:#5BB07A}
@@ -2860,7 +2861,7 @@ async function processarVideo(arquivo,meta){
     if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro);
       if(!a.erro){ const y0=Math.max(...track.map(q=>q.y)); a.sinal=track.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx;
         a.anRaio=meta.anRaio; a.anilha=meta.anilha; try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
-    else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,null); }catch(e){ console.error(e); } } }
+    else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,a.cm?{cm:a.cm,asp}:null); }catch(e){ console.error(e); } } }
     if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
     mostrarResultado({blob,frames,track:barra?trackN:null,a,meta,novo:true,asp});
   }catch(e){ if(e&&e.cancel) return; st.textContent=(e&&e.msg)||"Não consegui analisar este vídeo. Tente gravar de novo seguindo as orientações."; console.error(e); }
@@ -2921,7 +2922,7 @@ function tabelaReps(a){
 function tabelaTec(a){
   const tec=a.tec; if(!tec) return "";
   const resumoCor=k=>{ const cs=tec.reps.map(r=>r.itens[k].cor).filter(Boolean); if(!cs.length) return null; return cs.includes(RUIM)?RUIM:cs.includes(LIM)?LIM:OK; };
-  return `<h3 class="vid-sub">Técnica · ${esc(tec.regra)}</h3><div class="tablewrap"><table class="vid-tab tec-tab"><tr><th>Checagem</th>${a.reps.map((r,i)=>`<th>${i+1}ª</th>`).join("")}<th>Alvo</th></tr>
+  return `<h3 class="vid-sub">Técnica · ${esc(tec.regra)}</h3>${tec.veredito?`<p class="vid-veredito"><b>Veredito:</b> ${esc(tec.veredito)}</p>`:""}<div class="tablewrap"><table class="vid-tab tec-tab"><tr><th>Checagem</th>${a.reps.map((r,i)=>`<th>${i+1}ª</th>`).join("")}<th>Alvo</th></tr>
     <tr class="tec-nota"><td>Nota</td>${tec.reps.map(r=>`<td><b>${r.nota??"–"}</b></td>`).join("")}<td>0 a 100</td></tr>
     ${tec.itens.map((it,k)=>{ const rc=resumoCor(k); return `<tr><td class="t"><span class="pt" style="background:${rc?COR_TEC[rc]:"var(--line)"}"></span>${esc(it.nome)}</td>${tec.reps.map(r=>{ const x=r.itens[k]; return `<td style="${x.cor?`color:${COR_TEC[x.cor]};font-weight:700`:"color:var(--muted)"}">${fmtItem(tec,x.id,x.v)}</td>`; }).join("")}<td class="alvo">${esc(it.alvo)}</td></tr>`; }).join("")}</table></div>
     ${tec.corrigir.length||tec.fortes.length?`<ul class="tec-res">${tec.corrigir.slice(0,3).map(c=>`<li class="c"><b>${esc(c.nome)}:</b> ${esc(c.dica)}</li>`).join("")}${tec.fortes.length?`<li class="f"><b>Bom:</b> ${esc(tec.fortes.join(", ").toLowerCase())}.</li>`:""}</ul>`:""}
@@ -3038,11 +3039,15 @@ function metricasRep(F,lado,r,extra){
     return vidAngulo(p[A],p[B],p[C]); }).filter(x=>x!=null);
   const mm=v=>v.length>=3?[Math.min(...v),Math.max(...v)]:[null,null];
   const [jMin,jMax]=mm(ang(L(23),L(25),L(27))), [qMin,qMax]=mm(ang(L(11),L(23),L(25))), [cMin,cMax]=mm(ang(L(11),L(13),L(15))), [oMin,oMax]=mm(ang(L(13),L(11),L(23)));
-  const tronco=W.map(f=>{ const s=f.p[L(11)],h=f.p[L(23)]; return s&&h&&s[2]>.3&&h[2]>.3?Math.abs(Math.atan2(s[0]-h[0],h[1]-s[1])*180/Math.PI):null; }).filter(x=>x!=null);
+  const tronco=W.map(f=>{ const o=ladoFrame(f.p), s=f.p[11+o],h=f.p[23+o]; return s&&h&&s[2]>.3&&h[2]>.3?Math.abs(Math.atan2(s[0]-h[0],h[1]-s[1])*180/Math.PI):null; }).filter(x=>x!=null);
   const fundo=W.length?W.reduce((b,f)=>{ const k=f.tr; return Math.abs(k-r.meio)<Math.abs(b.tr-r.meio)?f:b; },W[0]):null;
   const tF=fundo&&fundo.p[L(11)]&&fundo.p[L(23)]?Math.abs(Math.atan2(fundo.p[L(11)][0]-fundo.p[L(23)][0],fundo.p[L(23)][1]-fundo.p[L(11)][1])*180/Math.PI):null;
+  // quadril indo para trás (dobradiça): quanto o quadril anda na horizontal durante a repetição, em cm
+  const cmX=extra&&extra.mPorPx&&extra.bw?(1/(extra.asp||1))*extra.bw*extra.mPorPx*100:(extra&&extra.cm?extra.cm:null);
+  const hx=W.map(f=>{ const o=ladoFrame(f.p), h=f.p[23+o]; return h&&h[2]>.4?h[0]:null; }).filter(x=>x!=null);
   const m={joelhoMin:jMin,joelhoMax:jMax,quadrilMin:qMin,quadrilMax:qMax,cotoveloMin:cMin,cotoveloMax:cMax,ombroVar:oMin!=null?oMax-oMin:null,
-    troncoFundo:tF,troncoVar:tronco.length>=3?Math.max(...tronco)-Math.min(...tronco):null,exc:r.exc,conc:r.conc};
+    troncoFundo:tronco.length>=3?Math.max(...tronco):tF,troncoMin:tronco.length>=3?Math.min(...tronco):null,troncoMax:tronco.length>=3?Math.max(...tronco):null,
+    troncoVar:tronco.length>=3?Math.max(...tronco)-Math.min(...tronco):null,recuo:cmX&&hx.length>=3?(Math.max(...hx)-Math.min(...hx))*cmX:null,exc:r.exc,conc:r.conc};
   if(extra&&extra.track&&extra.mPorPx){ // barra x tornozelo (cm), só onde os dois aparecem
     const T=extra.track.filter(q=>q.tr>=r.ini&&q.tr<=r.fim), asp=extra.asp||1;
     const difs=T.map(q=>{ const f=W.reduce((b,f)=>Math.abs(f.tr-q.tr)<Math.abs(b.tr-q.tr)?f:b,W[0]||{tr:1e9}); const a=f&&f.p&&f.p[L(27)]; return a&&a[2]>.4?(q.x-a[0]/asp)*extra.bw*extra.mPorPx*100:null; }).filter(x=>x!=null);
@@ -3074,11 +3079,21 @@ const REGRAS_TEC=[
     {id:"ext",nome:"Extensão no topo",alvo:"160° ou mais",val:m=>m.cotoveloMax,fmt:gr,cor:v=>faixa(v,160,150),dica:"Estenda os cotovelos no topo."},
     {id:"traj",nome:"Trajetória da barra",alvo:"desvio até 10 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,10,15,true),dica:"Faça a barra subir e descer sempre no mesmo caminho."},
     R_DESCIDA,R_CONST]},
-  // por enquanto, no stiff e no terra, só a flexão do joelho (pedido do Eduardo em 18/12)
+  // stiff e terra: checagens que dá para ver de lado (o joelho costuma ficar atrás da anilha e aí fica em branco)
   {teste:/stiff|rdl|romeno|good morning/i,nome:"Stiff",itens:[
-    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"150° a 175°",val:m=>m.joelhoMin,fmt:gr,cor:v=>v==null?null:(v>=150&&v<=175?OK:(v>=140&&v<150)||v>175?LIM:RUIM),dica:"No stiff, mantenha o joelho só levemente flexionado, sem agachar."}]},
+    {id:"trava",nome:"Tronco reto no topo (travamento)",alvo:"até 10°",val:m=>m.troncoMin,fmt:gr,cor:v=>faixa(v,10,18,true),dica:"Termine cada subida com o tronco reto e o quadril encaixado à frente."},
+    {id:"incl",nome:"Inclinação do tronco embaixo",alvo:"50° ou mais",val:m=>m.troncoMax,fmt:gr,cor:v=>faixa(v,50,35),dica:"Desça mais, inclinando o tronco e levando o quadril para trás."},
+    {id:"recuo",nome:"Quadril para trás (dobradiça)",alvo:"8 cm ou mais",val:m=>m.recuo,fmt:cmT,cor:v=>faixa(v,8,4),dica:"Ao descer, empurre o quadril para trás, como se fosse fechar uma porta com o bumbum."},
+    {id:"pe",nome:"Barra perto das pernas",alvo:"até 8 cm do meio do pé",val:m=>m.barraPe,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Mantenha a barra raspando nas coxas e canelas."},
+    {id:"traj",nome:"Barra subindo em linha reta",alvo:"desvio até 8 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Suba e desça a barra no mesmo caminho, sem jogar para frente."},
+    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"150° a 175°",val:m=>m.joelhoMin,fmt:gr,cor:v=>v==null?null:(v>=150&&v<=175?OK:(v>=140&&v<150)||v>175?LIM:RUIM),dica:"Mantenha o joelho só levemente flexionado, sem agachar."},
+    R_DESCIDA,R_CONST]},
   {teste:/terra|deadlift/i,nome:"Levantamento terra",itens:[
-    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"só medida",val:m=>m.joelhoMin,fmt:gr,cor:()=>null,dica:""}]},
+    {id:"trava",nome:"Tronco reto no topo (travamento)",alvo:"até 10°",val:m=>m.troncoMin,fmt:gr,cor:v=>faixa(v,10,18,true),dica:"Termine com o tronco reto, quadril e joelhos estendidos juntos."},
+    {id:"pe",nome:"Barra perto das pernas",alvo:"até 8 cm do meio do pé",val:m=>m.barraPe,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Mantenha a barra raspando nas pernas."},
+    {id:"traj",nome:"Barra subindo em linha reta",alvo:"desvio até 8 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"A barra sobe e desce na vertical, sobre o meio do pé."},
+    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"só medida",val:m=>m.joelhoMin,fmt:gr,cor:()=>null,dica:""},
+    {...R_DESCIDA,cor:v=>faixa(v,.8,.5),alvo:"0,8 s ou mais",dica:"Desça a barra com controle, sem largar."},R_CONST]},
   {teste:/remada/i,nome:"Remada",itens:[
     R_TRONCO_EST(10,15),
     {id:"cot",nome:"Amplitude da puxada (cotovelo)",alvo:"90° ou menos",val:m=>m.cotoveloMin,fmt:gr,cor:v=>faixa(v,90,105,true),dica:"Puxe até o cotovelo passar da linha do tronco."},
@@ -3117,8 +3132,14 @@ function avaliarTecnica(frames,a,meta,extra){
   const porItem=regra.itens.map((it,k)=>{ const cs=reps.map(r=>r.itens[k].cor).filter(Boolean); return {it,n:cs.length,media:cs.length?cs.reduce((s,c)=>s+PONTOS[c],0)/cs.length:null}; }).filter(x=>x.n);
   const fortes=porItem.filter(x=>x.media===100).map(x=>x.it.nome);
   const corrigir=porItem.filter(x=>x.media<100).sort((x,y)=>x.media-y.media).map(x=>({nome:x.it.nome,dica:x.it.dica}));
-  const notas=reps.map(r=>r.nota).filter(v=>v!=null);
-  return {regra:regra.nome,itens:regra.itens.map(it=>({id:it.id,nome:it.nome,alvo:it.alvo})),reps,nota:notas.length?Math.round(notas.reduce((s,v)=>s+v,0)/notas.length):null,fortes,corrigir,lado};
+  const notas=reps.map(r=>r.nota).filter(v=>v!=null), nota=notas.length?Math.round(notas.reduce((s,v)=>s+v,0)/notas.length):null;
+  // veredito em texto, como nos relatórios de referência
+  const medidas=porItem.length, faltam=regra.itens.length-medidas;
+  let ver=nota==null?"Não deu para medir a técnica neste vídeo: o corpo não apareceu bem.":nota>=85?"Técnica sólida e repetível.":nota>=65?"Boa base, com pontos para ajustar.":"A execução precisa de ajustes.";
+  if(fortes.length) ver+=` Ponto forte: ${fortes.slice(0,2).join(" e ").toLowerCase()}.`;
+  if(corrigir.length) ver+=` Principal ajuste: ${corrigir[0].nome.toLowerCase()}. ${corrigir[0].dica}`;
+  if(faltam>0&&nota!=null) ver+=` ${faltam} ${faltam===1?"checagem ficou":"checagens ficaram"} sem medida (parte do corpo escondida ou fora do vídeo).`;
+  return {veredito:ver,regra:regra.nome,itens:regra.itens.map(it=>({id:it.id,nome:it.nome,alvo:it.alvo})),reps,nota,fortes,corrigir,lado};
 }
 // formata um valor de checagem salvo (a regra é procurada pelo id dentro da regra do exercício)
 function fmtItem(tec,id,v){ const r=REGRAS_TEC.find(x=>x.nome===tec.regra)||REGRAS_TEC[REGRAS_TEC.length-1]; const it=r.itens.find(i=>i.id===id); return it?it.fmt(v):(v==null?"–":num(v,0)); }
@@ -3669,7 +3690,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218204833";
+const APP_VER="20261218210725";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
