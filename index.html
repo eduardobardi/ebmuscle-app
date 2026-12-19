@@ -656,6 +656,20 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.xp{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.xp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xp-top b{font-size:16px}
+.xp-nota{font-family:var(--f-mono);font-weight:700;color:#10181A;border-radius:999px;padding:1px 10px}
+.xp-vel{margin-left:auto;font-family:var(--f-mono);font-size:14px}
+.xp-fases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.xp-fases button,.xp-reps button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:13.5px;background:var(--bg)}
+.xp-fases button.on{background:#2FA6D6;color:#fff;border-color:#2FA6D6}
+.xp-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.xp-reps button{display:grid;gap:2px}.xp-reps button span{font-size:11px;color:var(--muted)}.xp-reps button b{font-family:var(--f-mono);font-size:16px}
+.xp-reps button.on{border-color:#2FA6D6;box-shadow:0 0 0 2px #2FA6D6}
+.xp-fases button:focus-visible,.xp-reps button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.xp-num{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px}.xp-num span{display:block;font-size:11.5px;color:var(--muted)}.xp-num b{font-family:var(--f-mono);font-size:15px}
+.xp-chk h4{margin:0 0 4px;font-size:14px}.xp-chk ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
+.xp-chk li{display:flex;align-items:center;gap:7px}.xp-chk li b{margin-left:auto;font-family:var(--f-mono)}
 .ex-cab h1{margin:0}.ex-cab .sub{margin:4px 0 0}
 .exec-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
 .exec-form label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}.exec-form .larga{grid-column:1/-1}
@@ -3540,12 +3554,52 @@ function vidDesenharBarraTr(g,track,a,t,dw,dh){
   g.globalAlpha=1; const q=track[iq]; g.fillStyle="#fff"; g.beginPath(); g.arc(q.x*dw,q.y*dh,Math.max(6,dw/70),0,7); g.fill(); g.strokeStyle="#2FA6D6"; g.lineWidth=3; g.stroke();
 }
 
+// ---------- painel clicável embaixo do vídeo do treinador ----------
+function temposFases(a,k){
+  const r=a.reps[k]; if(!r) return null; const S=(a.sinal||[]).filter(x=>x[0]>=r.ini-.01&&x[0]<=r.fim+.01);
+  if(S.length<4) return [r.ini,r.ini,r.meio,r.meio];
+  let imin=0,imax=0; S.forEach((x,i)=>{ if(x[1]<S[imin][1]) imin=i; if(x[1]>S[imax][1]) imax=i; });
+  const mn=S[imin][1], mx=S[imax][1], amp=mx-mn||1;
+  const sobe=r.cIni!=null?r.cIni:(()=>{ for(let i=imin;i<S.length;i++) if(S[i][1]>mn+.1*amp) return S[i][0]; return S[imin][0]; })();
+  let desce=S[imax][0]; for(let i=imax;i<S.length;i++){ if(S[i][1]<mx-.12*amp){ desce=S[Math.max(imax,i-1)][0]; break; } }
+  if(a.modo!=="barra"&&r.cIni==null){ // corpo: ida e volta
+    return a.excPrimeiro?[r.meio,r.meio+.05,r.fim-.05,r.ini]:[r.ini,r.ini+.05,r.meio,r.meio+.05]; }
+  return [S[imin][0],sobe,S[imax][0],desce];
+}
+function htmlPainelExec(o){
+  const a=o.a, tec=a.tec;
+  return `<div class="xp"><div class="xp-top"><b id="xp-rep">Antes da 1ª rep</b><span id="xp-nota" class="xp-nota">–</span><span id="xp-vel" class="xp-vel"></span></div>
+    <div class="xp-fases" role="group" aria-label="Fases da repetição">${FASES.map((f,i)=>`<button type="button" data-f="${i}">${f}</button>`).join("")}</div>
+    <div class="xp-reps" role="group" aria-label="Repetições">${a.reps.map((r,i)=>{ const n=tec&&tec.reps[i]?tec.reps[i].nota:null; return `<button type="button" data-r="${i}"><span>${i+1}</span><b style="color:${corNota(n)}">${n??"–"}</b></button>`; }).join("")}</div>
+    <div class="xp-num" id="xp-num"></div>
+    <div class="xp-chk" id="xp-chk"></div></div>`;
+}
+function ligarPainelExec(o,v){
+  const a=o.a, tec=a.tec, f2=x=>x==null?"–":num(x,2), f1=x=>x==null?"–":num(x,1);
+  let repSel=0;
+  const ir=t=>{ v.pause(); v.currentTime=Math.max(0,t); atualizar(); };
+  $(".xp-reps").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ repSel=+b.dataset.r; ir(a.reps[repSel].ini); }));
+  $(".xp-fases").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=repNoTempo(a,v.currentTime), kk=k>=0?k:repSel, ts=temposFases(a,kk); if(ts) ir(ts[+b.dataset.f]); }));
+  const atualizar=()=>{ const t=v.currentTime, k=repNoTempo(a,t); if(k>=0) repSel=k; const fz=faseNoTempo(a,t);
+    $(".xp-fases").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===fz));
+    $(".xp-reps").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===k));
+    const R=k>=0?a.reps[k]:null, rr=tec&&k>=0?tec.reps[k]:null;
+    $("#xp-rep").textContent=k>=0?`Rep ${k+1} de ${a.reps.length}`:"Antes da 1ª rep";
+    const n=rr?rr.nota:null; const xn=$("#xp-nota"); xn.textContent=n??"–"; xn.style.background=corNota(n);
+    const vel=velAgora(a.sinal,t), cal=a.modo==="barra"||a.cm; $("#xp-vel").textContent=vel!=null&&cal?`${num(Math.abs(vel),2)} m/s ${Math.abs(vel)<.03?"parada":vel>0?"▲ subindo":"▼ descendo"}`:"";
+    $("#xp-num").innerHTML=R?[["Subida",f1(R.conc)+" s"],["Descida",R.exc!=null?f1(R.exc)+" s":"–"],["Pico",R.pico!=null?f2(R.pico)+" m/s":"–"],["Média subida",R.velC!=null?f2(R.velC)+" m/s":"–"],["vs 1ª rep",R.velC!=null&&a.reps[0].velC&&k>0?Math.round((R.velC/a.reps[0].velC-1)*100)+"%":k===0?"base":"–"],["Percurso",R.rom!=null?Math.round(R.rom)+" cm":"–"]].map(([l,x])=>`<div><span>${l}</span><b>${x}</b></div>`).join(""):"";
+    $("#xp-chk").innerHTML=tec&&rr?`<h4>Checagens da rep ${k+1}</h4><ul>${tec.itens.map((it,i)=>{ const x=rr.itens[i]; return `<li><span class="pt" style="background:${x.cor?COR_TEC[x.cor]:"var(--line)"}"></span>${esc(it.nome)}<b style="${x.cor?`color:${COR_TEC[x.cor]}`:""}">${fmtItem(tec,x.id,x.v)}</b></li>`; }).join("")}</ul>`:"";
+  };
+  ["timeupdate","seeked","loadeddata","pause","play"].forEach(e=>v.addEventListener(e,atualizar));
+  const loop=()=>{ if(!document.body.contains(v)) return; if(!v.paused) atualizar(); requestAnimationFrame(loop); }; loop(); atualizar();
+}
+
 // ---------- resultado (novo ou salvo) ----------
 function execResultado(o,novo){
   const a=o.a, meta=o.meta, url=URL.createObjectURL(o.coach), f2=v2=>v2==null?"–":num(v2,2), tec=a.tec;
   const kv=(l,v2,sm)=>`<div><span>${l}</span><b>${v2}</b>${sm?`<small>${sm}</small>`:""}</div>`;
   const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""} · Treino ${esc(meta.treino||"–")} · semana ${meta.semana||"–"}${meta.serie?` · ${meta.serie}ª série`:""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
-    <div class="vid-corpo"><video class="xr-v" src="${url}" playsinline controls autoplay muted loop></video>
+    <div class="vid-corpo"><video class="xr-v" src="${url}" playsinline controls autoplay muted loop></video>${htmlPainelExec(o)}
       <div class="vid-kpis">${kv("Nota média",tec&&tec.nota!=null?tec.nota:"–","de 0 a 100")}${kv("Repetições",a.reps.length)}${kv("Perda de velocidade",a.perda!=null?Math.round(a.perda)+"%":"–")}
         ${a.reps[0]&&a.reps[0].velC!=null?kv("Subida 1ª → última",`${f2(a.reps[0].velC)} → ${f2(a.reps[a.reps.length-1].velC)}`,"m/s"):kv("Concêntrica média",a.conc!=null?num(a.conc,1)+" s":"–")}</div>
       ${a.perda!=null?`<p class="vid-leitura">${leituraPerda(a.perda)}</p>`:""}
@@ -3554,7 +3608,7 @@ function execResultado(o,novo){
       <div class="vid-bts"><button type="button" class="btn ghost" id="xr-pdf">Relatório (PDF)</button><button type="button" class="btn ghost" id="xr-share">Compartilhar vídeo</button>
         ${novo?`<button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="xr-salvar">Salvar</button>`:`${o.limpo?`<button type="button" class="btn ghost" id="xr-rean">Reanalisar</button>`:""}<button type="button" class="link-btn" id="xr-apagar">Apagar</button>`}</div>
       <p class="sub" id="xr-msg" role="status"></p></div>`);
-  const msg=$("#xr-msg");
+  const msg=$("#xr-msg"); ligarPainelExec(o,$(".xr-v"));
   $("#xr-share").addEventListener("click",async()=>{ const nome=`${meta.ex} ${meta.data||""} treinador.mp4`.replace(/[\/\\:]/g,"-"), arq=new File([o.coach],nome,{type:o.coach.type||"video/mp4"});
     if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Análise de execução"}); }catch(e){} } else { const u=URL.createObjectURL(o.coach), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } });
   $("#xr-pdf").addEventListener("click",async()=>{ const b=$("#xr-pdf"); b.disabled=true; msg.textContent="Montando o relatório…";
@@ -4116,7 +4170,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218213317";
+const APP_VER="20261218220710";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
