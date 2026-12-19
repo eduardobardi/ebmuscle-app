@@ -3460,7 +3460,7 @@ function novoEncoder(W,H,br,codec){
 }
 async function execRenderizar(v,o,ov){
   const st=$("#xa-st"), pb=$("#xa-pb"), cv=$("#xa-c");
-  $(".vid-h b",ov).textContent="Montando o vídeo do treinador…";
+  ov.querySelector(".vid-h b").textContent="Montando o vídeo do treinador…";
   const retrato=o.W0<=o.H0, CW=1080, CH=retrato?1350:1350; cv.width=CW; cv.height=CH; const g=cv.getContext("2d");
   // vídeo limpo (para reanalisar depois), menor
   const k=Math.min(1,540/Math.min(o.W0,o.H0)), LW=Math.round(o.W0*k/2)*2, LH=Math.round(o.H0*k/2)*2, lc=document.createElement("canvas"); lc.width=LW; lc.height=LH; const lg=lc.getContext("2d");
@@ -3701,7 +3701,7 @@ async function abrirExecSalvo(vd){
     const o={coach,frames,track:P.b?P.b.map(([tr,x,y])=>({tr,x,y})):null,a:P.a||{reps:[]},meta:{...(P.meta||{}),ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana,treino:vd.treino,serie:vd.serie},asp:P.asp,W0:P.W0,H0:P.H0,id:vd.id,limpo:null};
     execResultado(o,false);
     // o vídeo original só é baixado se for reanalisar
-    const rb=document.createElement("button"); rb.type="button"; rb.className="btn ghost"; rb.textContent="Reanalisar"; const bts=$(".vid-bts",$("#vid-ov")); if(bts) bts.insertBefore(rb,bts.lastElementChild);
+    const rb=document.createElement("button"); rb.type="button"; rb.className="btn ghost"; rb.textContent="Reanalisar"; const bts=document.querySelector("#vid-ov .vid-bts"); if(bts) bts.insertBefore(rb,bts.lastElementChild);
     rb.addEventListener("click",async()=>{ rb.disabled=true; rb.textContent="Baixando o original…"; try{ o.limpo=await baixarArquivoVideo(vd.id,"orig"); }catch(e){ rb.disabled=false; rb.textContent="Reanalisar"; alert("Não consegui baixar o vídeo original."); return; }
       const m={...o.meta,ini:0,fim:0,substitui:vd.id,modo:o.a.modo==="barra"?"barra":"corpo",vista:o.a.vista||"lateral",excPrimeiro:vidComecaExc(vd.ex),anilha:o.a.anilha||.45,altura:+(guardar.get("eb_alt_"+ALUNO)||0)||null,exec:true};
       const arq=new File([o.limpo],"original.mp4",{type:o.limpo.type}); if(m.modo==="barra") marcarAnilha(arq,m); else execAnalisar(arq,m); });
@@ -4213,7 +4213,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218221500";
+const APP_VER="20261218222700";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
