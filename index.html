@@ -656,6 +656,18 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.ex-cab h1{margin:0}.ex-cab .sub{margin:4px 0 0}
+.exec-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}
+.exec-form label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}.exec-form .larga{grid-column:1/-1}
+.exec-form label[hidden]{display:none}
+.exec-orient{margin:12px 0;font-size:14px}.exec-orient summary{cursor:pointer;font-weight:600}
+.exec-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exec-lista button{all:unset;cursor:pointer;display:grid;gap:2px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.exec-lista span{font-size:12.5px;color:var(--muted)}.exec-lista .xl-d{font-family:var(--f-mono)}
+.exec-lista .xl-tag{justify-self:start;background:color-mix(in srgb,var(--brand) 22%,var(--surface));color:var(--ink);border-radius:999px;padding:1px 8px;font-size:11.5px}
+.xr-v{width:100%;max-height:72vh;background:#000;border-radius:12px;display:block}
+#xa-c{width:100%;height:auto;max-height:62vh;object-fit:contain;position:static}
+#xa-v{position:absolute;inset:0;opacity:.01;pointer-events:none;width:100%;height:100%}
 .vid-corte{display:grid;gap:10px}
 .vid-corte-l{display:grid;gap:4px;font-size:13px;color:var(--muted)}.vid-corte-l input{accent-color:var(--brand)}
 .an-v{position:absolute;left:-9999px;width:2px;height:2px;opacity:0}
@@ -882,6 +894,7 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
       <button role="tab" id="t-resumo" aria-selected="false" data-v="resumo">Resumo</button>
       <button role="tab" id="t-cargas" aria-selected="false" data-v="cargas">Cargas</button>
       <button role="tab" id="t-esforco" aria-selected="false" data-v="esforco"><span class="lg">Esforço e recuperação</span><span class="sm">Esforço</span></button>
+      <button role="tab" id="t-exec" class="so-treinador" aria-selected="false" data-v="exec"><span class="lg">Execução</span><span class="sm">Execução</span></button>
       <button role="tab" id="t-avdor" class="so-treinador" aria-selected="false" data-v="avdor"><span class="lg">Avaliação da dor</span><span class="sm">Dor</span></button>
     </nav>
   </div>
@@ -966,6 +979,9 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
   </div>
 </section>
 
+<section data-view="exec" hidden>
+  <div id="exec"></div>
+</section>
 <section data-view="avdor" hidden>
   <div id="avd"></div>
 </section>
@@ -996,8 +1012,6 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
     </div>
     <h2 class="sec">Força</h2>
     <div id="forca-box" style="display:grid;gap:16px"></div>
-    <h2 class="sec">Vídeos das séries</h2>
-    <div class="panel"><div class="head"><h2>Análises por vídeo</h2><span class="sub">repetições, tempo de cada fase e perda de velocidade</span></div><div id="videos-box"></div></div>
     <h2 class="sec">Por grupo muscular</h2>
     <div class="panel">
       <div class="head"><h2>Mapa muscular</h2><label for="mapa-sem" style="min-width:150px">Semana<select id="mapa-sem"></select></label></div>
@@ -2015,7 +2029,6 @@ function renderTreino(){
         <label class="or-b or-prof"><span class="or-l">Observação do professor <i>só na semana ${TR_W}</i></span><textarea class="in-nota auto" rows="1" maxlength="400" placeholder="Um recado para o aluno nesta semana">${esc(metSem)}</textarea></label></div></details>`:""}
       <dl class="campos">
         ${ed||linkOk?`<div><dt>Link</dt><dd>${ed?`<input class="in-link" type="url" placeholder="https://… (vídeo do exercício)" value="${esc(e.link||"")}">`:(linkOk?`<a class="video" href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Ver vídeo do exercício</a>`:'<span class="dash">sem vídeo</span>')}</dd></div>`:""}
-        ${soOr?"":(()=>{ const nv=videosDoEx(e).length; return `<div class="vid-row"><button type="button" class="link vid-abrir">Analisar série por vídeo</button>${nv?`<button type="button" class="link vid-ver-ex">Ver vídeos (${nv})</button>`:""}</div>`; })()}
         ${obsW?"":`<div class="obs-abre"><button type="button" class="link obs-ex-abrir">Clique aqui para reportar alguma observação</button></div>`}
         <div class="obs-c"${obsW?"":" hidden"}><dt>Observação sobre o exercício</dt><dd><textarea class="in-obs" rows="2" maxlength="300" placeholder="Como foi? Dor, dificuldade, ajuste de carga…">${esc(obsW)}</textarea></dd></div>
       </dl>
@@ -2767,7 +2780,7 @@ function cortarVideo(arquivo,meta){
   [a,b].forEach(r=>r.addEventListener("change",()=>{ try{ v.currentTime=+r.value; }catch(e){} })); // posição exata ao soltar
   a.addEventListener("input",()=>mexeu("a")); b.addEventListener("input",()=>mexeu("b"));
   $("#ct-ver").addEventListener("click",()=>{ v.currentTime=+a.value; v.play(); const fim=()=>{ if(v.currentTime>=+b.value){ v.pause(); v.removeEventListener("timeupdate",fim); } }; v.addEventListener("timeupdate",fim); });
-  $("#ct-ok").addEventListener("click",()=>{ v.pause(); URL.revokeObjectURL(url); meta.ini=+a.value; meta.fim=+b.value; if(meta.modo==="barra") marcarAnilha(arquivo,meta); else processarVideo(arquivo,meta); });
+  $("#ct-ok").addEventListener("click",()=>{ v.pause(); URL.revokeObjectURL(url); meta.ini=+a.value; meta.fim=+b.value; if(meta.modo==="barra") marcarAnilha(arquivo,meta); else (meta.exec?execAnalisar:processarVideo)(arquivo,meta); });
 }
 // barra: o aluno toca no centro da anilha e ajusta o círculo ao tamanho dela (isso dá a escala em metros)
 function marcarAnilha(arquivo,meta){
@@ -2785,7 +2798,7 @@ function marcarAnilha(arquivo,meta){
   v.addEventListener("seeked",()=>{ const k=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)); cv.width=Math.round(v.videoWidth*k); cv.height=Math.round(v.videoHeight*k); desenhar(); });
   cv.addEventListener("click",ev=>{ const b=cv.getBoundingClientRect(); c=[(ev.clientX-b.left)/b.width*cv.width,(ev.clientY-b.top)/b.height*cv.height]; $("#an-ok").disabled=false; desenhar(); });
   sl.addEventListener("input",desenhar);
-  $("#an-ok").addEventListener("click",()=>{ meta.anCentro=[c[0]/cv.width,c[1]/cv.height]; meta.anRaio=+sl.value/100; URL.revokeObjectURL(url); processarVideo(arquivo,meta); });
+  $("#an-ok").addEventListener("click",()=>{ meta.anCentro=[c[0]/cv.width,c[1]/cv.height]; meta.anRaio=+sl.value/100; URL.revokeObjectURL(url); (meta.exec?execAnalisar:processarVideo)(arquivo,meta); });
 }
 // vídeos gravados pelo navegador (webm) às vezes chegam sem duração: força o navegador a descobrir
 async function garantirDuracao(v){ if(isFinite(v.duration)&&v.duration>0) return; await new Promise(ok=>{ const f=()=>{ v.removeEventListener("durationchange",f); ok(); }; v.addEventListener("durationchange",f); v.currentTime=1e7; setTimeout(ok,3000); }); v.currentTime=0; await new Promise(ok=>{ v.onseeked=ok; setTimeout(ok,1500); }); }
@@ -3123,8 +3136,8 @@ const REGRAS_TEC=[
 const PONTOS={ok:100,lim:70,ruim:35};
 function avaliarTecnica(frames,a,meta,extra){
   const F=frames.filter(f=>f.p); if(!a||!a.reps||!a.reps.length) return null;
-  const lado=ladoDe(F), regra=REGRAS_TEC.find(r=>r.teste.test(meta.ex||""));
-  const ms=a.reps.map(r=>metricasRep(F,lado,r,extra));
+  const frente=meta.vista==="frente", lado=ladoDe(F), regra=(frente?REGRAS_FRENTE:REGRAS_TEC).find(r=>r.teste.test(meta.ex||""));
+  const ms=a.reps.map(r=>frente?metricasFrente(F,r,extra&&extra.cm):metricasRep(F,lado,r,extra));
   const rom=a.reps.map(r=>r.rom!=null?r.rom:r.amp); ms.forEach((m,k)=>m.romRel=rom[0]?rom[k]/rom[0]*100:null);
   const reps=ms.map(m=>{ const itens=regra.itens.map(it=>{ const v=it.val(m); return {id:it.id,v,cor:it.cor(v)}; });
     const vs=itens.filter(i=>i.cor); return {itens,nota:vs.length?Math.round(vs.reduce((s,i)=>s+PONTOS[i.cor],0)/vs.length):null}; });
@@ -3142,7 +3155,7 @@ function avaliarTecnica(frames,a,meta,extra){
   return {veredito:ver,regra:regra.nome,itens:regra.itens.map(it=>({id:it.id,nome:it.nome,alvo:it.alvo})),reps,nota,fortes,corrigir,lado};
 }
 // formata um valor de checagem salvo (a regra é procurada pelo id dentro da regra do exercício)
-function fmtItem(tec,id,v){ const r=REGRAS_TEC.find(x=>x.nome===tec.regra)||REGRAS_TEC[REGRAS_TEC.length-1]; const it=r.itens.find(i=>i.id===id); return it?it.fmt(v):(v==null?"–":num(v,0)); }
+function fmtItem(tec,id,v){ const r=REGRAS_TEC.concat(typeof REGRAS_FRENTE!=="undefined"?REGRAS_FRENTE:[]).find(x=>x.nome===tec.regra)||REGRAS_TEC[REGRAS_TEC.length-1]; const it=r.itens.find(i=>i.id===id); return it?it.fmt(v):(v==null?"–":num(v,0)); }
 const COR_TEC={ok:"#5BB07A",lim:"#E8B84A",ruim:"#E0604F"};
 function repNoTempo(a,t){ let k=-1; (a.reps||[]).forEach((r,i)=>{ if(t>=r.ini-0.05) k=i; }); return k; }
 
@@ -3251,6 +3264,419 @@ async function gerarRelatorio(o){
   linhas.slice(0,5).forEach(([cor,txt])=>{ g.fillStyle=cor; g.beginPath(); g.arc(70,y-8,7,0,7); g.fill(); g.fillStyle=tinta; let t=txt; while(g.measureText(t).width>W-160&&t.length>10) t=t.slice(0,-2); g.fillText(t===txt?t:t+"…",90,y); y+=38; });
   g.fillStyle=mudo; g.font=`500 18px ${F}`; g.fillText("Medidas aproximadas, de uma câmera só. Análise de apoio ao seu treinador, não substitui a avaliação dele.",60,H-40);
   return await new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+
+// =====================================================================
+// v50: EXECUÇÃO (só o treinador) · análise quadro a quadro, vídeo do treinador pronto (MP4) e relatório em PDF
+// =====================================================================
+const EXEC_FPS=30;
+const EXEC={filtro:""};
+
+// ---------- vista de frente: medidas e regras ----------
+function metricasFrente(F,r,cm){
+  const W=F.filter(f=>f.p&&f.tr>=r.ini-0.02&&f.tr<=r.fim+0.02);
+  const inc=(a,b)=>W.map(f=>{ const p=f.p,A=p[a],B=p[b]; return A&&B&&A[2]>.5&&B[2]>.5?Math.abs(Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI):null; }).filter(x=>x!=null).map(x=>x>90?180-x:x);
+  const mx=v=>v.length>=3?Math.max(...v):null;
+  const joe=W.map(f=>{ const p=f.p; if(!(p[25]&&p[26]&&p[27]&&p[28])||Math.min(p[25][2],p[26][2],p[27][2],p[28][2])<.5) return null; const dt=Math.abs(p[27][0]-p[28][0]); return dt>0?Math.abs(p[25][0]-p[26][0])/dt:null; }).filter(x=>x!=null);
+  const cen=W.map(f=>{ const p=f.p; if(!(p[23]&&p[24]&&p[27]&&p[28])) return null; return Math.abs((p[23][0]+p[24][0])/2-(p[27][0]+p[28][0])/2); }).filter(x=>x!=null);
+  return {ombroInc:mx(inc(11,12)),quadrilInc:mx(inc(23,24)),punhoInc:mx(inc(15,16)),joelhoRazao:joe.length>=3?Math.min(...joe):null,centro:cm&&cen.length>=3?Math.max(...cen)*cm:null,exc:r.exc,conc:r.conc};
+}
+const R_OMBROS={id:"omb",nome:"Ombros nivelados",alvo:"até 3°",val:m=>m.ombroInc,fmt:gr,cor:v=>faixa(v,3,6,true),dica:"Mantenha os ombros na mesma altura, sem girar o tronco.",junta:11};
+const R_QUADRIL={id:"qua",nome:"Quadril nivelado",alvo:"até 3°",val:m=>m.quadrilInc,fmt:gr,cor:v=>faixa(v,3,6,true),dica:"Distribua o peso igual nos dois pés, sem pender o quadril.",junta:23};
+const R_BARRA={id:"bar",nome:"Barra nivelada (punhos)",alvo:"até 3°",val:m=>m.punhoInc,fmt:gr,cor:v=>faixa(v,3,6,true),dica:"Suba os dois lados juntos, com a barra reta.",junta:15};
+const R_JOELHOS={id:"joe",nome:"Joelhos alinhados com os pés",alvo:"90% da largura dos pés ou mais",val:m=>m.joelhoRazao,fmt:v=>v==null?"–":Math.round(v*100)+"%",cor:v=>faixa(v,.9,.75),dica:"Empurre os joelhos para fora, na direção dos pés.",junta:25};
+const R_CENTRO={id:"cen",nome:"Quadril no centro dos pés",alvo:"até 3 cm",val:m=>m.centro,fmt:cmT,cor:v=>faixa(v,3,6,true),dica:"Mantenha o quadril centralizado entre os pés.",junta:23};
+const REGRAS_FRENTE=[
+  {teste:/agach|leg ?press|hack|smith|pêndulo|pendulo|terra|stiff|levantamento|elevação pélvica|hip thrust/i,nome:"Vista de frente · membros inferiores",itens:[R_JOELHOS,R_QUADRIL,R_CENTRO,R_OMBROS,R_BARRA]},
+  {teste:/supino|desenvolvimento|remada|puxada|press|rosca/i,nome:"Vista de frente · membros superiores",itens:[R_BARRA,R_OMBROS,R_QUADRIL]},
+  {teste:/.*/,nome:"Vista de frente",itens:[R_OMBROS,R_QUADRIL,R_BARRA,R_JOELHOS]}];
+
+// articulações numeradas no vídeo e mostradas "ao vivo" no painel, por tipo de exercício
+const AO_VIVO_INF=[{n:"Tronco",j:11,ang:(p,o)=>p[11+o]&&p[23+o]?Math.abs(Math.atan2(p[11+o][0]-p[23+o][0],p[23+o][1]-p[11+o][1])*180/Math.PI):null},
+  {n:"Quadril",j:23,ang:(p,o)=>p[11+o]&&p[23+o]&&p[25+o]?vidAngulo(p[11+o],p[23+o],p[25+o]):null},
+  {n:"Joelho",j:25,ang:(p,o)=>p[23+o]&&p[25+o]&&p[27+o]?vidAngulo(p[23+o],p[25+o],p[27+o]):null},
+  {n:"Cotovelo",j:13,ang:(p,o)=>p[11+o]&&p[13+o]&&p[15+o]?vidAngulo(p[11+o],p[13+o],p[15+o]):null}];
+const AO_VIVO_SUP=[AO_VIVO_INF[3],{n:"Ombro",j:11,ang:(p,o)=>p[13+o]&&p[11+o]&&p[23+o]?vidAngulo(p[13+o],p[11+o],p[23+o]):null},AO_VIVO_INF[0],AO_VIVO_INF[1]];
+const aoVivoDo=ex=>/supino|desenvolvimento|remada|puxada|rosca|tríceps|triceps|press|crucifixo|elevação lateral/i.test(ex||"")&&!/leg press/i.test(ex||"")?AO_VIVO_SUP:AO_VIVO_INF;
+
+// ---------- página ----------
+function renderExec(forcar){
+  const box=$("#exec"); if(!box) return;
+  const sig=ALUNO+"|"+(((ALUNOS[ALUNO]||{}).videos)||[]).map(v=>v.id).join(","); // não refaz a tela (e não apaga o que foi escolhido) se nada mudou
+  if(!forcar&&EXEC.sig===sig&&box.childElementCount) return; EXEC.sig=sig;
+  if(!ALUNO||!ALUNOS[ALUNO]){ box.innerHTML=`<p class="sub">Escolha um aluno no topo para ver e fazer análises.</p>`; return; }
+  const trs=TREINOS.length?TREINOS:[...new Set(EXT.ex.map(e=>e.t))];
+  const ult=guardar.get("eb_exec_ult")?JSON.parse(guardar.get("eb_exec_ult")):{};
+  const tSel=trs.includes(ult.t)?ult.t:trs[0];
+  const lista=[...((ALUNOS[ALUNO].videos)||[])].sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:0);
+  box.innerHTML=`<div class="ex-cab"><h1>Execução</h1><p class="sub">Análise da técnica por vídeo, quadro a quadro, com vídeo do treinador e relatório. Só você vê esta aba.</p></div>
+  <div class="panel"><div class="head"><h2>Nova análise · ${esc(desesc(ALUNO))}</h2></div>
+    <div class="exec-form">
+      <label>Treino<select id="xe-t">${trs.map(t=>`<option${t===tSel?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+      <label>Semana<select id="xe-w">${[1,2,3,4,5,6,7,8].map(w=>`<option value="${w}"${w===(+ult.w||TR_W||1)?" selected":""}>Semana ${w}</option>`).join("")}</select></label>
+      <label class="larga">Exercício<select id="xe-ex"></select></label>
+      <label>Série<select id="xe-s">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}ª série</option>`).join("")}</select></label>
+      <label>Vista<select id="xe-vista"><option value="lateral">De lado</option><option value="frente">De frente</option></select></label>
+      <label>Medir por<select id="xe-modo"><option value="barra">Barra (anilha)</option><option value="corpo">Pontos do corpo</option></select></label>
+      <label>Carga (kg)<input id="xe-kg" type="text" inputmode="decimal" maxlength="6" placeholder="opcional"></label>
+      <label>Altura do aluno (cm)<input id="xe-alt" type="number" inputmode="numeric" min="120" max="230" placeholder="opcional" value="${esc(guardar.get("eb_alt_"+ALUNO)||"")}"></label>
+      <label>A série começa<select id="xe-fase"><option value="exc">descendo (excêntrica)</option><option value="conc">subindo / puxando (concêntrica)</option></select></label>
+      <label id="xe-anl">Diâmetro da anilha<select id="xe-an"><option value="0.45" selected>45 cm (10 kg ou mais)</option><option value="0.40">40 cm</option><option value="0.35">35 cm</option><option value="0.30">30 cm</option><option value="0.25">25 cm</option></select></label>
+    </div>
+    <details class="exec-orient"><summary>Como filmar</summary>${VID_ORIENT}${VID_ORIENT_BARRA}<p class="vid-dica"><b>De frente:</b> celular parado na altura do quadril, de frente para o aluno, corpo inteiro no vídeo. Mede ombros, quadril e barra nivelados e joelhos alinhados com os pés.</p></details>
+    <div class="vid-bts"><label class="btn">Gravar agora<input type="file" accept="video/*" capture="environment" hidden class="xe-in"></label><label class="btn ghost">Escolher vídeo<input type="file" accept="video/*" hidden class="xe-in"></label></div>
+  </div>
+  <div class="panel"><div class="head"><h2>Análises salvas</h2><span class="sub">${lista.length} vídeo${lista.length===1?"":"s"}</span></div>
+    ${lista.length?`<ul class="exec-lista">${lista.map((v,i)=>`<li><button type="button" data-i="${i}"><span class="xl-d">${fmtDL(v.data)}</span><b>${esc(v.ex)}</b><span>Treino ${esc(v.treino||"–")} · semana ${v.semana||"–"}${v.serie?` · ${v.serie}ª série`:""}${v.vista?` · ${v.vista==="frente"?"de frente":"de lado"}`:""}</span><span>${(v.resumo||"").split(" · ").slice(0,3).map(esc).join(" · ")}</span>${v.coach?`<span class="xl-tag">vídeo do treinador</span>`:""}</button></li>`).join("")}</ul>`
+      :`<p class="sub">Nenhuma análise ainda.</p>`}</div>`;
+  const preencherEx=()=>{ const t=$("#xe-t").value, exs=EXT.ex.filter(e=>e.t===t); $("#xe-ex").innerHTML=exs.map(e=>`<option value="${EXT.ex.indexOf(e)}">${e.ex}</option>`).join("")||`<option value="">Sem exercícios</option>`; ajustar(); };
+  const ajustar=()=>{ const e=EXT.ex[+$("#xe-ex").value]; if(!e) return; const nome=desesc(e.ex); const fr=$("#xe-vista").value==="frente";
+    $("#xe-modo").value=fr?"corpo":(vidPareceBarra(nome)?"barra":"corpo"); $("#xe-modo").disabled=fr; $("#xe-anl").hidden=$("#xe-modo").value!=="barra"; $("#xe-fase").value=vidComecaExc(nome)?"exc":"conc"; };
+  $("#xe-t").addEventListener("change",preencherEx); $("#xe-ex").addEventListener("change",ajustar); $("#xe-vista").addEventListener("change",ajustar);
+  $("#xe-modo").addEventListener("change",()=>{ $("#xe-anl").hidden=$("#xe-modo").value!=="barra"; });
+  preencherEx();
+  box.querySelectorAll(".xe-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; const e=EXT.ex[+$("#xe-ex").value]; if(!e){ alert("Escolha o exercício."); return; }
+    const meta={ex:desesc(e.ex),treino:$("#xe-t").value,semana:+$("#xe-w").value,serie:+$("#xe-s").value,vista:$("#xe-vista").value,modo:$("#xe-vista").value==="frente"?"corpo":$("#xe-modo").value,
+      kg:$("#xe-kg").value.replace(",","."),altura:+$("#xe-alt").value||null,excPrimeiro:$("#xe-fase").value==="exc",anilha:+$("#xe-an").value||.45,data:new Date().toLocaleDateString("sv-SE"),exec:true};
+    if(meta.altura) guardar.set("eb_alt_"+ALUNO,String(meta.altura)); guardar.set("eb_exec_ult",JSON.stringify({t:meta.treino,w:meta.semana}));
+    ev.target.value=""; cortarVideo(f,meta); }));
+  box.querySelectorAll(".exec-lista button").forEach(b=>b.addEventListener("click",()=>abrirExecSalvo(lista[+b.dataset.i])));
+}
+
+// ---------- análise quadro a quadro ----------
+async function buscarQuadro(v,t){ await new Promise(ok=>{ let feito=false; const fim=()=>{ if(feito) return; feito=true; v.removeEventListener("seeked",fim); ok(); }; v.addEventListener("seeked",fim); v.currentTime=t; setTimeout(fim,2500); });
+  if(v.requestVideoFrameCallback) await new Promise(ok=>{ let f=false; v.requestVideoFrameCallback(()=>{ f=true; ok(); }); setTimeout(()=>{ if(!f) ok(); },120); }); }
+async function execAnalisar(arquivo,meta){
+  const barra=meta.modo==="barra";
+  const ov=vidOv(`<header class="vid-h"><div><b>Analisando quadro a quadro…</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Cancelar">✕</button></header>
+    <div class="vid-corpo"><div class="vid-palco"><video id="xa-v" playsinline muted preload="auto"></video><canvas id="xa-c"></canvas></div>
+    <div class="vid-prog"><span id="xa-pb"></span></div><p class="sub" id="xa-st" role="status">Preparando…</p></div>`);
+  const v=$("#xa-v"), cv=$("#xa-c"), st=$("#xa-st"), pb=$("#xa-pb"), url=URL.createObjectURL(arquivo); v.src=url;
+  try{
+    await new Promise((ok,er)=>{ v.onloadedmetadata=ok; v.onerror=()=>er({msg:"Não consegui abrir este vídeo."}); });
+    await garantirDuracao(v);
+    try{ await v.play(); v.pause(); }catch(e){} // iPhone: "acorda" o vídeo para os quadros aparecerem ao buscar
+    const ini=meta.ini||0, fim=Math.min(v.duration,meta.fim||v.duration); if(fim-ini>62) throw {msg:"O trecho tem mais de 60 segundos. Escolha só a série."};
+    st.textContent="Carregando o modelo do corpo (na primeira vez demora um pouco)…";
+    let pose=null; try{ pose=await carregarPose(); }catch(e){ if(!barra) throw {msg:"Não consegui carregar a análise do corpo. Confira a internet e tente de novo."}; }
+    const W0=v.videoWidth, H0=v.videoHeight, asp=W0/H0, k=Math.min(1,720/Math.max(W0,H0)), W=Math.round(W0*k), H=Math.round(H0*k); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+    const bw=BARRA_W, bh=Math.round(BARRA_W*H0/W0), bc=document.createElement("canvas"); bc.width=bw; bc.height=bh; const bg=bc.getContext("2d",{willReadFrequently:true});
+    const n=Math.floor((fim-ini)*EXEC_FPS)+1, frames=[], track=[]; let rastreio=null; const t0=performance.now();
+    for(let i=0;i<n;i++){
+      if(ov.hidden) return; const t=ini+i/EXEC_FPS; await buscarQuadro(v,t); const tr=i/EXEC_FPS;
+      g.drawImage(v,0,0,W,H);
+      if(barra){ bg.drawImage(v,0,0,bw,bh); const gr=cinza(bg,bw,bh);
+        if(!rastreio){ rastreio=criarRastreio(gr,bw,bh,meta.anCentro[0]*bw,meta.anCentro[1]*bh,meta.anRaio*bw); track.push({t,tr,x:meta.anCentro[0]*bw,y:meta.anCentro[1]*bh}); }
+        else { const q=rastreio.passo(gr); track.push({t,tr,x:q.x,y:q.y}); }
+        vidDesenharTrilha(g,track,W/bw,null); }
+      if(pose){ let r=null; try{ r=pose.detectForVideo(v,poseTs()); }catch(e){}
+        const lm=r&&r.landmarks&&r.landmarks[0], p={}; if(lm) VID_PTS.forEach(j=>{ const q=lm[j]; if(q) p[j]=[q.x*asp,q.y,q.visibility??1]; });
+        frames.push({t,tr,p:lm?p:null}); if(lm) vidDesenhar(g,p,W,H,asp); }
+      if(i%3===0){ const feito=(i+1)/n, gasto=(performance.now()-t0)/1000, falta=gasto/feito-gasto; pb.style.width=Math.round(feito*100)+"%";
+        st.textContent=`Quadro ${i+1} de ${n}${i>10?` · falta cerca de ${falta>90?Math.round(falta/60)+" min":Math.round(falta)+" s"}`:""}. Deixe esta tela aberta.`; }
+    }
+    // análise com os mesmos números e regras de antes, agora com todos os quadros
+    let a; const trackN=track.map(q=>({tr:q.tr,x:q.x/bw,y:q.y/bh}));
+    if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro);
+      if(!a.erro){ const y0=Math.max(...track.map(q=>q.y)); a.sinal=track.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx; a.anRaio=meta.anRaio; a.anilha=meta.anilha;
+        try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
+    else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,{cm:a.cm,asp}); }catch(e){ console.error(e); } } }
+    if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
+    a.vista=meta.vista||"lateral"; a.modo=a.modo||(barra?"barra":"corpo");
+    const o={arquivo,frames,track:barra?trackN:null,a,meta,asp,ini,fim,W0,H0};
+    await execRenderizar(v,o,ov);
+  }catch(e){ if(e&&e.cancel) return; console.error(e); st.textContent=(e&&e.msg)||"Não consegui analisar este vídeo. Tente de novo."; }
+}
+
+// ---------- vídeo do treinador (renderizado quadro a quadro) ----------
+let MUXER_OK=null;
+async function carregarMuxer(){ if(window.Mp4Muxer) return true; if(MUXER_OK===false) return false;
+  try{ await new Promise((ok,er)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"; s.onload=ok; s.onerror=er; document.head.appendChild(s); }); return MUXER_OK=!!window.Mp4Muxer; }catch(e){ return MUXER_OK=false; } }
+async function codecH264(W,H,br){ if(typeof VideoEncoder==="undefined") return null;
+  for(const codec of ["avc1.640028","avc1.4d0028","avc1.640033","avc1.42002a"]){ try{ const s=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:br,framerate:EXEC_FPS}); if(s&&s.supported) return codec; }catch(e){} } return null; }
+function novoEncoder(W,H,br,codec){
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:"avc",width:W,height:H,frameRate:EXEC_FPS},fastStart:"in-memory"});
+  let erro=null; const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>erro=e});
+  enc.configure({codec,width:W,height:H,bitrate:br,framerate:EXEC_FPS,latencyMode:"quality"});
+  return {async quadro(canvas,i){ if(erro) throw erro; while(enc.encodeQueueSize>8) await new Promise(r=>setTimeout(r,5)); const f=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/EXEC_FPS),duration:Math.round(1e6/EXEC_FPS)}); enc.encode(f,{keyFrame:i%60===0}); f.close(); },
+    async fim(){ await enc.flush(); if(erro) throw erro; muxer.finalize(); return new Blob([muxer.target.buffer],{type:"video/mp4"}); }};
+}
+async function execRenderizar(v,o,ov){
+  const st=$("#xa-st"), pb=$("#xa-pb"), cv=$("#xa-c");
+  $(".vid-h b",ov).textContent="Montando o vídeo do treinador…";
+  const retrato=o.W0<=o.H0, CW=1080, CH=retrato?1350:1350; cv.width=CW; cv.height=CH; const g=cv.getContext("2d");
+  // vídeo limpo (para reanalisar depois), menor
+  const k=Math.min(1,540/Math.min(o.W0,o.H0)), LW=Math.round(o.W0*k/2)*2, LH=Math.round(o.H0*k/2)*2, lc=document.createElement("canvas"); lc.width=LW; lc.height=LH; const lg=lc.getContext("2d");
+  o.ctx=prepararDesenho(o);
+  const n=Math.floor((o.fim-o.ini)*EXEC_FPS)+1;
+  const okMux=await carregarMuxer(), codec=okMux?await codecH264(CW,CH,5e6):null, codecL=codec?await codecH264(LW,LH,1.8e6):null;
+  if(codec&&codecL){
+    const e1=novoEncoder(CW,CH,5e6,codec), e2=novoEncoder(LW,LH,1.8e6,codecL); const t0=performance.now();
+    for(let i=0;i<n;i++){ if(ov.hidden) return; const t=o.ini+i/EXEC_FPS; await buscarQuadro(v,t);
+      desenharQuadroTreinador(g,CW,CH,v,i/EXEC_FPS,o); await e1.quadro(cv,i);
+      lg.drawImage(v,0,0,LW,LH); await e2.quadro(lc,i);
+      if(i%3===0){ const feito=(i+1)/n, gasto=(performance.now()-t0)/1000, falta=gasto/feito-gasto; pb.style.width=Math.round(feito*100)+"%"; st.textContent=`Montando o vídeo: quadro ${i+1} de ${n}${i>10?` · falta cerca de ${falta>90?Math.round(falta/60)+" min":Math.round(falta)+" s"}`:""}`; } }
+    o.coach=await e1.fim(); o.limpo=await e2.fim();
+  } else {
+    // sem WebCodecs: grava em tempo real, tocando o vídeo e desenhando por cima (os números já estão prontos)
+    st.textContent="Montando o vídeo (tempo real)…";
+    const tipo=vidTipoGravacao(); if(!tipo) throw {msg:"Este aparelho não consegue gerar o vídeo. Atualize o sistema e tente de novo."};
+    const gravar=async(canvas,desenhar,br)=>{ const rec=new MediaRecorder(canvas.captureStream(EXEC_FPS),{mimeType:tipo,videoBitsPerSecond:br}), ped=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) ped.push(e.data); };
+      v.currentTime=o.ini; await new Promise(r=>{ v.onseeked=r; setTimeout(r,1500); }); rec.start(500); const t0=performance.now(); await v.play();
+      await new Promise(ok=>{ const passo=()=>{ const t=v.currentTime; desenhar(t-o.ini); pb.style.width=Math.min(100,(t-o.ini)/(o.fim-o.ini)*100)+"%"; if(v.ended||t>=o.fim-0.03||ov.hidden){ v.pause(); ok(); return; } v.requestVideoFrameCallback?v.requestVideoFrameCallback(passo):requestAnimationFrame(passo); }; passo(); });
+      await new Promise(r=>{ rec.onstop=r; rec.stop(); }); return new Blob(ped,{type:tipo.split(";")[0]}); };
+    o.coach=await gravar(cv,tt=>desenharQuadroTreinador(g,CW,CH,v,tt,o),5e6);
+    o.limpo=await gravar(lc,()=>lg.drawImage(v,0,0,LW,LH),1.8e6);
+  }
+  execResultado(o,true);
+}
+
+// ---------- desenho de cada quadro do vídeo do treinador ----------
+function prepararDesenho(o){
+  const a=o.a, fr=(o.frames||[]).filter(f=>f.p);
+  const ref=segRef(fr), aoVivo=aoVivoDo(o.meta.ex), lado=ladoDe(fr);
+  // junta de cada checagem (para numerar no vídeo)
+  const S=a.sinal||null, sMin=S?Math.min(...S.map(x=>x[1])):0, sMax=S?Math.max(...S.map(x=>x[1])):1;
+  // linha do meio do pé: mediana do tornozelo visível
+  const ax=fr.map(f=>{ const o2=ladoFrame(f.p), q=f.p[27+o2]; return q&&q[2]>.5?q[0]/(o.asp||1):null; }).filter(x=>x!=null).sort((x,y)=>x-y);
+  const pe=ax.length>=5?ax[Math.floor(ax.length/2)]:null;
+  const hy=fr.slice(0,10).map(f=>{ const o2=ladoFrame(f.p), q=f.p[23+o2]; return q&&q[2]>.5?q[1]:null; }).filter(x=>x!=null);
+  const linhaQuadril=hy.length?hy.reduce((s,x)=>s+x,0)/hy.length:null;
+  let logo=null; const im=new Image(); im.src="icon-192.png"; im.onload=()=>logo=im;
+  return {fr,ref,aoVivo,lado,S,sMin,sMax,pe,linhaQuadril,get logo(){ return logo; }};
+}
+function quadroPerto(fr,t){ let lo=0,hi=fr.length-1; if(hi<0) return null; while(lo<hi){ const m=(lo+hi)>>1; if(fr[m].tr<t) lo=m+1; else hi=m; } const a=fr[Math.max(0,lo-1)], b=fr[lo]; return !a?b:Math.abs(a.tr-t)<=Math.abs(b.tr-t)?a:b; }
+function faseNoTempo(a,t){
+  const k=repNoTempo(a,t); if(k<0) return 0; const r=a.reps[k];
+  if(a.modo==="barra"){ if(r.cIni!=null&&t>=r.cIni&&t<=r.cFim) return 1; const S=a.sinal; if(S){ const i=S.findIndex(x=>x[0]>=t); if(i>2){ const d=S[i][1]-S[Math.max(0,i-3)][1]; if(d<-1) return 3; } } const alto=S?(()=>{ const i=S.findIndex(x=>x[0]>=t), mx=Math.max(...S.map(x=>x[1])), mn=Math.min(...S.map(x=>x[1])); return i>=0&&(S[i][1]-mn)>(mx-mn)*.6; })():false; return alto?2:0; }
+  const ida=a.excPrimeiro?3:1, volta=a.excPrimeiro?1:3; if(t<r.ini+.05||t>r.fim-.05) return a.excPrimeiro?2:0; return t<r.meio?ida:volta;
+}
+const FASES=["embaixo","subida","em cima","descida"];
+function corNota(n){ return n==null?"#5d6b6e":n>=85?COR_TEC.ok:n>=65?COR_TEC.lim:COR_TEC.ruim; }
+function desenharQuadroTreinador(g,W,H,v,t,o){
+  const a=o.a, c=o.ctx, tec=a.tec, k=repNoTempo(a,t), retrato=o.W0<=o.H0;
+  const F='"Work Sans",system-ui,sans-serif', M='"IBM Plex Mono",ui-monospace,monospace';
+  const fundo="#10181A", tinta="#F2F1EA", mudo="#8FA0A3", marca="#A3C46E", linha="rgba(255,255,255,.12)";
+  g.setTransform(1,0,0,1,0,0); g.fillStyle=fundo; g.fillRect(0,0,W,H);
+  // área do vídeo
+  const VW=retrato?Math.round(W*.6):W, VH=retrato?H:Math.round(W*o.H0/o.W0), PX=retrato?VW:0, PY=retrato?0:VH, PW=retrato?W-VW:W, PH=retrato?H:H-VH;
+  const kk=Math.max(VW/o.W0,VH/o.H0), dw=o.W0*kk, dh=o.H0*kk, ox=(VW-dw)/2, oy=(VH-dh)/2;
+  g.save(); g.beginPath(); g.rect(0,0,VW,VH); g.clip(); g.drawImage(v,ox,oy,dw,dh); g.translate(ox,oy);
+  // linhas de referência
+  g.setLineDash([10,8]); g.lineWidth=2; g.strokeStyle="rgba(255,255,255,.7)"; g.fillStyle="rgba(255,255,255,.85)"; g.font=`600 20px ${F}`;
+  if(c.pe!=null&&a.vista!=="frente"){ const x=c.pe*dw; g.beginPath(); g.moveTo(x,0); g.lineTo(x,dh); g.stroke(); g.fillText("meio do pé",x+8,dh-0.12*dh); }
+  if(c.linhaQuadril!=null&&a.modo!=="barra"){ const y=c.linhaQuadril*dh; g.beginPath(); g.moveTo(0,y); g.lineTo(dw,y); g.stroke(); g.fillText("linha do quadril",12,y-8); }
+  if(a.vista==="frente"){ g.beginPath(); g.moveTo(dw/2,0); g.lineTo(dw/2,dh); g.stroke(); g.fillText("centro",dw/2+8,40); }
+  g.setLineDash([]);
+  // esqueleto (lado visível) com a cor da repetição e as juntas numeradas
+  const f=quadroPerto(c.fr,t);
+  let an=null; if(a.modo==="barra"&&o.track&&a.anRaio){ const q=o.track[Math.min(o.track.length-1,Math.max(0,Math.round(t*EXEC_FPS)))]; if(q) an={x:q.x,y:q.y,r:a.anRaio}; }
+  const cor=k>=0&&tec&&tec.reps[k]?corNota(tec.reps[k].nota):"rgba(163,196,110,.95)";
+  if(f&&Math.abs(f.tr-t)<.2){ vidDesenhar(g,f.p,dw,dh,o.asp||1,cor,an,c.ref);
+    const lo=ladoFrame(f.p); c.aoVivo.forEach((it,i)=>{ const q=f.p[it.j+lo]; if(!q||q[2]<.5) return; if(an&&[13,15,25,27].includes(it.j)&&Math.hypot(q[0]/(o.asp||1)-an.x,q[1]*dh/dw-an.y*dh/dw)<an.r) return;
+      const x=q[0]/(o.asp||1)*dw+18, y=q[1]*dh-18; g.fillStyle=marca; g.beginPath(); g.arc(x,y,15,0,7); g.fill(); g.fillStyle="#10181A"; g.font=`800 18px ${F}`; g.textAlign="center"; g.textBaseline="middle"; g.fillText(String(i+1),x,y+1); g.textAlign="left"; g.textBaseline="alphabetic"; }); }
+  if(a.modo==="barra") vidDesenharBarraTr(g,o.track,a,t,dw,dh);
+  g.restore();
+  // ---------- painel ----------
+  g.save(); g.translate(PX,PY); g.fillStyle="#141E21"; g.fillRect(0,0,PW,PH);
+  const P=24, w=PW-2*P; let y=P+8;
+  g.fillStyle=tinta; g.font=`800 ${retrato?34:40}px ${F}`; g.textBaseline="top";
+  const titulo=o.meta.ex.toUpperCase(); let tt=titulo; while(g.measureText(tt).width>w-110&&tt.length>4) tt=tt.slice(0,-1); g.fillText(tt===titulo?tt:tt+"…",P,y);
+  const kf=a.reps.reduce((m,r,i)=>t>=r.fim-.02?i:m,-1), nk=kf>=0&&tec&&tec.reps[kf]?tec.reps[kf].nota:null; // nota da última repetição terminada
+  g.textAlign="right"; g.fillStyle=corNota(nk); g.font=`800 46px ${M}`; g.fillText(nk==null?"–":String(nk),PW-P-40,y-6); g.fillStyle=mudo; g.font=`500 18px ${M}`; g.fillText("/100",PW-P,y+18); g.textAlign="left";
+  y+=48; g.fillStyle=mudo; g.font=`500 19px ${F}`; g.fillText(`${a.vista==="frente"?"vista de frente":"vista lateral"} · ${k>=0?`rep ${k+1} de ${a.reps.length}`:"antes da 1ª rep"}`,P,y); y+=36;
+  // fases
+  const fz=faseNoTempo(a,t), cw=(w-18)/4; FASES.forEach((nm,i)=>{ const x=P+i*(cw+6); g.fillStyle=i===fz?"#2FA6D6":"rgba(255,255,255,.08)"; g.fillRect(x,y,cw,34); g.fillStyle=i===fz?"#fff":mudo; g.font=`600 16px ${F}`; g.textAlign="center"; g.fillText(nm,x+cw/2,y+9); g.textAlign="left"; }); y+=48;
+  // nota de cada repetição
+  const nr=a.reps.length, por=Math.min(nr,5), bwc=(w-(por-1)*6)/por, lin=Math.ceil(nr/por);
+  a.reps.forEach((r,i)=>{ const x=P+(i%por)*(bwc+6), yy=y+Math.floor(i/por)*52, feita=t>=r.fim-.02, n=tec&&tec.reps[i]?tec.reps[i].nota:null;
+    g.strokeStyle=i===k?"#2FA6D6":linha; g.lineWidth=i===k?3:1.5; g.strokeRect(x,yy,bwc,44); g.fillStyle=mudo; g.font=`500 13px ${M}`; g.fillText(String(i+1),x+6,yy+5);
+    g.fillStyle=feita?corNota(n):"#4b585b"; g.font=`700 22px ${M}`; g.textAlign="right"; g.fillText(feita&&n!=null?String(n):"–",x+bwc-8,yy+14); g.textAlign="left"; }); y+=lin*52+8;
+  // gráfico da posição (altura da barra ou do ponto que mais se move)
+  const S=c.S; if(S&&S.length>2){ const gh=retrato?120:110, t0=S[0][0], t1=S[S.length-1][0], X=tt2=>P+(tt2-t0)/((t1-t0)||1)*w, Y=vv=>y+gh-6-(vv-c.sMin)/((c.sMax-c.sMin)||1)*(gh-12);
+    g.fillStyle=mudo; g.font=`600 14px ${F}`; g.fillText(a.modo==="barra"?"Altura da barra":"Movimento",P,y); y+=20;
+    g.fillStyle="rgba(255,255,255,.04)"; g.fillRect(P,y,w,gh); a.reps.forEach((r,i)=>{ g.fillStyle=i%2?"rgba(255,255,255,.03)":"rgba(255,255,255,.07)"; g.fillRect(X(r.ini),y,X(r.fim)-X(r.ini),gh); g.fillStyle=mudo; g.font=`600 12px ${M}`; g.fillText(String(i+1),X(r.ini)+3,y+3); });
+    g.lineWidth=2.5; for(let i=1;i<S.length;i++){ g.strokeStyle=S[i][1]>=S[i-1][1]?COR_SOBE:COR_DESCE; g.beginPath(); g.moveTo(X(S[i-1][0]),Y(S[i-1][1])); g.lineTo(X(S[i][0]),Y(S[i][1])); g.stroke(); }
+    const cx=X(Math.min(t1,Math.max(t0,t))); g.strokeStyle="#fff"; g.lineWidth=2; g.beginPath(); g.moveTo(cx,y); g.lineTo(cx,y+gh); g.stroke(); y+=gh+14; }
+  // velocidade agora
+  const vel=velAgora(S,t), cal=a.modo==="barra"||a.cm;
+  g.fillStyle=tinta; g.font=`800 ${retrato?64:56}px ${M}`; g.fillText(vel!=null&&cal?num(Math.abs(vel),2):"–",P,y);
+  const vx=P+g.measureText(vel!=null&&cal?num(Math.abs(vel),2):"–").width+10; g.fillStyle=mudo; g.font=`600 20px ${M}`; g.fillText("m/s",vx,y+34);
+  const est=vel==null||!cal?"":Math.abs(vel)<.03?"parada":vel>0?"▲ subindo":"▼ descendo"; g.fillStyle=vel>0?COR_SOBE:COR_DESCE; g.font=`700 20px ${F}`; g.fillText(est,vx+56,y+12);
+  g.fillStyle=mudo; g.font=`500 15px ${F}`; g.fillText(a.modo==="barra"?"barra, agora":"agora",vx+56,y+38); y+=(retrato?78:70);
+  // números da repetição atual (ou da última feita)
+  const kr=k>=0?k:-1, R=kr>=0?a.reps[kr]:null;
+  if(R){ g.fillStyle=tinta; g.font=`700 18px ${F}`; g.fillText(`Números da rep ${kr+1}`,P,y); y+=28; const feita=t>=R.fim-.02, f2=v2=>v2==null?"–":num(v2,2), f1=v2=>v2==null?"–":num(v2,1);
+    const itens=[["Subida",R.conc!=null&&t>=(R.cFim??R.meio)?f1(R.conc)+" s":"…"],["Descida",feita&&R.exc!=null?f1(R.exc)+" s":"…"],["Pico",R.pico!=null&&t>=(R.cFim??R.meio)?f2(R.pico)+" m/s":"…"],["Média subida",R.velC!=null&&t>=(R.cFim??R.meio)?f2(R.velC)+" m/s":"…"],["vs 1ª rep",R.velC!=null&&a.reps[0].velC&&kr>0&&t>=(R.cFim??R.meio)?Math.round((R.velC/a.reps[0].velC-1)*100)+"%":kr===0?"base":"…"],["Percurso",R.rom!=null&&t>=(R.cFim??R.meio)?Math.round(R.rom)+" cm":"…"]];
+    const cw2=w/2; itens.forEach(([l,val],i)=>{ const x=P+(i%2)*cw2, yy=y+Math.floor(i/2)*50; g.fillStyle=mudo; g.font=`500 14px ${F}`; g.fillText(l,x,yy); g.fillStyle=tinta; g.font=`700 22px ${M}`; g.fillText(val,x,yy+18); }); y+=Math.ceil(itens.length/2)*50+8; }
+  // ao vivo: juntas numeradas
+  if(f&&f.p){ g.fillStyle=tinta; g.font=`700 18px ${F}`; g.fillText("Ao vivo",P,y); y+=28; const lo=ladoFrame(f.p);
+    c.aoVivo.forEach((it,i)=>{ const v2=it.ang(f.p,lo); g.fillStyle=marca; g.beginPath(); g.arc(P+11,y+10,11,0,7); g.fill(); g.fillStyle="#10181A"; g.font=`800 14px ${F}`; g.textAlign="center"; g.fillText(String(i+1),P+11,y+3); g.textAlign="left";
+      g.fillStyle=tinta; g.font=`500 18px ${F}`; g.fillText(it.n,P+30,y); g.textAlign="right"; g.font=`700 19px ${M}`; g.fillStyle=v2==null?mudo:"#E8E6DC"; g.fillText(v2==null?"–":Math.round(v2)+"°",PW-P,y); g.textAlign="left"; y+=30; }); y+=6; }
+  // checagens da repetição
+  if(tec&&kr>=0){ const rr=tec.reps[kr], feita=t>=a.reps[kr].fim-.02; g.fillStyle=tinta; g.font=`700 18px ${F}`; g.fillText(`Checagens da rep ${kr+1}`,P,y); g.textAlign="right"; g.fillStyle=mudo; g.font=`500 14px ${F}`; g.fillText(feita?"avaliada":"em andamento",PW-P,y+3); g.textAlign="left"; y+=28;
+    const maxL=Math.max(2,Math.floor((PH-y-110)/26));
+    tec.itens.slice(0,maxL).forEach((it,i)=>{ const x=rr.itens[i]; const cc=feita&&x.cor?COR_TEC[x.cor]:"#4b585b"; g.fillStyle=cc; g.fillRect(P,y+4,12,12);
+      g.fillStyle=feita?tinta:mudo; g.font=`500 16px ${F}`; let nm=it.nome; while(g.measureText(nm).width>w-110&&nm.length>6) nm=nm.slice(0,-1); g.fillText(nm===it.nome?nm:nm+"…",P+20,y);
+      g.textAlign="right"; g.fillStyle=feita&&x.cor?cc:mudo; g.font=`700 16px ${M}`; g.fillText(feita?fmtItem(tec,x.id,x.v):"aguardando",PW-P,y); g.textAlign="left"; y+=26; }); }
+  // faixa com a dica (embaixo)
+  const kd=a.reps.reduce((m,r,i)=>t>=r.fim-.02?i:m,-1); let txt="", corF="#2c3a3d";
+  if(tec&&kd>=0){ const rr=tec.reps[kd]; const ruins=rr.itens.map((x,i)=>({x,it:tec.itens[i]})).filter(o2=>o2.x.cor&&o2.x.cor!==OK).sort((p,q)=>(p.x.cor===RUIM?0:1)-(q.x.cor===RUIM?0:1));
+    if(ruins.length){ const rg=REGRAS_TEC.concat(REGRAS_FRENTE).find(r=>r.nome===tec.regra); const it=rg&&rg.itens.find(i=>i.id===ruins[0].x.id); txt=`Rep ${kd+1}: ${it?it.dica:ruins[0].it.nome}`; corF=ruins[0].x.cor===RUIM?"#C2415A":"#A8762A"; }
+    else { txt=`Rep ${kd+1} dentro do alvo${rr.nota!=null?` · nota ${rr.nota}`:""}`; corF="#3E8A57"; } }
+  else txt=k>=0?"Analisando a 1ª repetição…":"Prepare a série";
+  g.font=`700 18px ${F}`; const linhas=quebrarTexto(g,txt,w-28).slice(0,2), bh=24+linhas.length*24, by=PH-bh-58;
+  g.fillStyle=corF; g.fillRect(P,by,w,bh); g.fillStyle="#fff"; linhas.forEach((l,i)=>g.fillText(l,P+14,by+12+i*24));
+  // rodapé com a marca
+  if(c.logo) g.drawImage(c.logo,P,PH-46,30,30); g.fillStyle=mudo; g.font=`700 16px ${F}`; g.fillText("EB MUSCLE",P+(c.logo?40:0),PH-40); g.font=`500 13px ${F}`; g.fillText("análise de execução",P+(c.logo?40:0),PH-21);
+  g.restore(); g.textBaseline="alphabetic";
+}
+function quebrarTexto(g,txt,w){ const pal=String(txt).split(" "), out=[]; let l=""; pal.forEach(p=>{ const t=l?l+" "+p:p; if(g.measureText(t).width>w&&l){ out.push(l); l=p; } else l=t; }); if(l) out.push(l); return out; }
+// trilha da barra no vídeo do treinador (um ponto por quadro)
+function vidDesenharBarraTr(g,track,a,t,dw,dh){
+  if(!track||track.length<2) return; const iq=Math.min(track.length-1,Math.max(0,Math.round(t*EXEC_FPS)));
+  let i0=iq; while(i0>0&&track[i0-1].tr>t-2.5) i0--; g.lineCap="round"; g.lineWidth=Math.max(4,dw/90);
+  for(let i=i0+1;i<=iq;i++){ const x0=track[i-1].x*dw,y0=track[i-1].y*dh,x1=track[i].x*dw,y1=track[i].y*dh; g.globalAlpha=.25+.75*(1-(t-track[i].tr)/2.5); g.strokeStyle=y1<y0-0.4?COR_SOBE:y1>y0+0.4?COR_DESCE:"#fff"; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); }
+  g.globalAlpha=1; const q=track[iq]; g.fillStyle="#fff"; g.beginPath(); g.arc(q.x*dw,q.y*dh,Math.max(6,dw/70),0,7); g.fill(); g.strokeStyle="#2FA6D6"; g.lineWidth=3; g.stroke();
+}
+
+// ---------- resultado (novo ou salvo) ----------
+function execResultado(o,novo){
+  const a=o.a, meta=o.meta, url=URL.createObjectURL(o.coach), f2=v2=>v2==null?"–":num(v2,2), tec=a.tec;
+  const kv=(l,v2,sm)=>`<div><span>${l}</span><b>${v2}</b>${sm?`<small>${sm}</small>`:""}</div>`;
+  const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""} · Treino ${esc(meta.treino||"–")} · semana ${meta.semana||"–"}${meta.serie?` · ${meta.serie}ª série`:""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><video class="xr-v" src="${url}" playsinline controls autoplay muted loop></video>
+      <div class="vid-kpis">${kv("Nota média",tec&&tec.nota!=null?tec.nota:"–","de 0 a 100")}${kv("Repetições",a.reps.length)}${kv("Perda de velocidade",a.perda!=null?Math.round(a.perda)+"%":"–")}
+        ${a.reps[0]&&a.reps[0].velC!=null?kv("Subida 1ª → última",`${f2(a.reps[0].velC)} → ${f2(a.reps[a.reps.length-1].velC)}`,"m/s"):kv("Concêntrica média",a.conc!=null?num(a.conc,1)+" s":"–")}</div>
+      ${a.perda!=null?`<p class="vid-leitura">${leituraPerda(a.perda)}</p>`:""}
+      ${tabelaTec(a)}
+      <h3 class="vid-sub">Velocidade e tempo</h3>${tabelaReps(a)}
+      <div class="vid-bts"><button type="button" class="btn ghost" id="xr-pdf">Relatório (PDF)</button><button type="button" class="btn ghost" id="xr-share">Compartilhar vídeo</button>
+        ${novo?`<button type="button" class="btn ghost vid-fechar">Descartar</button><button type="button" class="btn" id="xr-salvar">Salvar</button>`:`${o.limpo?`<button type="button" class="btn ghost" id="xr-rean">Reanalisar</button>`:""}<button type="button" class="link-btn" id="xr-apagar">Apagar</button>`}</div>
+      <p class="sub" id="xr-msg" role="status"></p></div>`);
+  const msg=$("#xr-msg");
+  $("#xr-share").addEventListener("click",async()=>{ const nome=`${meta.ex} ${meta.data||""} treinador.mp4`.replace(/[\/\\:]/g,"-"), arq=new File([o.coach],nome,{type:o.coach.type||"video/mp4"});
+    if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Análise de execução"}); }catch(e){} } else { const u=URL.createObjectURL(o.coach), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } });
+  $("#xr-pdf").addEventListener("click",async()=>{ const b=$("#xr-pdf"); b.disabled=true; msg.textContent="Montando o relatório…";
+    try{ const pdf=await gerarRelatorioPDF(o); const nome=`Relatório ${meta.ex} ${meta.data||""}.pdf`.replace(/[\/\\:]/g,"-"), arq=new File([pdf],nome,{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Relatório de execução"}); }catch(e){} msg.textContent=""; }
+      else { const u=URL.createObjectURL(pdf), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent="Relatório baixado."; } }
+    catch(e){ console.error(e); msg.textContent="Não consegui montar o relatório."; } b.disabled=false; });
+  if(novo) $("#xr-salvar").addEventListener("click",()=>execSalvar(o));
+  const rb=$("#xr-rean"); if(rb) rb.addEventListener("click",()=>{ const m={...meta,ini:0,fim:0,substitui:o.id,modo:a.modo==="barra"?"barra":"corpo",vista:a.vista||meta.vista||"lateral",excPrimeiro:vidComecaExc(meta.ex),anilha:a.anilha||.45,altura:+(guardar.get("eb_alt_"+ALUNO)||0)||null,exec:true};
+    const arq=new File([o.limpo],"original."+(/mp4/.test(o.limpo.type)?"mp4":"webm"),{type:o.limpo.type}); if(m.modo==="barra") marcarAnilha(arq,m); else execAnalisar(arq,m); });
+  const ap=$("#xr-apagar"); if(ap) ap.addEventListener("click",async()=>{ if(!confirm("Apagar esta análise? Os vídeos vão para a lixeira do Drive.")) return; ap.disabled=true;
+    try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:o.id}); vidFechar(); await recarregarAluno("Análise apagada."); if(view==="exec") renderExec(true); }catch(e){ alert((e&&e.mensagem)||"Não consegui apagar."); ap.disabled=false; } });
+}
+async function enviarArquivo(id,qual,blob,base,rot){
+  const T=3*1024*1024, n=Math.max(1,Math.ceil(blob.size/T)); if(n>20) throw {mensagem:"Arquivo grande demais para enviar."}; let fileId=null;
+  for(let i=0;i<n;i++){ rot(i,n); const dados=await b64DeBlob(blob.slice(i*T,(i+1)*T)); let tent=0;
+    for(;;){ try{ const r=await api({acao:"videoArquivo",token:TOKEN,nome:ALUNO,id,qual,parte:i,total:n,dados,tipo:blob.type,base}); if(r&&r.fileId) fileId=r.fileId; break; }catch(e){ if(++tent>=3||(e&&e.erro&&e.erro!=="rede")) throw e; await new Promise(r=>setTimeout(r,1500*tent)); } } }
+  return fileId;
+}
+async function execSalvar(o){
+  const b=$("#xr-salvar"), msg=$("#xr-msg"); b.disabled=true; const a=o.a, meta=o.meta;
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join(""), base=`${meta.data} · ${meta.ex} · ${id}`;
+  const r3=x=>Math.round(x*1000)/1000;
+  const pose=new Blob([JSON.stringify({v:3,asp:o.asp,modo:a.modo,vista:a.vista,W0:o.W0,H0:o.H0,
+    f:(o.frames||[]).map(f=>[r3(f.tr),f.p?VID_PTS.map(i=>f.p[i]?[r3(f.p[i][0]),r3(f.p[i][1]),Math.round((f.p[i][2]||0)*10)/10]:null):null]),b:o.track?o.track.map(q=>[r3(q.tr),r3(q.x),r3(q.y)]):null,a,meta})],{type:"application/json"});
+  try{
+    const tot=[o.coach.size,o.limpo.size,pose.size].reduce((s,x)=>s+x,0); let feito=0; const rot=nome=>(i,n)=>{ msg.textContent=`Enviando ${nome}… ${Math.round(Math.min(99,(feito+(i/n)*1)*100/3))}%`; };
+    const coach=await enviarArquivo(id,"coach",o.coach,base,rot("o vídeo do treinador")); feito=1;
+    const orig=await enviarArquivo(id,"orig",o.limpo,base,rot("o vídeo original")); feito=2;
+    const pid=await enviarArquivo(id,"pose",pose,base,rot("os pontos")); feito=3;
+    await api({acao:"videoRegistrar",token:TOKEN,nome:ALUNO,id,arquivos:{coach,orig,pose:pid},meta:{data:meta.data,treino:meta.treino,semana:meta.semana,serie:meta.serie,vista:a.vista,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,resumo:resumoAnalise(a)}});
+    if(meta.substitui){ try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:meta.substitui}); }catch(e){} }
+    msg.textContent="Salvo!"; vidFechar(); await recarregarAluno("Análise salva."); if(view==="exec") renderExec(true);
+  }catch(e){ msg.textContent=(e&&e.mensagem)||"Não consegui enviar. Confira a internet e toque em Salvar de novo."; b.disabled=false; }
+}
+async function baixarArquivoVideo(id,qual,rot){ const partes=[]; let total=1, tipo="";
+  for(let i=0;i<total;i++){ const r=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id,parte:i,qual}); total=r.total||1; tipo=r.tipo||tipo; partes.push(Uint8Array.from(atob(r.dados),c=>c.charCodeAt(0))); if(rot) rot(i+1,total); }
+  return new Blob(partes,{type:tipo||"video/mp4"}); }
+async function abrirExecSalvo(vd){
+  if(!vd.coach){ abrirVideoSalvo(vd); return; } // análises antigas (antes da aba Execução)
+  const ov=vidOv(`<header class="vid-h"><div><b>${esc(vd.ex)}</b><span>${fmtDL(vd.data)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+    <div class="vid-corpo"><div class="vid-prog"><span id="xs-pb"></span></div><p class="sub" id="xs-st">Baixando o vídeo do treinador…</p></div>`);
+  try{
+    const coach=await baixarArquivoVideo(vd.id,"coach",(i,n)=>{ const pb=$("#xs-pb"); if(pb) pb.style.width=Math.round(i/n*100)+"%"; }); if(ov.hidden) return;
+    const rp=await api({acao:"videoBaixar",token:TOKEN,nome:ALUNO,id:vd.id,qual:"pose"}); let P={}; try{ P=JSON.parse(rp.pose||"{}"); }catch(e){}
+    const frames=(P.f||[]).map(([tr,pts])=>({tr,p:pts?Object.fromEntries(VID_PTS.map((i,k)=>[i,pts[k]]).filter(x=>x[1])):null}));
+    const o={coach,frames,track:P.b?P.b.map(([tr,x,y])=>({tr,x,y})):null,a:P.a||{reps:[]},meta:{...(P.meta||{}),ex:vd.ex,data:vd.data,kg:vd.kg,semana:vd.semana,treino:vd.treino,serie:vd.serie},asp:P.asp,W0:P.W0,H0:P.H0,id:vd.id,limpo:null};
+    execResultado(o,false);
+    // o vídeo original só é baixado se for reanalisar
+    const rb=document.createElement("button"); rb.type="button"; rb.className="btn ghost"; rb.textContent="Reanalisar"; const bts=$(".vid-bts",$("#vid-ov")); if(bts) bts.insertBefore(rb,bts.lastElementChild);
+    rb.addEventListener("click",async()=>{ rb.disabled=true; rb.textContent="Baixando o original…"; try{ o.limpo=await baixarArquivoVideo(vd.id,"orig"); }catch(e){ rb.disabled=false; rb.textContent="Reanalisar"; alert("Não consegui baixar o vídeo original."); return; }
+      const m={...o.meta,ini:0,fim:0,substitui:vd.id,modo:o.a.modo==="barra"?"barra":"corpo",vista:o.a.vista||"lateral",excPrimeiro:vidComecaExc(vd.ex),anilha:o.a.anilha||.45,altura:+(guardar.get("eb_alt_"+ALUNO)||0)||null,exec:true};
+      const arq=new File([o.limpo],"original.mp4",{type:o.limpo.type}); if(m.modo==="barra") marcarAnilha(arq,m); else execAnalisar(arq,m); });
+  }catch(e){ const st=$("#xs-st"); if(st) st.textContent=(e&&e.mensagem)||"Não consegui baixar. Tente de novo."; }
+}
+
+// ---------- relatório em PDF (várias páginas, como o dos vídeos de referência) ----------
+let JSPDF=null;
+async function carregarJsPDF(){ if(JSPDF) return JSPDF; await new Promise((ok,er)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload=ok; s.onerror=er; document.head.appendChild(s); }); JSPDF=window.jspdf.jsPDF; return JSPDF; }
+async function quadroDoCoach(blob,t){ const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=URL.createObjectURL(blob);
+  await new Promise(ok=>{ v.onloadeddata=ok; setTimeout(ok,3000); }); try{ await v.play(); v.pause(); }catch(e){} await buscarQuadro(v,Math.max(0,t));
+  const c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext("2d").drawImage(v,0,0); URL.revokeObjectURL(v.src); return c; }
+async function gerarRelatorioPDF(o){
+  const JP=await carregarJsPDF(), a=o.a, meta=o.meta, tec=a.tec;
+  const PW=1240, PH=1754, pagina=()=>{ const c=document.createElement("canvas"); c.width=PW; c.height=PH; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,PW,PH); return [c,g]; };
+  const F='"Work Sans",system-ui,sans-serif', M='"IBM Plex Mono",ui-monospace,monospace', tinta="#1C2A2D", mudo="#5C7378", marca="#6E9A3A", roxo="#6A4BD6";
+  let logo=null; try{ logo=await new Promise((ok,er)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=er; i.src="icon-192.png"; }); }catch(e){}
+  const cab=(g,titulo)=>{ g.fillStyle="#F4F6F2"; g.fillRect(0,0,PW,150); if(logo) g.drawImage(logo,70,40,70,70); g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText("EB MUSCLE",160,78); g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText("Análise de execução por vídeo",160,108);
+    g.textAlign="right"; g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText(desesc(ALUNO||""),PW-70,78); g.fillText([meta.data?fmtDL(meta.data):"",meta.treino?`Treino ${meta.treino}`:"",meta.semana?`semana ${meta.semana}`:"",meta.serie?`${meta.serie}ª série`:""].filter(Boolean).join(" · "),PW-70,108); g.textAlign="left";
+    g.fillStyle=tinta; g.font=`800 56px ${F}`; g.fillText(titulo,70,240); };
+  const par=(g,txt,x,y,w,lh,font,cor)=>{ g.font=font; g.fillStyle=cor; quebrarTexto(g,txt,w).forEach((l,i)=>g.fillText(l,x,y+i*lh)); return y+quebrarTexto(g,txt,w).length*lh; };
+  const rodape=(g,n)=>{ g.fillStyle=mudo; g.font=`500 18px ${F}`; g.fillText("Medidas de uma câmera só, com o MediaPipe Pose (Google). Análise de apoio: não substitui a avaliação do treinador.",70,PH-50); g.textAlign="right"; g.fillText(`${n}/3`,PW-70,PH-50); g.textAlign="left"; };
+  const pags=[];
+  // ---- página 1: capa ----
+  { const [c,g]=pagina(); cab(g,`Análise técnica: ${meta.ex}`.slice(0,40)); let y=290;
+    y=par(g,`${a.vista==="frente"?"Filmado de frente":"Filmado de lado"}, ${a.reps.length} repetições${meta.kg?` com ${String(meta.kg).replace(".",",")} kg`:""}. ${a.modo==="barra"?"Velocidade medida pela anilha.":"Movimento medido pelos pontos do corpo."}`,70,y,1100,34,`500 26px ${F}`,mudo)+20;
+    // notas por repetição em círculos
+    const nr=a.reps.length, r0=Math.min(62,(PW-140)/(nr*2.6)); a.reps.forEach((r,i)=>{ const x=70+r0+i*(r0*2.5), yy=y+r0, n=tec&&tec.reps[i]?tec.reps[i].nota:null; g.strokeStyle=corNota(n); g.lineWidth=8; g.beginPath(); g.arc(x,yy,r0,0,7); g.stroke();
+      g.fillStyle=tinta; g.font=`800 ${Math.round(r0*.75)}px ${M}`; g.textAlign="center"; g.fillText(n==null?"–":String(n),x,yy+r0*.25); g.fillStyle=mudo; g.font=`500 18px ${F}`; g.fillText(`rep ${i+1}`,x,yy+r0+30); g.textAlign="left"; }); y+=r0*2+70;
+    // números grandes
+    const noLim=tec?tec.reps.reduce((s,r)=>s+r.itens.filter(x=>x.cor===LIM).length,0):0, corr=tec?tec.corrigir.length:0;
+    const ks=[[String(a.reps.length),"repetições analisadas, quadro a quadro"],[tec&&tec.nota!=null?String(tec.nota):"–","nota média (0 a 100)"],[`${corr}`,`ponto${corr===1?"":"s"} para corrigir · ${noLim} no limite`],[a.reps[0]&&a.reps[0].velC!=null?num(vidMedia(a.reps.map(r=>r.velC).filter(x=>x!=null)),2)+" m/s":(a.conc!=null?num(a.conc,1)+" s":"–"),a.reps[0]&&a.reps[0].velC!=null?`velocidade média na subida · perda de ${a.perda!=null?Math.round(a.perda):"–"}%`:"concêntrica média"]];
+    ks.forEach(([n,l],i)=>{ const x=70+i*275; g.fillStyle=i===1?roxo:tinta; g.font=`800 54px ${M}`; g.fillText(n,x,y+50); y; par(g,l,x,y+86,250,26,`500 20px ${F}`,mudo); }); y+=170;
+    g.strokeStyle="#E3E6E0"; g.lineWidth=2; g.beginPath(); g.moveTo(70,y); g.lineTo(PW-70,y); g.stroke(); y+=50;
+    g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText("Veredito",70,y); y+=40; y=par(g,tec&&tec.veredito?tec.veredito:resumoAnalise(a),70,y,1100,36,`500 26px ${F}`,tinta)+16;
+    if(a.perda!=null) y=par(g,leituraPerda(a.perda),70,y,1100,36,`500 26px ${F}`,mudo)+30;
+    // como foi medido
+    g.fillStyle="#F4F6F2"; g.fillRect(70,y,PW-140,250); g.fillStyle=tinta; g.font=`800 26px ${F}`; g.fillText("Como a medição foi feita",100,y+50);
+    par(g,`O MediaPipe Pose (Google) encontrou o corpo em cada quadro do vídeo, a ${EXEC_FPS} quadros por segundo.${a.modo==="barra"?` A anilha foi seguida quadro a quadro e o diâmetro dela (${Math.round((a.anilha||.45)*100)} cm) deu a escala em centímetros.`:a.cm?" A altura do aluno deu a escala em centímetros.":""} Cada checagem tem uma regra: dentro do alvo, no limite ou corrigir. A nota de cada repetição é a média das checagens.`,100,y+92,PW-200,32,`500 22px ${F}`,mudo); y+=290;
+    // próxima sessão
+    g.fillStyle=tinta; g.font=`800 30px ${F}`; { const np=Math.min(3,Math.max(1,(tec?tec.corrigir.length:0))); g.fillText(`Próxima sessão: ${np} ponto${np===1?"":"s"}`,70,y); } y+=50;
+    const pts=(tec&&tec.corrigir.length?tec.corrigir.slice(0,3).map(c2=>[c2.nome,c2.dica]):[["Manter a execução","Continue com a mesma técnica e evolua a carga aos poucos."]]);
+    pts.forEach(([n,d],i)=>{ g.fillStyle="#E0604F"; g.font=`800 40px ${M}`; g.fillText(String(i+1),70,y+6); g.fillStyle=tinta; g.font=`700 24px ${F}`; g.fillText(n,120,y); y=par(g,d,120,y+34,1040,32,`500 22px ${F}`,mudo)+24; });
+    rodape(g,1); pags.push(c); }
+  // ---- página 2: o que cada repetição mostrou ----
+  { const [c,g]=pagina(); cab(g,"O que cada repetição mostrou"); let y=300;
+    if(tec){ const nr=a.reps.length, cw=Math.min(90,(PW-140-420-260)/nr), x0=70+420, xc=x0+nr*cw+20;
+      g.fillStyle=mudo; g.font=`700 20px ${F}`; g.fillText("Checagem",70,y); a.reps.forEach((r,i)=>g.fillText(`R${i+1}`,x0+i*cw,y)); g.fillText("Conclusão",xc,y); y+=16; g.strokeStyle=tinta; g.lineWidth=2; g.beginPath(); g.moveTo(70,y); g.lineTo(PW-70,y); g.stroke(); y+=36;
+      tec.itens.forEach((it,k2)=>{ const cs=tec.reps.map(r=>r.itens[k2].cor).filter(Boolean), conc=!cs.length?null:cs.includes(RUIM)?RUIM:cs.includes(LIM)?LIM:OK;
+        const ls=quebrarTexto(g,it.nome,400); g.font=`600 21px ${F}`; g.fillStyle=tinta; ls.slice(0,2).forEach((l,i)=>g.fillText(l,70,y+i*26));
+        tec.reps.forEach((r,i)=>{ const x=r.itens[k2]; g.fillStyle=x.cor?COR_TEC[x.cor]:mudo; g.font=`600 19px ${M}`; g.fillText(fmtItem(tec,x.id,x.v),x0+i*cw,y); });
+        g.fillStyle=conc?COR_TEC[conc]:mudo; g.beginPath(); g.arc(xc+8,y-6,8,0,7); g.fill(); g.fillStyle=tinta; g.font=`600 20px ${F}`; g.fillText(conc===OK?"dentro do alvo":conc===LIM?"no limite":conc===RUIM?"corrigir":"sem medida",xc+24,y);
+        g.fillStyle=mudo; g.font=`500 17px ${F}`; g.fillText(`alvo: ${it.alvo}`,xc+24,y+24);
+        y+=Math.max(ls.length*26,48)+18; g.strokeStyle="#E3E6E0"; g.lineWidth=1; g.beginPath(); g.moveTo(70,y-14); g.lineTo(PW-70,y-14); g.stroke(); });
+      y+=30; g.fillStyle=tinta; g.font=`800 32px ${F}`; g.fillText("O que funcionou",70,y); y+=46;
+      const bons=tec.itens.map((it,k2)=>({it,vs:tec.reps.map(r=>r.itens[k2]).filter(x=>x.cor===OK&&x.v!=null)})).filter(o2=>o2.vs.length===tec.reps.length&&o2.vs.length);
+      if(!bons.length){ par(g,"Nenhuma checagem ficou dentro do alvo em todas as repetições.",70,y,1100,30,`500 22px ${F}`,mudo); y+=40; }
+      bons.forEach(o2=>{ const vals=o2.vs.map(x=>x.v), fmt=v2=>fmtItem(tec,o2.vs[0].id,v2); g.fillStyle=tinta; g.font=`600 22px ${F}`; g.fillText(o2.it.nome,70,y); g.fillStyle=mudo; g.font=`500 21px ${M}`; g.fillText(`${fmt(Math.min(...vals))} a ${fmt(Math.max(...vals))}`,640,y); g.font=`500 19px ${F}`; g.fillText(o2.it.alvo,900,y); g.fillStyle=COR_TEC.ok; g.beginPath(); g.arc(PW-90,y-7,9,0,7); g.fill(); y+=42; });
+    } else par(g,"Sem checagens de técnica para este vídeo.",70,y,1100,30,`500 22px ${F}`,mudo);
+    rodape(g,2); pags.push(c); }
+  // ---- página 3: quadros e velocidade ----
+  { const [c,g]=pagina(); cab(g,"Quadros e velocidade"); let y=290;
+    const idx=[...new Set([0,Math.floor((a.reps.length-1)/2),a.reps.length-1])], qw=Math.floor((PW-140-30*(idx.length-1))/idx.length);
+    for(let j=0;j<idx.length;j++){ const r=a.reps[idx[j]]; try{ const q=await quadroDoCoach(o.coach,r.meio); const h=Math.round(qw*q.height/q.width), hh=Math.min(h,760); g.drawImage(q,0,0,q.width,q.width*hh/qw,70+j*(qw+30),y,qw,hh); }catch(e){}
+      g.fillStyle=tinta; g.font=`700 22px ${F}`; g.fillText(`${idx[j]+1}ª repetição${tec&&tec.reps[idx[j]].nota!=null?` · nota ${tec.reps[idx[j]].nota}`:""}`,70+j*(qw+30),y+790); }
+    y+=850; const emMs=a.reps[0]&&a.reps[0].velC!=null, vs=a.reps.map(r=>emMs?r.velC:(r.vel!=null&&a.reps[0].vel?r.vel/a.reps[0].vel*100:null)), vmax=Math.max(...vs.filter(x=>x!=null),.01);
+    g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText(emMs?"Velocidade média de subida por repetição (m/s)":"Velocidade por repetição (em relação à 1ª)",70,y); y+=40;
+    const bw=Math.min(110,(PW-140)/vs.length-18); vs.forEach((x,i)=>{ const h=x==null?0:x/vmax*300, bx=70+i*(bw+18); g.fillStyle=marca; g.fillRect(bx,y+320-h,bw,h); g.fillStyle=tinta; g.font=`700 20px ${M}`; g.fillText(x==null?"–":emMs?num(x,2):Math.round(x)+"%",bx,y+310-h); g.fillStyle=mudo; g.font=`500 18px ${F}`; g.fillText(`${i+1}ª`,bx,y+350); });
+    rodape(g,3); pags.push(c); }
+  const pdf=new JP({orientation:"portrait",unit:"pt",format:"a4"}); const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
+  pags.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL("image/jpeg",.9),"JPEG",0,0,pw,ph); });
+  return pdf.output("blob");
 }
 
 function videosDoEx(e){ const n=norm(desesc(e.ex)); return ((ALUNOS[ALUNO]&&ALUNOS[ALUNO].videos)||[]).filter(v=>norm(v.ex)===n).sort((a,b)=>a.data<b.data?1:-1); }
@@ -3690,7 +4116,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218210725";
+const APP_VER="20261218213317";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -4207,7 +4633,7 @@ function renderAvDor(forcar){
   box.querySelectorAll(".avd-item").forEach(b=>b.addEventListener("click",()=>{ const a=lista[+b.dataset.i]; AVD.d=Object.assign(avdNovo(),a.dados||{}); AVD.id=a.id; renderAvDor(true); window.scrollTo(0,0); }));
 }
 const _renderAllAvd=renderAll;
-renderAll=function(){ _renderAllAvd(); if(!NA_HOME&&view==="avdor"){ if(document.body.classList.contains("visao-aluno")){ show("treino"); return; } renderAvDor(); } };
+renderAll=function(){ _renderAllAvd(); if(!NA_HOME&&view==="exec"){ if(document.body.classList.contains("visao-aluno")){ show("treino"); return; } renderExec(); } if(!NA_HOME&&view==="avdor"){ if(document.body.classList.contains("visao-aluno")){ show("treino"); return; } renderAvDor(); } };
 
 iniciar();
 
