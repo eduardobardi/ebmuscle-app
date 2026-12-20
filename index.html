@@ -656,6 +656,7 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.exec-origem{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.exec-origem button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}.exec-origem button.on{background:var(--accent,#A3C46E);border-color:transparent;color:#14201C}
 .xp-graf{display:grid;gap:4px}.xp-graf span{font-size:12px;color:var(--muted)}.xp-graf canvas{width:100%;border-radius:8px;background:#1F2B2F;cursor:ew-resize}
 .xp{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .xp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xp-top b{font-size:16px}
@@ -3231,7 +3232,7 @@ const REGRAS_TEC=[
 const PONTOS={ok:100,lim:70,ruim:35};
 function avaliarTecnica(frames,a,meta,extra){
   const F=frames.filter(f=>f.p); if(!a||!a.reps||!a.reps.length) return null;
-  const frente=meta.vista==="frente", lado=ladoDe(F), regra=(frente?REGRAS_FRENTE:REGRAS_TEC).find(r=>r.teste.test(meta.ex||""));
+  const frente=meta.vista==="frente", lado=ladoDe(F), regra=(frente?REGRAS_FRENTE:REGRAS_TEC).find(r=>r.teste.test(meta.regraEx||meta.ex||""));
   const ms=a.reps.map(r=>frente?metricasFrente(F,r,extra&&extra.cm):metricasRep(F,lado,r,extra));
   const rom=a.reps.map(r=>r.rom!=null?r.rom:r.amp); const romOk=rom.filter(x=>x!=null).sort((x,y)=>x-y), romMed=romOk.length?(romOk.length%2?romOk[(romOk.length-1)/2]:(romOk[romOk.length/2-1]+romOk[romOk.length/2])/2):null;
   ms.forEach((m,k)=>m.romRel=romMed&&rom[k]!=null?rom[k]/romMed*100:null); // referência: a repetição típica da série (mediana), não a 1ª
@@ -3396,6 +3397,18 @@ const AO_VIVO_SUP=[AO_VIVO_INF[3],{n:"Ombro",j:11,ang:(p,o)=>p[13+o]&&p[11+o]&&p
 const aoVivoDo=ex=>/supino|desenvolvimento|remada|puxada|rosca|tríceps|triceps|press|crucifixo|elevação lateral/i.test(ex||"")&&!/leg press/i.test(ex||"")?AO_VIVO_SUP:AO_VIVO_INF;
 
 // ---------- página ----------
+// avaliação de movimento (fora do treino): movimentos que o app sabe checar; "regra" escolhe as checagens
+const MOV_LIVRE=[
+  {n:"Agachamento livre (peso do corpo)",modo:"corpo",regra:"agachamento"},
+  {n:"Agachamento com barra",modo:"barra",regra:"agachamento"},
+  {n:"Afundo / avanço",modo:"corpo",regra:"afundo"},
+  {n:"Stiff / RDL",modo:"barra",regra:"stiff"},
+  {n:"Levantamento terra",modo:"barra",regra:"terra"},
+  {n:"Supino com barra",modo:"barra",regra:"supino"},
+  {n:"Remada com barra",modo:"barra",regra:"remada"},
+  {n:"Desenvolvimento com barra",modo:"barra",regra:"desenvolvimento"},
+  {n:"Rosca com barra",modo:"barra",regra:"rosca"},
+];
 function renderExec(forcar){
   const box=$("#exec"); if(!box) return;
   const sig=ALUNO+"|"+(((ALUNOS[ALUNO]||{}).videos)||[]).map(v=>v.id).join(","); // não refaz a tela (e não apaga o que foi escolhido) se nada mudou
@@ -3407,11 +3420,14 @@ function renderExec(forcar){
   const lista=[...((ALUNOS[ALUNO].videos)||[])].sort((a,b)=>a.data<b.data?1:a.data>b.data?-1:0);
   box.innerHTML=`<div class="ex-cab"><h1>Execução</h1><p class="sub">Análise da técnica por vídeo, quadro a quadro, com vídeo do treinador e relatório. Só você vê esta aba.</p></div>
   <div class="panel"><div class="head"><h2>Nova análise · ${esc(desesc(ALUNO))}</h2></div>
+    <div class="exec-origem" role="group" aria-label="O que vai analisar"><button type="button" data-o="treino" class="${ult.o==="livre"?"":"on"}">Exercício do treino</button><button type="button" data-o="livre" class="${ult.o==="livre"?"on":""}">Avaliação de movimento</button></div>
     <div class="exec-form">
-      <label>Treino<select id="xe-t">${trs.map(t=>`<option${t===tSel?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
-      <label>Semana<select id="xe-w">${[1,2,3,4,5,6,7,8].map(w=>`<option value="${w}"${w===(+ult.w||TR_W||1)?" selected":""}>Semana ${w}</option>`).join("")}</select></label>
-      <label class="larga">Exercício<select id="xe-ex"></select></label>
-      <label>Série<select id="xe-s">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}ª série</option>`).join("")}</select></label>
+      <label class="xe-livre larga">Movimento<select id="xe-mov">${MOV_LIVRE.map((m,i)=>`<option value="${i}">${m.n}</option>`).join("")}<option value="outro">Outro (escrever)</option></select></label>
+      <label class="xe-livre xe-outro larga" hidden>Qual movimento<input id="xe-mov-txt" type="text" maxlength="60" placeholder="ex.: agachamento unilateral, avanço…"></label>
+      <label class="xe-treino">Treino<select id="xe-t">${trs.map(t=>`<option${t===tSel?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+      <label class="xe-treino">Semana<select id="xe-w">${[1,2,3,4,5,6,7,8].map(w=>`<option value="${w}"${w===(+ult.w||TR_W||1)?" selected":""}>Semana ${w}</option>`).join("")}</select></label>
+      <label class="larga xe-treino">Exercício<select id="xe-ex"></select></label>
+      <label class="xe-treino">Série<select id="xe-s">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}ª série</option>`).join("")}</select></label>
       <label>Vista<select id="xe-vista"><option value="lateral">De lado</option><option value="frente">De frente</option></select></label>
       <label>Medir por<select id="xe-modo"><option value="barra">Barra (anilha)</option><option value="corpo">Pontos do corpo</option></select></label>
       <label>Carga (kg)<input id="xe-kg" type="text" inputmode="decimal" maxlength="6" placeholder="opcional"></label>
@@ -3423,18 +3439,28 @@ function renderExec(forcar){
     <div class="vid-bts"><label class="btn">Gravar agora<input type="file" accept="video/*" capture="environment" hidden class="xe-in"></label><label class="btn ghost">Escolher vídeo<input type="file" accept="video/*" hidden class="xe-in"></label></div>
   </div>
   <div class="panel"><div class="head"><h2>Análises salvas</h2><span class="sub">${lista.length} vídeo${lista.length===1?"":"s"}</span></div>
-    ${lista.length?`<ul class="exec-lista">${lista.map((v,i)=>`<li><button type="button" data-i="${i}"><span class="xl-d">${fmtDL(v.data)}</span><b>${esc(v.ex)}</b><span>Treino ${esc(v.treino||"–")} · semana ${v.semana||"–"}${v.serie?` · ${v.serie}ª série`:""}${v.vista?` · ${v.vista==="frente"?"de frente":"de lado"}`:""}</span><span>${(v.resumo||"").split(" · ").slice(0,3).map(esc).join(" · ")}</span>${v.coach?`<span class="xl-tag">vídeo do treinador</span>`:""}</button></li>`).join("")}</ul>`
+    ${lista.length?`<ul class="exec-lista">${lista.map((v,i)=>`<li><button type="button" data-i="${i}"><span class="xl-d">${fmtDL(v.data)}</span><b>${esc(v.ex)}</b><span>${v.treino==="Avaliação"?"Avaliação de movimento":`Treino ${esc(v.treino||"–")} · semana ${v.semana||"–"}`}${v.serie?` · ${v.serie}ª série`:""}${v.vista?` · ${v.vista==="frente"?"de frente":"de lado"}`:""}</span><span>${(v.resumo||"").split(" · ").slice(0,3).map(esc).join(" · ")}</span>${v.coach?`<span class="xl-tag">vídeo do treinador</span>`:""}</button></li>`).join("")}</ul>`
       :`<p class="sub">Nenhuma análise ainda.</p>`}</div>`;
   const preencherEx=()=>{ const t=$("#xe-t").value, exs=EXT.ex.filter(e=>e.t===t); $("#xe-ex").innerHTML=exs.map(e=>`<option value="${EXT.ex.indexOf(e)}">${e.ex}</option>`).join("")||`<option value="">Sem exercícios</option>`; ajustar(); };
   const ajustar=()=>{ const e=EXT.ex[+$("#xe-ex").value]; if(!e) return; const nome=desesc(e.ex); const fr=$("#xe-vista").value==="frente";
     $("#xe-modo").value=fr?"corpo":(vidPareceBarra(nome)?"barra":"corpo"); $("#xe-modo").disabled=fr; $("#xe-anl").hidden=$("#xe-modo").value!=="barra"; $("#xe-fase").value=vidComecaExc(nome)?"exc":"conc"; };
-  $("#xe-t").addEventListener("change",preencherEx); $("#xe-ex").addEventListener("change",ajustar); $("#xe-vista").addEventListener("change",ajustar);
+  let origem=ult.o==="livre"?"livre":"treino";
+  const nomeLivre=()=>{ const v=$("#xe-mov").value; return v==="outro"?($("#xe-mov-txt").value.trim()||"Movimento livre"):MOV_LIVRE[+v].n; };
+  const ajustarLivre=()=>{ const v=$("#xe-mov").value, m=v==="outro"?null:MOV_LIVRE[+v], fr=$("#xe-vista").value==="frente"; box.querySelector(".xe-outro").hidden=v!=="outro";
+    const nome=m?m.n:nomeLivre(); $("#xe-modo").value=fr?"corpo":(m?m.modo:(vidPareceBarra(nome)?"barra":"corpo")); $("#xe-modo").disabled=fr; $("#xe-anl").hidden=$("#xe-modo").value!=="barra"; $("#xe-fase").value=vidComecaExc(m?m.regra:nome)?"exc":"conc"; };
+  const mostrarOrigem=()=>{ box.querySelectorAll(".exec-origem button").forEach(b=>b.classList.toggle("on",b.dataset.o===origem));
+    box.querySelectorAll(".xe-treino").forEach(el=>el.hidden=origem!=="treino"); box.querySelectorAll(".xe-livre").forEach(el=>el.hidden=origem!=="livre");
+    if(origem==="livre") ajustarLivre(); else ajustar(); };
+  box.querySelectorAll(".exec-origem button").forEach(b=>b.addEventListener("click",()=>{ origem=b.dataset.o; mostrarOrigem(); }));
+  $("#xe-mov").addEventListener("change",ajustarLivre);
+  $("#xe-t").addEventListener("change",preencherEx); $("#xe-ex").addEventListener("change",ajustar); $("#xe-vista").addEventListener("change",()=>origem==="livre"?ajustarLivre():ajustar());
   $("#xe-modo").addEventListener("change",()=>{ $("#xe-anl").hidden=$("#xe-modo").value!=="barra"; });
-  preencherEx();
-  box.querySelectorAll(".xe-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; const e=EXT.ex[+$("#xe-ex").value]; if(!e){ alert("Escolha o exercício."); return; }
-    const meta={ex:desesc(e.ex),treino:$("#xe-t").value,semana:+$("#xe-w").value,serie:+$("#xe-s").value,vista:$("#xe-vista").value,modo:$("#xe-vista").value==="frente"?"corpo":$("#xe-modo").value,
+  preencherEx(); mostrarOrigem();
+  box.querySelectorAll(".xe-in").forEach(inp=>inp.addEventListener("change",ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; const livre=origem==="livre", e=EXT.ex[+$("#xe-ex").value]; if(!livre&&!e){ alert("Escolha o exercício."); return; }
+    const mv=livre&&$("#xe-mov").value!=="outro"?MOV_LIVRE[+$("#xe-mov").value]:null;
+    const meta={ex:livre?nomeLivre():desesc(e.ex),regraEx:mv?mv.regra:null,treino:livre?"Avaliação":$("#xe-t").value,semana:livre?null:+$("#xe-w").value,serie:livre?null:+$("#xe-s").value,vista:$("#xe-vista").value,modo:$("#xe-vista").value==="frente"?"corpo":$("#xe-modo").value,
       kg:$("#xe-kg").value.replace(",","."),altura:+$("#xe-alt").value||null,excPrimeiro:$("#xe-fase").value==="exc",anilha:+$("#xe-an").value||.45,data:new Date().toLocaleDateString("sv-SE"),exec:true};
-    if(meta.altura) guardar.set("eb_alt_"+ALUNO,String(meta.altura)); guardar.set("eb_exec_ult",JSON.stringify({t:meta.treino,w:meta.semana}));
+    if(meta.altura) guardar.set("eb_alt_"+ALUNO,String(meta.altura)); guardar.set("eb_exec_ult",JSON.stringify(livre?{...ult,o:"livre"}:{t:meta.treino,w:meta.semana,o:"treino"}));
     ev.target.value=""; cortarVideo(f,meta); }));
   box.querySelectorAll(".exec-lista button").forEach(b=>b.addEventListener("click",()=>abrirExecSalvo(lista[+b.dataset.i])));
 }
@@ -3715,7 +3741,7 @@ function ligarPainelExec(o,v){
 function execResultado(o,novo){
   const a=o.a, meta=o.meta, url=URL.createObjectURL(o.coach), f2=v2=>v2==null?"–":num(v2,2), tec=a.tec;
   const kv=(l,v2,sm)=>`<div><span>${l}</span><b>${v2}</b>${sm?`<small>${sm}</small>`:""}</div>`;
-  const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""} · Treino ${esc(meta.treino||"–")} · semana ${meta.semana||"–"}${meta.serie?` · ${meta.serie}ª série`:""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
+  const ov=vidOv(`<header class="vid-h"><div><b>${esc(meta.ex)}</b><span>${meta.data?fmtDL(meta.data):""} · ${meta.treino==="Avaliação"?"Avaliação de movimento":`Treino ${esc(meta.treino||"–")} · semana ${meta.semana||"–"}`}${meta.serie?` · ${meta.serie}ª série`:""}${meta.kg?` · ${esc(String(meta.kg).replace(".",","))} kg`:""}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Fechar">✕</button></header>
     <div class="vid-corpo"><video class="xr-v" src="${url}" playsinline controls autoplay muted loop></video>${htmlPainelExec(o)}
       <div class="vid-kpis">${kv("Nota média",tec&&tec.nota!=null?tec.nota:"–","de 0 a 100")}${kv("Repetições",a.reps.length)}${kv("Perda de velocidade",a.perda!=null?Math.round(a.perda)+"%":"–")}
         ${a.reps[0]&&a.reps[0].velC!=null?kv("Subida 1ª → última",`${f2(a.reps[0].velC)} → ${f2(a.reps[a.reps.length-1].velC)}`,"m/s"):kv("Concêntrica média",a.conc!=null?num(a.conc,1)+" s":"–")}</div>
@@ -3794,7 +3820,7 @@ async function gerarRelatorioPDF(o){
   const F='"Work Sans",system-ui,sans-serif', M='"IBM Plex Mono",ui-monospace,monospace', tinta="#1C2A2D", mudo="#5C7378", marca="#6E9A3A", roxo="#6A4BD6";
   let logo=null; try{ logo=await new Promise((ok,er)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=er; i.src="icon-192.png"; }); }catch(e){}
   const cab=(g,titulo)=>{ g.fillStyle="#F4F6F2"; g.fillRect(0,0,PW,150); if(logo) g.drawImage(logo,70,40,70,70); g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText("EB MUSCLE",160,78); g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText("Análise de execução por vídeo",160,108);
-    g.textAlign="right"; g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText(desesc(ALUNO||""),PW-70,78); g.fillText([meta.data?fmtDL(meta.data):"",meta.treino?`Treino ${meta.treino}`:"",meta.semana?`semana ${meta.semana}`:"",meta.serie?`${meta.serie}ª série`:""].filter(Boolean).join(" · "),PW-70,108); g.textAlign="left";
+    g.textAlign="right"; g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText(desesc(ALUNO||""),PW-70,78); g.fillText([meta.data?fmtDL(meta.data):"",meta.treino==="Avaliação"?"Avaliação de movimento":meta.treino?`Treino ${meta.treino}`:"",meta.semana?`semana ${meta.semana}`:"",meta.serie?`${meta.serie}ª série`:""].filter(Boolean).join(" · "),PW-70,108); g.textAlign="left";
     g.fillStyle=tinta; g.font=`800 56px ${F}`; g.fillText(titulo,70,240); };
   const par=(g,txt,x,y,w,lh,font,cor)=>{ g.font=font; g.fillStyle=cor; quebrarTexto(g,txt,w).forEach((l,i)=>g.fillText(l,x,y+i*lh)); return y+quebrarTexto(g,txt,w).length*lh; };
   const rodape=(g,n)=>{ g.fillStyle=mudo; g.font=`500 18px ${F}`; g.fillText("Medidas de uma câmera só, com o MediaPipe Pose (Google). Análise de apoio: não substitui a avaliação do treinador.",70,PH-50); g.textAlign="right"; g.fillText(`${n}/3`,PW-70,PH-50); g.textAlign="left"; };
@@ -4287,7 +4313,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261220095800";
+const APP_VER="20261220132000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
