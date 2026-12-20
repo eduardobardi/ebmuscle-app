@@ -2965,12 +2965,19 @@ async function processarVideo(arquivo,meta){
 const visLado=(p,o)=>[11,13,15,23,25,27].reduce((s,i)=>s+((p[i+o]&&p[i+o][2])||0),0);
 const ladoFrame=p=>visLado(p,0)>=visLado(p,1)?0:1;
 const SEGS=[[11,13],[13,15],[11,23],[23,25],[25,27]];
+// proporção do corpo: canela ~ coxa e antebraço ~ braço. Se o tornozelo/punho aparece com tamanho fora disso (ou o tornozelo acima do joelho),
+// o MediaPipe chutou a posição (articulação escondida): descarta
+const _d=(A,B)=>Math.hypot(A[0]-B[0],A[1]-B[1]);
+function chutados(p,o){ const fora=new Set(), q=i=>p[i+o]&&p[i+o][2]>.3?p[i+o]:null;
+  const H=q(23),K=q(25),A=q(27); if(H&&K&&A){ const c=_d(H,K), t=_d(K,A); if(t<.75*c||t>1.35*c||A[1]<K[1]+.4*c) fora.add(27+o); }
+  const S=q(11),E=q(13),W=q(15); if(S&&E&&W){ const b=_d(S,E), f=_d(E,W); if(f<.6*b||f>1.4*b) fora.add(15+o); }
+  return fora; }
 function segRef(F){ const R={}; SEGS.forEach(([a,b])=>{ const v=F.filter(f=>f.p).map(f=>{ const o=ladoFrame(f.p), p=f.p; return p[a+o]&&p[b+o]&&p[a+o][2]>.3&&p[b+o][2]>.3?Math.hypot(p[a+o][0]-p[b+o][0],p[a+o][1]-p[b+o][1]):null; }).filter(x=>x).sort((x,y)=>x-y); R[a+"-"+b]=v.length>=5?v[Math.floor(v.length*.75)]:null; }); return R; }
 function vidDesenhar(g,p,W,H,asp,cor,anilha,ref){
   if(!p) return; const o=ladoFrame(p), lw=Math.max(3,W/130), r=Math.max(4,W/95);
   const sl=(a,b)=>p[a+o]&&p[b+o]?Math.hypot(p[a+o][0]-p[b+o][0],p[a+o][1]-p[b+o][1]):0, ok=(a,b)=>!ref||!ref[a+"-"+b]||(sl(a,b)>.6*ref[a+"-"+b]&&sl(a,b)<1.4*ref[a+"-"+b]);
-  const ruim=new Set(); if(!ok(23,25)){ ruim.add(25+o); ruim.add(27+o); } else if(!ok(25,27)) ruim.add(27+o); if(!ok(11,13)){ ruim.add(13+o); ruim.add(15+o); } else if(!ok(13,15)) ruim.add(15+o);
-  const atras=i=>ruim.has(i)||anilha&&[13,14,15,16,25,26,27,28].includes(i)&&Math.hypot(p[i][0]/asp-anilha.x,p[i][1]*H/W-anilha.y*H/W)<anilha.r*1.05;
+  const ruim=chutados(p,o); if(!ok(23,25)){ ruim.add(25+o); ruim.add(27+o); } else if(!ok(25,27)) ruim.add(27+o); if(!ok(11,13)){ ruim.add(13+o); ruim.add(15+o); } else if(!ok(13,15)) ruim.add(15+o);
+  const atras=i=>ruim.has(i)||anilha&&(([13,14,15,16,25,26,27,28].includes(i)&&Math.hypot(p[i][0]/asp-anilha.x,p[i][1]*H/W-anilha.y*H/W)<anilha.r*1.05)||([27,28].includes(i)&&Math.abs(p[i][0]/asp-anilha.x)<anilha.r*1.05&&p[i][1]*H/W>(anilha.y-anilha.r*1.05)*H/W));
   const xy=i=>p[i]&&p[i][2]>.3&&!atras(i)?[p[i][0]/asp*W,p[i][1]*H]:null;
   const pts=[11,13,15,23,25,27].map(i=>i+o);
   g.lineCap="round"; g.lineWidth=lw; g.strokeStyle=cor||"rgba(163,196,110,.95)";
@@ -3122,7 +3129,12 @@ function metricasRep(F,lado,r,extra){
   // modo barra: joelho/tornozelo/punho que caem dentro da anilha estão escondidos atrás dela (o MediaPipe inventa a posição): descarta
   if(extra&&extra.track&&extra.anRaio){ const asp=extra.asp||1, rr=extra.anRaio*asp*1.05;
     W=W.map(f=>{ const q=extra.track.reduce((b,q)=>Math.abs(q.tr-f.tr)<Math.abs(b.tr-f.tr)?q:b,extra.track[0]); const cx=q.x*asp, cy=q.y, p={};
-      Object.keys(f.p).forEach(i=>{ const v=f.p[i]; p[i]=(Math.hypot(v[0]-cx,v[1]-cy)<rr&&[13,14,15,16,25,26,27,28].includes(+i))?[v[0],v[1],0]:v; }); return {...f,p}; }); }
+      Object.keys(f.p).forEach(i=>{ const v=f.p[i]; p[i]=((Math.hypot(v[0]-cx,v[1]-cy)<rr&&[13,14,15,16,25,26,27,28].includes(+i))||([27,28].includes(+i)&&((Math.abs(v[0]-cx)<rr&&v[1]>cy-rr)||v[1]<cy+.5*rr)))?[v[0],v[1],0]:v; }); return {...f,p}; }); }
+  W=W.map(f=>{ const o=ladoFrame(f.p), fora=chutados(f.p,o); if(!fora.size) return f; const p={...f.p}; fora.forEach(i=>{ p[i]=[p[i][0],p[i][1],0]; }); return {...f,p}; });
+  // tornozelo escondido (atrás da anilha ou fora do quadro): o pé não sai do chão, então usa a posição dele no quadro mais próximo em que apareceu (até 2 s)
+  if(extra&&extra.track) [27,28].forEach(j=>{ const vis=W.filter(f=>f.p[j]&&f.p[j][2]>.5);
+    if(vis.length) W=W.map(f=>{ if(f.p[j]&&f.p[j][2]>.3) return f; const q=vis.reduce((b,x)=>Math.abs(x.tr-f.tr)<Math.abs(b.tr-f.tr)?x:b,vis[0]);
+      return Math.abs(q.tr-f.tr)<=2?{...f,p:{...f.p,[j]:[q.p[j][0],q.p[j][1],.6]}}:f; }); });
   // em cada quadro usa o lado mais visível e descarta quadros em que os segmentos ficam com tamanho absurdo (ponto trocado de lugar)
   const seg=(p,a,b)=>p[a]&&p[b]?Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1]):null;
   const MS=segRef(F);
@@ -3132,7 +3144,7 @@ function metricasRep(F,lado,r,extra){
     const ab=[a-lado,b-lado].sort((x,y)=>x-y), bc=[b-lado,c-lado].sort((x,y)=>x-y);
     if((MS[ab.join("-")]&&!okSeg(p,o,ab[0],ab[1]))||(MS[bc.join("-")]&&!okSeg(p,o,bc[0],bc[1]))) return null;
     return vidAngulo(p[A],p[B],p[C]); }).filter(x=>x!=null);
-  const mm=v=>v.length>=3?[Math.min(...v),Math.max(...v)]:[null,null];
+  const mm=v=>v.length>=3&&v.length>=.4*W.length?[Math.min(...v),Math.max(...v)]:[null,null]; // articulação vista em menos de 40% da repetição: não mede
   const [jMin,jMax]=mm(ang(L(23),L(25),L(27))), [qMin,qMax]=mm(ang(L(11),L(23),L(25))), [cMin,cMax]=mm(ang(L(11),L(13),L(15))), [oMin,oMax]=mm(ang(L(13),L(11),L(23)));
   const tronco=W.map(f=>{ const o=ladoFrame(f.p), s=f.p[11+o],h=f.p[23+o]; return s&&h&&s[2]>.3&&h[2]>.3?Math.abs(Math.atan2(s[0]-h[0],h[1]-s[1])*180/Math.PI):null; }).filter(x=>x!=null);
   const fundo=W.length?W.reduce((b,f)=>{ const k=f.tr; return Math.abs(k-r.meio)<Math.abs(b.tr-r.meio)?f:b; },W[0]):null;
@@ -3146,7 +3158,7 @@ function metricasRep(F,lado,r,extra){
   if(extra&&extra.track&&extra.mPorPx){ // barra x tornozelo (cm), só onde os dois aparecem
     const T=extra.track.filter(q=>q.tr>=r.ini&&q.tr<=r.fim), asp=extra.asp||1;
     const difs=T.map(q=>{ const f=W.reduce((b,f)=>Math.abs(f.tr-q.tr)<Math.abs(b.tr-q.tr)?f:b,W[0]||{tr:1e9}); const a=f&&f.p&&f.p[L(27)]; return a&&a[2]>.4?(q.x-a[0]/asp)*extra.bw*extra.mPorPx*100:null; }).filter(x=>x!=null);
-    m.barraPe=difs.length?difs.reduce((s,x)=>s+Math.abs(x),0)/difs.length:null;
+    m.barraPe=difs.length>=Math.max(3,.4*T.length)?difs.reduce((s,x)=>s+Math.abs(x),0)/difs.length:null;
     m.barraDesvio=r.desvio!=null?r.desvio:null;
   }
   return m;
@@ -3181,13 +3193,13 @@ const REGRAS_TEC=[
     {id:"recuo",nome:"Quadril para trás (dobradiça)",alvo:"8 cm ou mais",val:m=>m.recuo,fmt:cmT,cor:v=>faixa(v,8,4),dica:"Ao descer, empurre o quadril para trás, como se fosse fechar uma porta com o bumbum."},
     {id:"pe",nome:"Barra perto das pernas",alvo:"até 8 cm do meio do pé",val:m=>m.barraPe,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Mantenha a barra raspando nas coxas e canelas."},
     {id:"traj",nome:"Barra subindo em linha reta",alvo:"desvio até 8 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Suba e desça a barra no mesmo caminho, sem jogar para frente."},
-    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"150° a 175°",val:m=>m.joelhoMin,fmt:gr,cor:v=>v==null?null:(v>=150&&v<=175?OK:(v>=140&&v<150)||v>175?LIM:RUIM),dica:"Mantenha o joelho só levemente flexionado, sem agachar."},
+    {id:"joelho",nome:"Ângulo do joelho no fundo",alvo:"150° a 175° (180° = perna reta)",val:m=>m.joelhoMin,fmt:gr,cor:v=>v==null?null:(v>=150&&v<=175?OK:(v>=140&&v<150)||v>175?LIM:RUIM),dica:"Mantenha o joelho só levemente flexionado, sem agachar."},
     R_DESCIDA,R_CONST]},
   {teste:/terra|deadlift/i,nome:"Levantamento terra",itens:[
     {id:"trava",nome:"Tronco reto no topo (travamento)",alvo:"até 10°",val:m=>m.troncoMin,fmt:gr,cor:v=>faixa(v,10,18,true),dica:"Termine com o tronco reto, quadril e joelhos estendidos juntos."},
     {id:"pe",nome:"Barra perto das pernas",alvo:"até 8 cm do meio do pé",val:m=>m.barraPe,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"Mantenha a barra raspando nas pernas."},
     {id:"traj",nome:"Barra subindo em linha reta",alvo:"desvio até 8 cm",val:m=>m.barraDesvio,fmt:cmT,cor:v=>faixa(v,8,12,true),dica:"A barra sobe e desce na vertical, sobre o meio do pé."},
-    {id:"joelho",nome:"Flexão do joelho (menor ângulo)",alvo:"só medida",val:m=>m.joelhoMin,fmt:gr,cor:()=>null,dica:""},
+    {id:"joelho",nome:"Ângulo do joelho no fundo",alvo:"só medida (180° = perna reta)",val:m=>m.joelhoMin,fmt:gr,cor:()=>null,dica:""},
     {...R_DESCIDA,cor:v=>faixa(v,.8,.5),alvo:"0,8 s ou mais",dica:"Desça a barra com controle, sem largar."},R_CONST]},
   {teste:/remada/i,nome:"Remada",itens:[
     R_TRONCO_EST(10,15),
@@ -3428,6 +3440,19 @@ function renderExec(forcar){
 // ---------- análise quadro a quadro ----------
 async function buscarQuadro(v,t){ await new Promise(ok=>{ let feito=false; const fim=()=>{ if(feito) return; feito=true; v.removeEventListener("seeked",fim); ok(); }; v.addEventListener("seeked",fim); v.currentTime=t; setTimeout(fim,2500); });
   if(v.requestVideoFrameCallback) await new Promise(ok=>{ let f=false; v.requestVideoFrameCallback(()=>{ f=true; ok(); }); setTimeout(()=>{ if(!f) ok(); },120); }); }
+// no computador (sem tela de toque) baixa o arquivo direto; no celular/iPad abre o compartilhar (salvar em Arquivos, WhatsApp…)
+const ehComputador=()=>!(navigator.maxTouchPoints>0)&&matchMedia("(pointer:fine)").matches;
+function compensarCamera(track,a){
+  if(!a.reps||a.reps.length<3) return null;
+  const topo=a.reps.map(r=>{ const w=track.filter(q=>q.tr>=r.ini-.3&&q.tr<=r.fim+.3); return w.length?w.reduce((b,q)=>q.y<b.y?q:b,w[0]):null; }).filter(Boolean);
+  const T=[]; topo.sort((x,y)=>x.tr-y.tr).forEach(q=>{ const u=T[T.length-1]; if(u&&q.tr-u.tr<.4){ if(q.y<u.y) T[T.length-1]=q; } else T.push(q); });
+  if(T.length<3) return null;
+  const amp=Math.max(...track.map(q=>q.y))-Math.min(...track.map(q=>q.y)), desl=Math.max(...T.map(q=>q.y))-Math.min(...T.map(q=>q.y));
+  if(desl<.04*amp||desl>.6*amp) return null; // sem deslize relevante, ou algo estranho: não mexe
+  const em=(t,k)=>{ if(t<=T[0].tr) return 0; if(t>=T[T.length-1].tr) return T[T.length-1][k]-T[0][k];
+    for(let i=1;i<T.length;i++) if(t<=T[i].tr){ const f=(t-T[i-1].tr)/(T[i].tr-T[i-1].tr); return T[i-1][k]+(T[i][k]-T[i-1][k])*f-T[0][k]; } return 0; };
+  return track.map(q=>({...q,x:q.x-em(q.tr,"x"),y:q.y-em(q.tr,"y")}));
+}
 async function execAnalisar(arquivo,meta){
   const barra=meta.modo==="barra";
   const ov=vidOv(`<header class="vid-h"><div><b>Analisando quadro a quadro…</b><span>${esc(meta.ex)}</span></div><button type="button" class="vid-x vid-fechar" aria-label="Cancelar">✕</button></header>
@@ -3459,8 +3484,11 @@ async function execAnalisar(arquivo,meta){
     }
     // análise com os mesmos números e regras de antes, agora com todos os quadros
     let a; const trackN=track.map(q=>({tr:q.tr,x:q.x/bw,y:q.y/bh}));
-    if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro);
-      if(!a.erro){ const y0=Math.max(...track.map(q=>q.y)); a.sinal=track.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx; a.anRaio=meta.anRaio; a.anilha=meta.anilha;
+    if(barra){ const mPorPx=meta.anilha/(2*meta.anRaio*bw); a=analisarBarra(track,mPorPx,meta.excPrimeiro); let tA=track;
+      // câmera na mão: se o celular sobe/desce/anda durante a série, o topo de cada repetição "escorrega" no vídeo.
+      // A barra volta ao mesmo lugar no topo (travamento), então usa os topos como referência e tira esse deslize das medidas (o desenho continua no lugar real)
+      const tm=a.erro?null:compensarCamera(track,a); if(tm){ const a2=analisarBarra(tm,mPorPx,meta.excPrimeiro); if(!a2.erro&&a2.reps.length>=a.reps.length){ a=a2; tA=tm; } }
+      if(!a.erro){ const y0=Math.max(...tA.map(q=>q.y)); a.sinal=tA.map(q=>[Math.round(q.tr*1000)/1000,Math.round((y0-q.y)*mPorPx*1000)/10]); a.mPorPx=mPorPx; a.anRaio=meta.anRaio; a.anilha=meta.anilha;
         try{ a.tec=avaliarTecnica(frames,a,meta,{track:trackN,bw,mPorPx,asp,anRaio:meta.anRaio}); }catch(e){ console.error(e); } } }
     else { a=analisarSerie(frames,meta.excPrimeiro,meta.altura); if(!a.erro){ try{ a.tec=avaliarTecnica(frames,a,meta,{cm:a.cm,asp}); }catch(e){ console.error(e); } } }
     if(a.erro){ st.textContent=a.erro; ov.querySelector(".vid-corpo").insertAdjacentHTML("beforeend",`<div class="vid-bts"><button type="button" class="btn vid-fechar">Ok</button></div>`); ov.querySelectorAll(".vid-fechar").forEach(b=>b.addEventListener("click",vidFechar)); return; }
@@ -3520,8 +3548,12 @@ function prepararDesenho(o){
   // junta de cada checagem (para numerar no vídeo)
   const S=a.sinal||null, sMin=S?Math.min(...S.map(x=>x[1])):0, sMax=S?Math.max(...S.map(x=>x[1])):1;
   // linha do meio do pé: mediana do tornozelo visível
-  const ax=fr.map(f=>{ const o2=ladoFrame(f.p), q=f.p[27+o2]; return q&&q[2]>.5?q[0]/(o.asp||1):null; }).filter(x=>x!=null).sort((x,y)=>x-y);
-  const pe=ax.length>=5?ax[Math.floor(ax.length/2)]:null;
+  // (só tornozelos confiáveis: fora da "sombra" da anilha, abaixo da barra e com a canela do tamanho da coxa; se quase nunca aparece, não desenha)
+  const ax=fr.map(f=>{ const o2=ladoFrame(f.p), q=f.p[27+o2]; if(!(q&&q[2]>.5)||chutados(f.p,o2).has(27+o2)) return null; const x=q[0]/(o.asp||1);
+    if(a.modo==="barra"&&o.track&&a.anRaio){ const t=o.track.reduce((b,z)=>Math.abs(z.tr-f.tr)<Math.abs(b.tr-f.tr)?z:b,o.track[0]), rr=a.anRaio*1.05, ry=rr*(o.asp||1);
+      if((Math.abs(x-t.x)<rr&&q[1]>t.y-ry)||q[1]<t.y+.5*ry) return null; }
+    return x; }).filter(x=>x!=null).sort((x,y)=>x-y);
+  const pe=ax.length>=Math.max(5,.3*fr.length)?ax[Math.floor(ax.length/2)]:null;
   const hy=fr.slice(0,10).map(f=>{ const o2=ladoFrame(f.p), q=f.p[23+o2]; return q&&q[2]>.5?q[1]:null; }).filter(x=>x!=null);
   const linhaQuadril=hy.length?hy.reduce((s,x)=>s+x,0)/hy.length:null;
   let logo=null; const im=new Image(); im.src="icon-192.png"; im.onload=()=>logo=im;
@@ -3678,10 +3710,10 @@ function execResultado(o,novo){
       <p class="sub" id="xr-msg" role="status"></p></div>`);
   const msg=$("#xr-msg"); ligarPainelExec(o,$(".xr-v"));
   $("#xr-share").addEventListener("click",async()=>{ const nome=`${meta.ex} ${meta.data||""} treinador.mp4`.replace(/[\/\\:]/g,"-"), arq=new File([o.coach],nome,{type:o.coach.type||"video/mp4"});
-    if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Análise de execução"}); }catch(e){} } else { const u=URL.createObjectURL(o.coach), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } });
+    if(!ehComputador()&&navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Análise de execução"}); }catch(e){} } else { const u=URL.createObjectURL(o.coach), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } });
   $("#xr-pdf").addEventListener("click",async()=>{ const b=$("#xr-pdf"); b.disabled=true; msg.textContent="Montando o relatório…";
     try{ const pdf=await gerarRelatorioPDF(o); const nome=`Relatório ${meta.ex} ${meta.data||""}.pdf`.replace(/[\/\\:]/g,"-"), arq=new File([pdf],nome,{type:"application/pdf"});
-      if(navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Relatório de execução"}); }catch(e){} msg.textContent=""; }
+      if(!ehComputador()&&navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:"Relatório de execução"}); }catch(e){} msg.textContent=""; }
       else { const u=URL.createObjectURL(pdf), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent="Relatório baixado."; } }
     catch(e){ console.error(e); msg.textContent="Não consegui montar o relatório."; } b.disabled=false; });
   if(novo) $("#xr-salvar").addEventListener("click",()=>execSalvar(o));
@@ -4238,7 +4270,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261218223500";
+const APP_VER="20261220105000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
