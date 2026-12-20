@@ -656,6 +656,7 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
+.xp-graf{display:grid;gap:4px}.xp-graf span{font-size:12px;color:var(--muted)}.xp-graf canvas{width:100%;border-radius:8px;background:#1F2B2F;cursor:ew-resize}
 .xp{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 .xp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xp-top b{font-size:16px}
 .xp-nota{font-family:var(--f-mono);font-weight:700;color:#10181A;border-radius:999px;padding:1px 10px}
@@ -3669,6 +3670,7 @@ function temposFases(a,k){
 function htmlPainelExec(o){
   const a=o.a, tec=a.tec;
   return `<div class="xp"><div class="xp-top"><b id="xp-rep">Antes da 1ª rep</b><span id="xp-nota" class="xp-nota">–</span><span id="xp-vel" class="xp-vel"></span></div>
+    ${a.sinal&&a.sinal.length>5?`<div class="xp-graf"><span>Altura da barra · arraste para ir a qualquer ponto</span><canvas id="xp-graf" style="touch-action:none" aria-label="Gráfico da altura da barra: toque ou arraste para mover o vídeo"></canvas></div>`:""}
     <div class="xp-fases" role="group" aria-label="Fases da repetição">${FASES.map((f,i)=>`<button type="button" data-f="${i}">${f}</button>`).join("")}</div>
     <div class="xp-reps" role="group" aria-label="Repetições">${a.reps.map((r,i)=>{ const n=tec&&tec.reps[i]?tec.reps[i].nota:null; return `<button type="button" data-r="${i}"><span>${i+1}</span><b style="color:${corNota(n)}">${n??"–"}</b></button>`; }).join("")}</div>
     <div class="xp-num" id="xp-num"></div>
@@ -3680,7 +3682,7 @@ function ligarPainelExec(o,v){
   const ir=t=>{ v.pause(); v.currentTime=Math.max(0,t); atualizar(); };
   $(".xp-reps").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ repSel=+b.dataset.r; ir(a.reps[repSel].ini); }));
   $(".xp-fases").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ const k=repNoTempo(a,v.currentTime), kk=k>=0?k:repSel, ts=temposFases(a,kk); if(ts) ir(ts[+b.dataset.f]); }));
-  const atualizar=()=>{ const t=v.currentTime, k=repNoTempo(a,t); if(k>=0) repSel=k; const fz=faseNoTempo(a,t);
+  const atualizar=()=>{ linhaGraf(); const t=v.currentTime, k=repNoTempo(a,t); if(k>=0) repSel=k; const fz=faseNoTempo(a,t);
     $(".xp-fases").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===fz));
     $(".xp-reps").querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===k));
     const R=k>=0?a.reps[k]:null, rr=tec&&k>=0?tec.reps[k]:null;
@@ -3690,6 +3692,20 @@ function ligarPainelExec(o,v){
     $("#xp-num").innerHTML=R?[["Subida",f1(R.conc)+" s"],["Descida",R.exc!=null?f1(R.exc)+" s":"–"],["Pico",R.pico!=null?f2(R.pico)+" m/s":"–"],["Média subida",R.velC!=null?f2(R.velC)+" m/s":"–"],["vs 1ª rep",R.velC!=null&&a.reps[0].velC&&k>0?Math.round((R.velC/a.reps[0].velC-1)*100)+"%":k===0?"base":"–"],["Percurso",R.rom!=null?Math.round(R.rom)+" cm":"–"]].map(([l,x])=>`<div><span>${l}</span><b>${x}</b></div>`).join(""):"";
     $("#xp-chk").innerHTML=tec&&rr?`<h4>Checagens da rep ${k+1}</h4><ul>${tec.itens.map((it,i)=>{ const x=rr.itens[i]; return `<li><span class="pt" style="background:${x.cor?COR_TEC[x.cor]:"var(--line)"}"></span>${esc(it.nome)}<b style="${x.cor?`color:${COR_TEC[x.cor]}`:""}">${fmtItem(tec,x.id,x.v)}</b></li>`; }).join("")}</ul>`:"";
   };
+  // gráfico da altura da barra: desenha uma vez, depois só move a linha do tempo; tocar/arrastar leva o vídeo até ali
+  const cg=$("#xp-graf"); let fundo=null, t0g=0, t1g=1;
+  const montarGraf=()=>{ if(!cg) return; const S=a.sinal, dpr=window.devicePixelRatio||1, w=cg.clientWidth||300, h=110; cg.width=Math.round(w*dpr); cg.height=Math.round(h*dpr); cg.style.height=h+"px";
+    fundo=document.createElement("canvas"); fundo.width=cg.width; fundo.height=cg.height; const g=fundo.getContext("2d"); g.scale(dpr,dpr);
+    t0g=S[0][0]; t1g=Math.max(S[S.length-1][0],t0g+.1); const yMin=Math.min(...S.map(x=>x[1])), yMax=Math.max(...S.map(x=>x[1])), X=t=>(t-t0g)/(t1g-t0g)*w, Y=y=>h-8-(y-yMin)/((yMax-yMin)||1)*(h-26);
+    a.reps.forEach((r,i)=>{ g.fillStyle=i%2?"rgba(255,255,255,.04)":"rgba(255,255,255,.09)"; g.fillRect(X(r.ini),0,Math.max(1,X(r.fim)-X(r.ini)),h); g.fillStyle="rgba(255,255,255,.75)"; g.font="600 11px system-ui"; g.fillText(String(i+1),X(r.ini)+4,13); });
+    g.lineWidth=2.2; g.lineJoin="round"; for(let i=1;i<S.length;i++){ g.strokeStyle=S[i][1]>=S[i-1][1]?COR_SOBE:COR_DESCE; g.beginPath(); g.moveTo(X(S[i-1][0]),Y(S[i-1][1])); g.lineTo(X(S[i][0]),Y(S[i][1])); g.stroke(); } };
+  const linhaGraf=()=>{ if(!cg||!fundo) return; const g=cg.getContext("2d"), dpr=window.devicePixelRatio||1; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cg.width,cg.height); g.drawImage(fundo,0,0);
+    const x=(v.currentTime-t0g)/(t1g-t0g)*cg.width; g.fillStyle="#fff"; g.fillRect(Math.max(0,Math.min(cg.width-2*dpr,x-dpr)),0,2*dpr,cg.height); };
+  if(cg){ montarGraf(); let arr=false; const tDe=ev=>{ const b=cg.getBoundingClientRect(); return t0g+Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width))*(t1g-t0g); };
+    cg.addEventListener("pointerdown",ev=>{ ev.preventDefault(); arr=true; cg.setPointerCapture(ev.pointerId); ir(tDe(ev)); });
+    cg.addEventListener("pointermove",ev=>{ if(!arr) return; ev.preventDefault(); v.currentTime=Math.max(0,tDe(ev)); atualizar(); });
+    const fim=()=>{ arr=false; }; cg.addEventListener("pointerup",fim); cg.addEventListener("pointercancel",fim);
+    window.addEventListener("resize",()=>{ montarGraf(); linhaGraf(); }); }
   ["timeupdate","seeked","loadeddata","pause","play"].forEach(e=>v.addEventListener(e,atualizar));
   const loop=()=>{ if(!document.body.contains(v)) return; if(!v.paused) atualizar(); requestAnimationFrame(loop); }; loop(); atualizar();
 }
@@ -4270,7 +4286,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261220105000";
+const APP_VER="20261220110000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
