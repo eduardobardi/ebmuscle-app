@@ -3168,7 +3168,7 @@ const OK="ok", LIM="lim", RUIM="ruim";
 const faixa=(v,ok,lim,menor)=>v==null?null:(menor?(v<=ok?OK:v<=lim?LIM:RUIM):(v>=ok?OK:v>=lim?LIM:RUIM));
 const gr=v=>v==null?"–":Math.round(v)+"°", seg=v=>v==null?"–":num(v,1)+" s", cmT=v=>v==null?"–":Math.round(v)+" cm";
 const R_DESCIDA={id:"exc",nome:"Descida controlada",alvo:"1 s ou mais",val:m=>m.exc,fmt:seg,cor:v=>faixa(v,1,.6),dica:"Controle a descida: pelo menos 1 segundo."};
-const R_CONST={id:"const",nome:"Amplitude mantida",alvo:"90% da 1ª ou mais",val:m=>m.romRel,fmt:v=>v==null?"–":Math.round(v)+"%",cor:v=>faixa(v,90,80),dica:"Mantenha a mesma amplitude até a última repetição."};
+const R_CONST={id:"const",nome:"Amplitude (vs. típica da série)",alvo:"só medida · 100% = mediana da série",val:m=>m.romRel,fmt:v=>v==null?"–":Math.round(v)+"%",cor:()=>null,dica:""};
 const R_TRONCO_EST=(ok,lim)=>({id:"tvar",nome:"Tronco estável",alvo:`variação até ${ok}°`,val:m=>m.troncoVar,fmt:gr,cor:v=>faixa(v,ok,lim,true),dica:"Evite balançar o tronco para ajudar o movimento."});
 // regras por exercício: primeira que combinar com o nome. Valores para o Eduardo revisar.
 const REGRAS_TEC=[
@@ -3233,7 +3233,8 @@ function avaliarTecnica(frames,a,meta,extra){
   const F=frames.filter(f=>f.p); if(!a||!a.reps||!a.reps.length) return null;
   const frente=meta.vista==="frente", lado=ladoDe(F), regra=(frente?REGRAS_FRENTE:REGRAS_TEC).find(r=>r.teste.test(meta.ex||""));
   const ms=a.reps.map(r=>frente?metricasFrente(F,r,extra&&extra.cm):metricasRep(F,lado,r,extra));
-  const rom=a.reps.map(r=>r.rom!=null?r.rom:r.amp); ms.forEach((m,k)=>m.romRel=rom[0]?rom[k]/rom[0]*100:null);
+  const rom=a.reps.map(r=>r.rom!=null?r.rom:r.amp); const romOk=rom.filter(x=>x!=null).sort((x,y)=>x-y), romMed=romOk.length?(romOk.length%2?romOk[(romOk.length-1)/2]:(romOk[romOk.length/2-1]+romOk[romOk.length/2])/2):null;
+  ms.forEach((m,k)=>m.romRel=romMed&&rom[k]!=null?rom[k]/romMed*100:null); // referência: a repetição típica da série (mediana), não a 1ª
   const reps=ms.map(m=>{ const itens=regra.itens.map(it=>{ const v=it.val(m); return {id:it.id,v,cor:it.cor(v)}; });
     const vs=itens.filter(i=>i.cor); return {itens,nota:vs.length?Math.round(vs.reduce((s,i)=>s+PONTOS[i.cor],0)/vs.length):null}; });
   // pontos fortes (sempre ok) e o que corrigir (pior média)
@@ -3242,7 +3243,7 @@ function avaliarTecnica(frames,a,meta,extra){
   const corrigir=porItem.filter(x=>x.media<100).sort((x,y)=>x.media-y.media).map(x=>({nome:x.it.nome,dica:x.it.dica}));
   const notas=reps.map(r=>r.nota).filter(v=>v!=null), nota=notas.length?Math.round(notas.reduce((s,v)=>s+v,0)/notas.length):null;
   // veredito em texto, como nos relatórios de referência
-  const medidas=porItem.length, faltam=regra.itens.length-medidas;
+  const faltam=regra.itens.filter((it,k)=>reps.every(r=>r.itens[k].v==null)).length; // sem valor em nenhuma rep (as "só medida" não contam)
   let ver=nota==null?"Não deu para medir a técnica neste vídeo: o corpo não apareceu bem.":nota>=85?"Técnica sólida e repetível.":nota>=65?"Boa base, com pontos para ajustar.":"A execução precisa de ajustes.";
   if(fortes.length) ver+=` Ponto forte: ${fortes.slice(0,2).join(" e ").toLowerCase()}.`;
   if(corrigir.length) ver+=` Principal ajuste: ${corrigir[0].nome.toLowerCase()}. ${corrigir[0].dica}`;
@@ -4286,7 +4287,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261220110000";
+const APP_VER="20261220095800";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
