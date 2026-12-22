@@ -2348,6 +2348,41 @@ function ligarMapaClique(){
   if(!gp.hidden&&gp.dataset.g){ if(grupos.includes(gp.dataset.g)) abrirGrupoMapa(gp.dataset.g); else gp.hidden=true; }
 }
 
+
+// PDF de 1 página com a leitura da sessão, para mandar ao aluno (WhatsApp)
+async function gerarPdfSessao(t,w,min,L){
+  const JP=await carregarJsPDF(), PW=1240, PH=1754, c=document.createElement("canvas"); c.width=PW; c.height=PH; const g=c.getContext("2d");
+  const F='"Work Sans",system-ui,sans-serif', M='"IBM Plex Mono",ui-monospace,monospace', tinta="#1C2A2D", mudo="#5C7378", marca="#6E9A3A", verm="#C0392B", linha="#E3E6E0";
+  g.fillStyle="#fff"; g.fillRect(0,0,PW,PH);
+  let logo=null; try{ logo=await new Promise((ok,er)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=er; i.src="icon-192.png"; }); }catch(e){}
+  const s=sessaoDe(t,w)||{}, data=s.data||dataDe(t,w)||new Date().toLocaleDateString("sv-SE");
+  g.fillStyle="#F4F6F2"; g.fillRect(0,0,PW,150); if(logo) g.drawImage(logo,70,40,70,70);
+  g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText("EB MUSCLE",160,78); g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText("Leitura da sessão",160,108);
+  g.textAlign="right"; g.fillText(desesc(ALUNO||""),PW-70,78); g.fillText([fmtDL(data),`Treino ${t}`,`semana ${w}`,min?`${min} min`:""].filter(Boolean).join(" · "),PW-70,108); g.textAlign="left";
+  g.fillStyle=tinta; g.font=`800 58px ${F}`; g.fillText(`Treino ${t} concluído`,70,240);
+  let y=300; const par=(txt,x,yy,wd,lh,font,cor)=>{ g.font=font; g.fillStyle=cor; const ls=quebrarTexto(g,txt,wd); ls.forEach((l,i)=>g.fillText(l,x,yy+i*lh)); return yy+ls.length*lh; };
+  L.forEach(x=>{ g.fillStyle=marca; g.beginPath(); g.arc(84,y-9,7,0,7); g.fill(); y=par(x,104,y,PW-180,38,`500 28px ${F}`,tinta)+16; });
+  y+=20; g.strokeStyle=linha; g.lineWidth=2; g.beginPath(); g.moveTo(70,y); g.lineTo(PW-70,y); g.stroke(); y+=56;
+  // tabela: última vez x hoje
+  const fmtS=ss=>!ss||!ss.length?"–":`${ss.map(x=>num(+x[0])).join("/")} reps${kgMax(ss)!=null?" · "+fmtKg(kgMax(ss)):""}`;
+  const linhas=EXT.ex.filter(e=>e.t===t&&(e.sets[w]||[]).length).map(e=>{ let ant=null; for(let k=w-1;k>=1;k--) if((e.sets[k]||[]).length){ ant=e.sets[k]; break; } const a=kgMax(ant), b=kgMax(e.sets[w]); return {n:desesc(e.ex),ant:fmtS(ant),hoje:fmtS(e.sets[w]),d:a!=null&&b!=null?pctEv(a,b):null}; });
+  g.fillStyle=tinta; g.font=`800 32px ${F}`; g.fillText("Exercício por exercício",70,y); y+=44;
+  const cx=[70,560,830,PW-70]; g.fillStyle=mudo; g.font=`600 19px ${F}`; g.fillText("EXERCÍCIO",cx[0],y); g.fillText("ÚLTIMA VEZ",cx[1],y); g.fillText("HOJE",cx[2],y); g.textAlign="right"; g.fillText("CARGA",cx[3],y); g.textAlign="left"; y+=16;
+  const lh=Math.max(54,Math.min(70,(PH-y-420)/Math.max(1,linhas.length)));
+  linhas.forEach(l=>{ g.strokeStyle=linha; g.beginPath(); g.moveTo(70,y); g.lineTo(PW-70,y); g.stroke(); y+=lh*.62;
+    g.fillStyle=tinta; g.font=`600 24px ${F}`; g.fillText(quebrarTexto(g,l.n,470)[0],cx[0],y); g.font=`500 21px ${M}`; g.fillStyle=mudo; g.fillText(l.ant,cx[1],y); g.fillStyle=tinta; g.fillText(l.hoje,cx[2],y);
+    g.textAlign="right"; g.font=`700 24px ${M}`; g.fillStyle=l.d==null?mudo:l.d>0?marca:l.d<0?verm:mudo; g.fillText(l.d==null?"–":fmtPct(l.d),cx[3],y); g.textAlign="left"; y+=lh*.38; });
+  y+=40;
+  // evolução desde o início
+  const ev=evolucaoTreino(t,w);
+  if(ev&&ev.n>1){ g.fillStyle="#F4F6F2"; g.fillRect(70,y,PW-140,220); g.fillStyle=tinta; g.font=`800 28px ${F}`; g.fillText(`Desde o início · Treino ${t}`,100,y+50);
+    const ks=[[String(ev.n),"treinos realizados"],[ev.c0>0?`${num(ev.c0)} → ${num(ev.c1)} kg`:"–","carga total (início → hoje)"],[fmtPct(ev.cargaPct),"evolução da carga"],[ev.comp?`${ev.evol}/${ev.comp}`:"–","exercícios evoluíram"]];
+    ks.forEach(([n,r],i)=>{ const x=100+i*270; g.fillStyle=i===2&&ev.cargaPct>0?marca:tinta; g.font=`800 ${n.length>10?30:42}px ${M}`; g.fillText(n,x,y+130); par(r,x,y+170,240,26,`500 20px ${F}`,mudo); }); y+=260; }
+  g.fillStyle=mudo; g.font=`500 20px ${F}`; g.fillText("Eduardo Bardi · EB Muscle · personal trainer",70,PH-60); g.textAlign="right"; g.fillText("ebmuscle.online",PW-70,PH-60); g.textAlign="left";
+  const pdf=new JP({orientation:"portrait",unit:"pt",format:"a4"}); pdf.addImage(c.toDataURL("image/jpeg",.9),"JPEG",0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());
+  return pdf.output("blob");
+}
+
 // ---------- fim do treino: quadro com a PSE e depois a observação ----------
 function abrirFimTreino(t,w,min,passo){
   let ov=$("#fim-modal"); if(ov) ov.remove();
@@ -2405,8 +2440,13 @@ function abrirFimTreino(t,w,min,passo){
       <h2 id="fim-tit" tabindex="-1">Treino ${esc(t)} concluído</h2>
       <p class="fim-sub">Leitura rápida desta sessão.</p>
       <ul class="fim-leit">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="fim-acoes"><button type="button" class="btn" id="fim-seguir">Continuar</button></div>`;
+      <div class="fim-acoes"><button type="button" class="btn" id="fim-seguir">Continuar</button><button type="button" class="btn ghost" id="fim-pdf">PDF para o aluno</button></div><p class="msg" id="fim-pdf-msg" role="status" aria-live="polite"></p>`;
     $("#fim-seguir").addEventListener("click",passoPSE); $("#fim-tit").focus({preventScroll:true});
+    $("#fim-pdf").addEventListener("click",async()=>{ const b=$("#fim-pdf"), m=$("#fim-pdf-msg"); b.disabled=true; m.textContent="Montando o PDF…";
+      try{ const pdf=await gerarPdfSessao(t,w,min,L), nome=`Treino ${t} · semana ${w} · ${desesc(ALUNO||"")}.pdf`.replace(/[\/\\:]/g,"-"), arq=new File([pdf],nome,{type:"application/pdf"});
+        if(!ehComputador()&&navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:`Treino ${t} concluído`}); }catch(e){} m.textContent=""; }
+        else { const u=URL.createObjectURL(pdf), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); m.textContent="PDF baixado."; } }
+      catch(e){ console.error(e); m.textContent="Não consegui montar o PDF."; } b.disabled=false; });
   };
   const LEIT=!passo&&ehPersonal()?leituraSessao(t,w):null;
   if(passo==="obs") passoObs((sessaoDe(t,w)||{}).pse); else if(LEIT) passoLeitura(LEIT); else passoPSE();
@@ -4459,7 +4499,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261222150000";
+const APP_VER="20261222145500";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
