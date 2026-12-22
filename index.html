@@ -668,6 +668,7 @@ details.ev>summary::-webkit-details-marker{display:none}details.ev .ev-s{font-si
 .ev-carga em,.mg-ex em{font-style:normal;font-weight:700;font-size:13px;margin-left:auto}.up{--x:0}em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.down{color:var(--pse,#d9534f)}
 .ev-metas{list-style:none;margin:0;padding:0 0 12px;display:grid;gap:8px}.ev-metas li{display:grid;gap:2px;border-left:3px solid var(--brand);padding:4px 10px}
 .ev-metas .ult{font-size:13px;color:var(--muted)}.ev-metas .meta{font-size:14px;font-weight:600}
+.fim-pdf{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px;justify-items:start}
 .fim-leit{margin:8px 0 16px;padding-left:20px;display:grid;gap:8px;text-align:left}.fim-leit li{line-height:1.4}
 .mapa-lista li.clic{cursor:pointer;border-radius:8px}.mapa-lista li.clic:hover,.mapa-lista li.on{background:color-mix(in srgb,var(--brand) 18%,transparent)}
 .mapa-grupo{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;display:grid;gap:8px}.mapa-grupo[hidden]{display:none}
@@ -2350,7 +2351,7 @@ function ligarMapaClique(){
 
 
 // PDF de 1 página com a leitura da sessão, para mandar ao aluno (WhatsApp)
-async function gerarPdfSessao(t,w,min,L){
+async function gerarPdfSessao(t,w,min,L,extra){ extra=extra||{};
   const JP=await carregarJsPDF(), PW=1240, PH=1754, c=document.createElement("canvas"); c.width=PW; c.height=PH; const g=c.getContext("2d");
   const F='"Work Sans",system-ui,sans-serif', M='"IBM Plex Mono",ui-monospace,monospace', tinta="#1C2A2D", mudo="#5C7378", marca="#6E9A3A", verm="#C0392B", linha="#E3E6E0";
   g.fillStyle="#fff"; g.fillRect(0,0,PW,PH);
@@ -2360,8 +2361,12 @@ async function gerarPdfSessao(t,w,min,L){
   g.fillStyle=tinta; g.font=`800 30px ${F}`; g.fillText("EB MUSCLE",160,78); g.fillStyle=mudo; g.font=`500 22px ${F}`; g.fillText("Leitura da sessão",160,108);
   g.textAlign="right"; g.fillText(desesc(ALUNO||""),PW-70,78); g.fillText([fmtDL(data),`Treino ${t}`,`semana ${w}`,min?`${min} min`:""].filter(Boolean).join(" · "),PW-70,108); g.textAlign="left";
   g.fillStyle=tinta; g.font=`800 58px ${F}`; g.fillText(`Treino ${t} concluído`,70,240);
-  let y=300; const par=(txt,x,yy,wd,lh,font,cor)=>{ g.font=font; g.fillStyle=cor; const ls=quebrarTexto(g,txt,wd); ls.forEach((l,i)=>g.fillText(l,x,yy+i*lh)); return yy+ls.length*lh; };
+  let y=300; const pse=extra.pse!=null&&extra.pse!==""?+extra.pse:null;
+  if(pse!=null){ const rot=((ESC_PSE.find(x=>+x[0]===pse)||[])[1]||"").replace(/^\d+ · /,""); g.fillStyle="#F4F6F2"; g.fillRect(70,y-40,PW-140,96);
+    g.fillStyle=tinta; g.font=`800 46px ${M}`; g.fillText(String(pse),100,y+22); g.font=`700 26px ${F}`; g.fillText("PSE da sessão",170,y); g.fillStyle=mudo; g.font=`500 22px ${F}`;
+    g.fillText([rot,min?`${min} min`:"",min?`carga ${num(pse*min)} UA`:""].filter(Boolean).join(" · "),170,y+32); y+=100; } const par=(txt,x,yy,wd,lh,font,cor)=>{ g.font=font; g.fillStyle=cor; const ls=quebrarTexto(g,txt,wd); ls.forEach((l,i)=>g.fillText(l,x,yy+i*lh)); return yy+ls.length*lh; };
   L.forEach(x=>{ g.fillStyle=marca; g.beginPath(); g.arc(84,y-9,7,0,7); g.fill(); y=par(x,104,y,PW-180,38,`500 28px ${F}`,tinta)+16; });
+  if(extra.obs){ y+=10; g.fillStyle=tinta; g.font=`700 24px ${F}`; g.fillText("Observação",70,y); y+=36; const txt=String(extra.obs).slice(0,400); g.font=`italic 500 24px ${F}`; const ls=quebrarTexto(g,`“${txt}”`,PW-160).slice(0,4); g.fillStyle=marca; g.fillRect(70,y-26,5,ls.length*34); g.fillStyle=tinta; ls.forEach((l,i)=>g.fillText(l,90,y+i*34)); y+=ls.length*34+10; }
   y+=20; g.strokeStyle=linha; g.lineWidth=2; g.beginPath(); g.moveTo(70,y); g.lineTo(PW-70,y); g.stroke(); y+=56;
   // tabela: última vez x hoje
   const fmtS=ss=>!ss||!ss.length?"–":`${ss.map(x=>num(+x[0])).join("/")} reps${kgMax(ss)!=null?" · "+fmtKg(kgMax(ss)):""}`;
@@ -2417,7 +2422,7 @@ function abrirFimTreino(t,w,min,passo){
       <textarea id="fim-obs" rows="4" maxlength="1000" placeholder="Ex.: senti o ombro no supino; troquei a extensora pelo leg press.">${esc(o?o.texto:"")}</textarea>
       <div class="fim-acoes"><button type="button" class="btn" id="fim-enviar">Enviar observação</button><button type="button" class="btn ghost" id="fim-nao">Não, tudo certo</button></div>`;
     $("#fim-enviar").addEventListener("click",()=>{
-      const texto=$("#fim-obs").value.trim(); if(!texto){ $("#fim-obs").focus(); return; }
+      const texto=$("#fim-obs").value.trim(); if(!texto){ $("#fim-obs").focus(); return; } OBS_FIM=texto;
       const s=sessaoDe(t,w)||{};
       agendarAuto("o|"+t+"|"+w,0,{acao:"salvarObsTreino",token:TOKEN,nome:ALUNO,treino:t,semana:w,data:s.data||new Date().toLocaleDateString("sv-SE"),texto},{msg:()=>$("#obs-msg")});
       passoFoto();
@@ -2425,12 +2430,14 @@ function abrirFimTreino(t,w,min,passo){
     $("#fim-nao").addEventListener("click",passoFoto);
     $("#fim-obs").focus();
   };
-  let PSE_FIM=null;
+  let PSE_FIM=null, OBS_FIM=null;
   const passoFoto=()=>{
     corpo.innerHTML=`<p class="fim-ok">✓ Tudo salvo</p>
       <h2 id="fim-tit" tabindex="-1">Quer tirar uma foto para registrar o treino de hoje?</h2>
       <p class="fim-sub">A câmera abre com o resumo do treino e a logo da EB Muscle. A foto fica só no seu celular, para você guardar ou postar.</p>
-      <div class="fim-acoes"><button type="button" class="btn" id="fim-foto">Abrir câmera</button><button type="button" class="btn ghost" id="fim-semfoto">Agora não</button></div>`;
+      <div class="fim-acoes"><button type="button" class="btn" id="fim-foto">Abrir câmera</button><button type="button" class="btn ghost" id="fim-semfoto">Agora não</button></div>
+      ${ehPersonal()&&(LEIT||leituraSessao(t,w))?`<div class="fim-pdf"><p class="fim-sub">Resumo da sessão para o aluno, com a leitura rápida, a PSE e a observação.</p><button type="button" class="btn ghost" id="fim-pdf">PDF para o aluno</button><p class="msg" id="fim-pdf-msg" role="status" aria-live="polite"></p></div>`:""}`;
+    if($("#fim-pdf")) ligarPdf();
     $("#fim-foto").addEventListener("click",()=>{ fechar(); abrirCameraTreino(t,w,min,PSE_FIM); });
     $("#fim-semfoto").addEventListener("click",fechar);
     $("#fim-tit").focus({preventScroll:true});
@@ -2440,10 +2447,12 @@ function abrirFimTreino(t,w,min,passo){
       <h2 id="fim-tit" tabindex="-1">Treino ${esc(t)} concluído</h2>
       <p class="fim-sub">Leitura rápida desta sessão.</p>
       <ul class="fim-leit">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="fim-acoes"><button type="button" class="btn" id="fim-seguir">Continuar</button><button type="button" class="btn ghost" id="fim-pdf">PDF para o aluno</button></div><p class="msg" id="fim-pdf-msg" role="status" aria-live="polite"></p>`;
+      <div class="fim-acoes"><button type="button" class="btn" id="fim-seguir">Continuar</button></div>`;
     $("#fim-seguir").addEventListener("click",passoPSE); $("#fim-tit").focus({preventScroll:true});
+  };
+  const ligarPdf=()=>{ const L=LEIT||leituraSessao(t,w); if(!L) return;
     $("#fim-pdf").addEventListener("click",async()=>{ const b=$("#fim-pdf"), m=$("#fim-pdf-msg"); b.disabled=true; m.textContent="Montando o PDF…";
-      try{ const pdf=await gerarPdfSessao(t,w,min,L), nome=`Treino ${t} · semana ${w} · ${desesc(ALUNO||"")}.pdf`.replace(/[\/\\:]/g,"-"), arq=new File([pdf],nome,{type:"application/pdf"});
+      try{ const pdf=await gerarPdfSessao(t,w,min,L,{pse:PSE_FIM!=null?PSE_FIM:(sessaoDe(t,w)||{}).pse,obs:OBS_FIM!=null?OBS_FIM:((obsDe(t,w)||{}).texto||"")}), nome=`Treino ${t} · semana ${w} · ${desesc(ALUNO||"")}.pdf`.replace(/[\/\\:]/g,"-"), arq=new File([pdf],nome,{type:"application/pdf"});
         if(!ehComputador()&&navigator.canShare&&navigator.canShare({files:[arq]})){ try{ await navigator.share({files:[arq],title:`Treino ${t} concluído`}); }catch(e){} m.textContent=""; }
         else { const u=URL.createObjectURL(pdf), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); m.textContent="PDF baixado."; } }
       catch(e){ console.error(e); m.textContent="Não consegui montar o PDF."; } b.disabled=false; });
@@ -4499,7 +4508,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261222145500";
+const APP_VER="20261222150500";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
