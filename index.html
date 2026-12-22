@@ -674,6 +674,17 @@ details.ev>summary::-webkit-details-marker{display:none}details.ev .ev-s{font-si
 .mapa-lista li.clic{cursor:pointer;border-radius:8px}.mapa-lista li.clic:hover,.mapa-lista li.on{background:color-mix(in srgb,var(--brand) 18%,transparent)}
 .mapa-grupo{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;display:grid;gap:8px}.mapa-grupo[hidden]{display:none}
 .mg-cab{display:flex;justify-content:space-between;align-items:center}.mg-cab h3{margin:0}.mg-t{margin:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.mg-chart{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.mg-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.mg-desc{margin:0;font-size:12px;color:var(--muted)}
+.mg-met{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.mg-met button{all:unset;cursor:pointer;padding:7px 14px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mg-met button[aria-selected="true"]{background:var(--brand);color:#14201C}
+.mg-resumo{display:flex;flex-wrap:wrap;gap:8px 22px}.mg-resumo span{display:grid}.mg-resumo small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.mg-resumo b{font-family:var(--f-mono);font-size:15px}
+.mg-cv{position:relative;height:240px}
+.mg-det{border-top:1px solid var(--line);padding-top:10px}.mg-det-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.mg-det-cab>div:first-child{display:grid}.mg-det-cab span{font-size:12px;color:var(--muted)}.mg-det-v{display:grid;justify-items:end}.mg-det-v b{font-family:var(--f-mono);font-size:22px}.mg-det-v em{font-style:normal;font-size:12px;font-weight:600}
+.mg-tab{width:100%;border-collapse:collapse;font-size:13px;font-family:var(--f-body)}.mg-tab th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;text-align:right;font-weight:600;padding:4px}.mg-tab th:first-child{text-align:left}
+.mg-tab td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}.mg-tab td small{display:block;color:var(--muted);font-size:11px}.mg-tab td.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}.mg-tab td em{display:block;font-style:normal;font-size:11px;font-weight:700}
+em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.down{color:var(--pse,#d9534f)}
 .mg-graf{width:100%;max-height:140px}.mg-graf text{font-size:9px;fill:var(--muted)}
 .mg-ex{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mg-ex li{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px}
 .mg-ex li span{display:grid}.mg-ex small{color:var(--muted);font-size:11px}.mg-ex b{font-family:var(--f-mono);font-size:13px;white-space:nowrap}.mg-ex em{text-align:right}
@@ -2331,21 +2342,58 @@ function evolucaoGrupo(g){
   const c0=linhas.reduce((p,l)=>p+(l.a&&l.b?l.a:0),0), c1=linhas.reduce((p,l)=>p+(l.a&&l.b?l.b:0),0);
   return {exs,porSem,linhas,c0,c1,p:porSem.length>1?pctEv(c0,c1):null};
 }
+// cor da marca com transparência (para o degradê do gráfico no canvas)
+const hexA=(c,a)=>{ const m=/^#?([0-9a-f]{6})$/i.exec(String(c).trim()); if(!m) return c; const n=parseInt(m[1],16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
 function abrirGrupoMapa(g){
   const box=$("#mapa-grupo"); if(!box) return; const ev=evolucaoGrupo(g);
   document.querySelectorAll(".mapa-lista li").forEach(li=>li.classList.toggle("on",li.dataset.g===g));
-  const ps=ev.porSem, mx=Math.max(1,...ps.map(x=>x.vl)), mn=Math.min(...ps.map(x=>x.vl),mx);
-  const X=i=>ps.length>1?10+i*(280/(ps.length-1)):150, Y=v=>80-((v-mn)/((mx-mn)||1))*60;
-  const graf=ps.length>1?`<svg viewBox="0 0 300 100" class="mg-graf" role="img" aria-label="Volume de ${esc(desesc(g))} por semana"><polyline fill="none" stroke="var(--brand)" stroke-width="2.5" points="${ps.map((x,i)=>X(i)+","+Y(x.vl)).join(" ")}"/>${ps.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.vl)}" r="3.5" fill="var(--brand)"/><text x="${X(i)}" y="97" text-anchor="middle">S${x.w}</text>`).join("")}</svg>`:`<p class="sub">Precisa de pelo menos 2 semanas com registro para mostrar a evolução.</p>`;
+  const W=semanasExt().filter(w=>ev.exs.some(e=>(e.sets[w]||[]).length));
+  const dataSem=w=>{ const ds=[...new Set(ev.exs.filter(e=>(e.sets[w]||[]).length).map(e=>dataDe(e.t,w)).filter(Boolean))].sort(); return ds[0]||null; };
+  const MET={vol:{n:"Volume",u:"kg",f:w=>ev.exs.reduce((p,e)=>p+(e.sets[w]?vlSets(e.sets[w]):0),0),d:"repetições × carga de todas as séries do grupo"},
+    carga:{n:"Carga",u:"kg",f:w=>ev.exs.reduce((p,e)=>p+(kgMax(e.sets[w])||0),0),d:"soma da maior carga de cada exercício do grupo"},
+    series:{n:"Séries",u:"séries",f:w=>ev.exs.reduce((p,e)=>p+((e.sets[w]||[]).length),0),d:"séries feitas para o grupo"}};
+  let met=box.dataset.met&&MET[box.dataset.met]?box.dataset.met:"vol", sel=W.length-1;
+  const fmtV=(v,m)=>m==="series"?num(v):num(Math.round(v))+" kg";
   box.innerHTML=`<div class="mg-cab"><h3>${esc(desesc(g))}</h3><button type="button" class="vid-x" id="mg-x" aria-label="Fechar">✕</button></div>
     <div class="ev-g">
       <div class="ev-c"><b>${ev.exs.length}</b><span>exercícios</span></div>
       <div class="ev-c"><b>${ev.c0?num(ev.c0)+" kg":"–"}</b><span>carga inicial</span></div>
-      <div class="ev-c${ev.p>0?" up":""}"><b>${ev.c1?num(ev.c1)+" kg":"–"}</b><span>carga atual ${ev.p!=null?fmtPct(ev.p):""}</span></div>
+      <div class="ev-c${ev.p>0?" up":""}"><b>${ev.c1?num(ev.c1)+" kg":"–"}</b><span>carga atual</span>${ev.p!=null?`<small class="ev-ant ${ev.p>0?"up":ev.p<0?"down":""}">${fmtPct(ev.p)} desde o início</small>`:""}</div>
+      <div class="ev-c"><b>${W.length}</b><span>semanas com treino</span></div>
     </div>
-    <p class="mg-t">Volume por semana (kg)</p>${graf}
+    <div class="mg-chart">
+      <div class="mg-top"><div class="mg-met" role="tablist">${Object.entries(MET).map(([k,m])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${k===met}">${m.n}</button>`).join("")}</div><p class="mg-desc" id="mg-desc"></p></div>
+      <div class="mg-resumo" id="mg-res"></div>
+      <div class="mg-cv"><canvas id="mg-c" aria-label="Evolução de ${esc(desesc(g))} por semana. Toque num ponto para ver os detalhes."></canvas></div>
+      <div class="mg-det" id="mg-det" aria-live="polite"></div>
+    </div>
     <ul class="mg-ex">${ev.linhas.map(l=>`<li><span>${l.e.ex}<small>Treino ${esc(l.e.t)}</small></span><b>${l.a!=null&&l.b!=null&&l.n>1?`${fmtKg(l.a)} → ${fmtKg(l.b)}`:l.b!=null?fmtKg(l.b):"peso corporal"}</b>${l.p!=null?`<em class="${l.p>0?"up":l.p<0?"down":""}">${fmtPct(l.p)}</em>`:"<em></em>"}</li>`).join("")}</ul>`;
-  box.hidden=false; box.dataset.g=g; $("#mg-x").addEventListener("click",()=>{ box.hidden=true; document.querySelectorAll(".mapa-lista li").forEach(li=>li.classList.remove("on")); });
+  box.hidden=false; box.dataset.g=g;
+  const detalhe=()=>{ const el=$("#mg-det"); if(!W.length){ el.innerHTML=""; return; } const w=W[sel], m=MET[met], v=m.f(w), va=sel>0?m.f(W[sel-1]):null, d=dataSem(w);
+    const exs=ev.exs.filter(e=>(e.sets[w]||[]).length);
+    el.innerHTML=`<div class="mg-det-cab"><div><b>Semana ${w}</b>${d?`<span>${fmtDL(d)}</span>`:""}</div><div class="mg-det-v"><b>${fmtV(v,met)}</b>${va!=null?`<em class="${v>va?"up":v<va?"down":""}">${fmtPct(pctEv(va,v))} vs semana ${W[sel-1]}</em>`:`<em>primeira semana</em>`}</div></div>
+      <table class="mg-tab"><thead><tr><th>Exercício</th><th>Séries</th><th>Maior carga</th><th>Volume</th></tr></thead><tbody>${exs.map(e=>{ const ss=e.sets[w], mk=kgMax(ss); let ant=null; for(let k=sel-1;k>=0;k--) if((e.sets[W[k]]||[]).length){ ant=kgMax(e.sets[W[k]]); break; }
+        const dk=mk!=null&&ant!=null?mk-ant:null;
+        return `<tr><td>${e.ex}<small>Treino ${esc(e.t)}</small></td><td class="n">${ss.map(x=>num(+x[0])).join("/")}</td><td class="n">${mk!=null?fmtKg(mk):"PC"}${dk?`<em class="${dk>0?"up":"down"}">${dk>0?"+":"−"}${num(Math.abs(dk),dk%1?1:0)}</em>`:""}</td><td class="n">${num(Math.round(vlSets(ss)))}</td></tr>`; }).join("")}</tbody></table>`;
+    const c=charts["mg-c"]; if(c){ c.setActiveElements([{datasetIndex:0,index:sel}]); c.update("none"); } };
+  const grafico=()=>{ const m=MET[met], vals=W.map(m.f), brand=css("--brand"), ink=css("--ink-2"), line=css("--line"), mudo=css("--muted");
+    $("#mg-desc").textContent=m.d; box.querySelectorAll(".mg-met button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===met));
+    const vs=vals.filter(v=>v>0), med=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:0, mx=Math.max(0,...vals), iMx=vals.indexOf(mx);
+    $("#mg-res").innerHTML=W.length?`<span><small>Média</small><b>${fmtV(med,met)}</b></span><span><small>Melhor semana</small><b>S${W[iMx]} · ${fmtV(mx,met)}</b></span><span><small>Primeira → última</small><b>${W.length>1?fmtPct(pctEv(vals[0],vals[vals.length-1])):"–"}</b></span>`:"";
+    const o=baseOpts(); o.plugins.legend={display:false}; o.layout={padding:{top:28,right:14,left:4}};
+    o.scales.y.beginAtZero=met==="series"; o.scales.y.grace="12%"; o.scales.y.ticks.callback=v=>met==="series"?num(v):(v>=1000?num(v/1000,1)+" t":num(v)); o.scales.y.ticks.maxTicksLimit=5;
+    o.scales.y.title={display:true,text:met==="series"?"séries":"kg",color:mudo,font:{family:"Work Sans",size:11}};
+    o.scales.x.ticks.callback=function(v,i){ const d=dataSem(W[i]); return d?[`S${W[i]}`,fmtD(d)]:`S${W[i]}`; };
+    o.interaction={mode:"nearest",intersect:false,axis:"x"};
+    o.plugins.tooltip={...o.plugins.tooltip,displayColors:false,callbacks:{title:it=>`Semana ${W[it[0].dataIndex]}${dataSem(W[it[0].dataIndex])?" · "+fmtDL(dataSem(W[it[0].dataIndex])):""}`,label:it=>`${m.n}: ${fmtV(it.raw,met)}`,afterLabel:it=>it.dataIndex>0?`${fmtPct(pctEv(vals[it.dataIndex-1],it.raw))} vs semana anterior`:""}};
+    o.onClick=(e,els,ch)=>{ const p=ch.getElementsAtEventForMode(e,"nearest",{intersect:false,axis:"x"},true); if(p.length){ sel=p[0].index; detalhe(); } };
+    draw("mg-c",{type:"line",data:{labels:W.map(w=>"S"+w),datasets:[{data:vals,borderColor:brand,borderWidth:3,tension:.35,pointRadius:W.map((_,i)=>i===sel?7:5),pointHoverRadius:8,pointBackgroundColor:brand,pointBorderColor:css("--surface"),pointBorderWidth:2,fill:true,
+      backgroundColor:ctx=>{ const {chart}=ctx, a=chart.chartArea; if(!a) return "transparent"; const gr=chart.ctx.createLinearGradient(0,a.top,0,a.bottom); gr.addColorStop(0,hexA(brand,.35)); gr.addColorStop(1,hexA(brand,0)); return gr; },
+      datalabels:{display:true,align:"top",anchor:"end",offset:6,color:ink,font:{family:"IBM Plex Mono",size:11,weight:"600"},formatter:v=>met==="series"?num(v):(v>=10000?num(v/1000,1)+"k":num(Math.round(v)))}}]},options:o});
+    detalhe(); };
+  box.querySelectorAll(".mg-met button").forEach(b=>b.addEventListener("click",()=>{ met=b.dataset.m; box.dataset.met=met; grafico(); }));
+  $("#mg-x").addEventListener("click",()=>{ box.hidden=true; document.querySelectorAll(".mapa-lista li").forEach(li=>li.classList.remove("on")); });
+  if(W.length) grafico(); else { box.querySelector(".mg-chart").innerHTML=`<p class="sub">Ainda não há séries registradas para este grupo.</p>`; }
   box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function ligarMapaClique(){
@@ -4518,7 +4566,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261222151500";
+const APP_VER="20261222152000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
