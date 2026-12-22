@@ -1429,7 +1429,6 @@ function renderGrp(){
   const g=sel.value; const o2=baseOpts(); o2.plugins.legend.display=false;
   o2.scales.y.title={display:true,text:"Volume load (kg)",color:css("--muted"),font:{family:"Work Sans",size:11}};
   draw("c-ext-grp",{type:"bar",data:{labels:W.map(w=>rotSemExt(w)),datasets:[
-    {type:"line",label:g,data:W.map(w=>g&&G[g][w]!=null?G[g][w]:null),borderColor:css("--pse"),backgroundColor:css("--pse"),borderWidth:2,pointRadius:3,spanGaps:true,order:0},
     {type:"bar",label:"Volume load",data:W.map(w=>g&&G[g][w]!=null?G[g][w]:null),backgroundColor:css("--brand"),borderRadius:4,maxBarThickness:46,order:1,
       datalabels:{display:c=>c.dataset.data[c.dataIndex]!=null,color:textOn(css("--brand")),anchor:"start",align:"end",offset:6,formatter:v=>num(v),font:{family:"IBM Plex Mono",size:11,weight:"600"}}}]},options:o2});
 }
@@ -4566,7 +4565,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261222152000";
+const APP_VER="20261222153000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
