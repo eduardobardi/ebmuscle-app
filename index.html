@@ -671,6 +671,40 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mt-pc{font-family:var(--f-body,inherit);font-size:15px;font-weight:700}
 .mt-seta{color:var(--muted);font-size:20px;text-align:center}
 @media(max-width:640px){.ev-box .ev-metas li{grid-template-columns:30px 1fr 1fr;grid-template-areas:"n nome nome" ". ult alvo"}.mt-n{grid-area:n}.mt-nome{grid-area:nome}.mt-col:not(.mt-alvo){grid-area:ult}.mt-alvo{grid-area:alvo}.mt-seta{display:none}}
+
+/* ---- v51 ---- */
+.v51-ref{margin-top:10px;font-size:12px;color:var(--muted)}.v51-ref summary{cursor:pointer;font-weight:600}.v51-ref ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.pr-box .pr-corpo{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center}.pr-anel{width:110px;height:110px}.pr-num{font-family:var(--f-mono);font-weight:700;font-size:30px;fill:var(--ink)}
+.pr-acao{font-size:17px;font-weight:700;margin:0 0 6px;line-height:1.35}.pr-det{margin:0;font-size:13px;color:var(--ink-2);line-height:1.45}.pr-dor{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.pr-chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink-2);margin-top:4px}.pr-chip.alto{background:color-mix(in srgb,var(--crit,#B54B3F) 16%,transparent);color:var(--crit,#B54B3F)}
+.pr-ovr{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.pr-ovr button{all:unset;cursor:pointer;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink-2)}.pr-ovr button.on{background:var(--ink);color:var(--bg)}
+.pr-verde{border-left:4px solid var(--ok,#6B8A45)}.pr-amarelo{border-left:4px solid var(--warn,#C9962B)}.pr-vermelho{border-left:4px solid var(--crit,#B54B3F)}
+.mt-alvo.down{background:color-mix(in srgb,var(--crit,#B54B3F) 12%,transparent)}.mt-alvo.down .mt-v{color:var(--crit,#B54B3F);font-size:16px}
+.st-lista{list-style:none;margin:0;padding:0}.st-lista li{border-top:1px solid var(--line)}.st-lista li:first-child{border-top:0}
+.st-row{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:12px;align-items:center;padding:10px 2px}
+.st-nome{display:grid;gap:2px;min-width:0}.st-nome b{font-size:15px}.st-nome small{font-size:12px;color:var(--muted)}
+.st-pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}.st-up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}.st-flat{color:var(--warn,#C9962B)}.st-down{color:var(--crit,#B54B3F)}
+.st-pill.st-up{background:color-mix(in srgb,var(--brand) 16%,transparent)}.st-pill.st-flat{background:color-mix(in srgb,var(--warn,#C9962B) 16%,transparent)}.st-pill.st-down{background:color-mix(in srgb,var(--crit,#B54B3F) 14%,transparent)}
+.spk{display:block}.spk.st-up{color:var(--brand)}.spk.st-flat{color:var(--warn,#C9962B)}.spk.st-down{color:var(--crit,#B54B3F)}
+.st-det{padding:4px 0 14px}.st-prox{margin:8px 0 0;display:grid;gap:2px;font-weight:700}.st-prox small{font-weight:500;color:var(--muted)}.st-prox .cap,.cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.fx-lista{display:grid;gap:12px}.fx-t{display:flex;justify-content:space-between;gap:8px;font-size:14px}.fx-n{font-family:var(--f-mono);font-size:13px;font-weight:700}
+.fx-bar{position:relative;height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin-top:6px;overflow:hidden}.fx-band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--brand) 28%,transparent)}
+.fx-v{position:absolute;left:0;top:3px;height:6px;border-radius:99px}.fx-v.fx-abaixo,.fx-n.fx-abaixo{background:var(--muted)}.fx-n.fx-abaixo{background:none;color:var(--muted)}.fx-v.fx-dentro{background:var(--brand)}.fx-n.fx-dentro{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}.fx-v.fx-acima{background:var(--warn,#C9962B)}.fx-n.fx-acima{color:var(--warn,#C9962B)}
+.fx-leg{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:10px 0 0}.fx-band-l{display:inline-block;width:22px;height:10px;border-radius:4px;background:color-mix(in srgb,var(--brand) 28%,transparent)}
+.fx-vaz{margin:0;padding-left:18px;columns:2;font-size:14px}
+.cons-g{grid-template-columns:repeat(3,1fr)!important}.hm-grade{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.hm{display:inline-block;width:11px;height:11px;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.hm1{background:color-mix(in srgb,var(--brand) 40%,transparent)}.hm2{background:color-mix(in srgb,var(--brand) 70%,transparent)}.hm3{background:var(--brand)}
+.dc-alerta{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.45}.dc-alerta.forte{border-color:var(--warn,#C9962B);background:color-mix(in srgb,var(--warn,#C9962B) 8%,transparent)}
+.rc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.rc-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.rc-card.ouro{border:2px solid #D9A520}.rc-card.prata{border:2px solid #A9B4B8}
+.rc-top{display:flex;justify-content:space-between;gap:6px;font-size:14px}.rc-meio{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:8px}.rc-v{font-family:var(--f-mono);font-size:24px;font-weight:700}.rc-meio small{display:block;font-size:11px;color:var(--muted)}.rc-mes{color:var(--ink-2)!important}
+.spk.rc-o{color:#D9A520}.spk.rc-p{color:#8E9AA0}.rc-ouro{color:#D9A520}.rc-prata{color:#8E9AA0}
+.fr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.fr-tab{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.fr-tab th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:6px 4px}.fr-tab td{border-top:1px solid var(--line);padding:8px 4px}.fr-tab .n{text-align:right;font-family:var(--f-mono)}
+.pv-ex{margin-top:10px}.pv-ex h3{margin:0 0 6px;font-size:15px}
+.troca-bt{all:unset;cursor:pointer;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink-2);margin-left:auto;white-space:nowrap}.troca-bt.on{background:color-mix(in srgb,var(--warn,#C9962B) 18%,transparent);border-color:var(--warn,#C9962B);color:var(--ink)}
+.troca-op{display:grid;gap:8px;margin:12px 0}.troca-outro{display:grid;gap:4px;font-size:13px;color:var(--muted);text-align:left}.troca-outro input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.confete{position:fixed;inset:0;pointer-events:none;z-index:99999}
+.aviso51{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;z-index:99998;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:opacity .5s}.aviso51.sai{opacity:0}
+@media(max-width:640px){.pr-box .pr-corpo{grid-template-columns:84px 1fr}.pr-anel{width:84px;height:84px}.st-row{grid-template-columns:minmax(0,1fr) auto}.st-row .spk{display:none}.cons-g{grid-template-columns:1fr!important}}
 .tr-evol{display:grid;gap:12px;align-content:start;margin-bottom:12px}.tr-evol:empty{display:none}
 details.ev{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 14px}
 details.ev>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:12px 0;font-weight:700}
@@ -1045,6 +1079,7 @@ em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.do
 
 <section data-view="exec" hidden>
   <div id="exec"></div>
+  <div id="pv-box" style="margin-top:16px"></div>
 </section>
 <section data-view="avdor" hidden>
   <div id="avd"></div>
@@ -1056,9 +1091,10 @@ em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.do
     <div id="res-alertas"></div>
     <p class="note int-empty">Ainda não há sessão com PSE e duração registradas. Comece pela aba Treino: ao encerrar o treino e responder a PSE, o resumo aparece aqui.</p>
     <div class="int-has" style="display:grid;gap:12px"><h2 id="ultimaSub"></h2><div class="kpis" id="kpis"></div></div>
+    <div id="cons-box" hidden></div>
     <div class="panel"><div class="head"><h2>Esta semana x semana anterior</h2><span class="sub" id="res-sem-sub"></span></div><div class="kpis" id="res-sem"></div></div>
     <div class="panel"><div class="head"><h2>Carga por semana</h2><span class="sub">esforço da semana (UA) e volume load</span></div><div class="chartbox"><canvas id="c-res" aria-label="Carga por semana"></canvas></div></div>
-    <div class="panel"><div class="head"><h2>Dor por região</h2><span class="sub">intensidade (0-10) em cada sessão registrada</span></div><div id="dor-box"></div></div>
+    <div class="panel"><div class="head"><h2>Dor por região</h2><span class="sub">intensidade (0-10) em cada sessão registrada</span></div><div id="dor-box"></div><div id="dc-box" hidden></div></div>
     <div class="panel"><div class="head"><h2>Observações dos treinos</h2><span class="sub" id="obs-box-sub">o que o aluno escreveu no fim de cada treino</span></div><div id="obs-box"></div></div>
   </div>
 </section>
@@ -1074,14 +1110,18 @@ em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.do
       <p class="sub" style="margin:-4px 0 12px">Carga de cada série por semana (peso corporal: repetições).</p>
       <div class="multi" id="multi-ex"></div>
     </div>
+    <div id="st-box" hidden></div>
     <h2 class="sec">Força</h2>
     <div id="forca-box" style="display:grid;gap:16px"></div>
+    <div id="rec-box" hidden></div>
+    <div id="fr-box" hidden></div>
     <h2 class="sec">Por grupo muscular</h2>
     <div class="panel">
       <div class="head"><h2>Mapa muscular</h2><label for="mapa-sem" style="min-width:150px">Semana<select id="mapa-sem"></select></label></div>
       <p class="sub" style="margin:-4px 0 10px">Séries da semana em cada grupo. Quanto mais escuro, mais séries.</p>
       <div id="mapa-box" class="mapa"></div>
     </div>
+    <div id="fx-box" hidden></div>
     <div class="grid2">
       <div class="panel">
         <div class="head"><h2>Volume load por grupo muscular</h2><span class="sub" id="grp-sub">soma das semanas registradas</span></div>
@@ -1410,6 +1450,7 @@ function renderExt(){
   renderGrp();
   renderExEx();
   renderMulti(); try{ renderForca(); renderMapa(); renderVideosCargas(); }catch(e){ console.error(e); }
+  try{ renderStatusEx(); renderRecordesCards(); renderForcaRel(); }catch(e){ console.error(e); }
 }
 function renderExEx(){
   const W=semanasExt(); const e=EXT.ex[+$("#sel-ex").value||0];
@@ -1730,7 +1771,7 @@ async function abrirAluno(nome){
 }
 function aplicarDados(trocou){
   const A=ALUNOS[ALUNO]; const sel=$("#sel-ex").value;
-  EXT=A.ext; TREINOS=Object.keys(EXT.dates); montarDrive(); S=DRIVE.map(x=>({...x})).concat(cardioComoSessoes());
+  EXT=A.ext; aplicarTrocasExt(); TREINOS=Object.keys(EXT.dates); montarDrive(); S=DRIVE.map(x=>({...x})).concat(cardioComoSessoes());
   $("#sel-ex").innerHTML=EXT.ex.map((e,i)=>`<option value="${i}"></option>`).join("");
   $("#sel-ex").querySelectorAll("option").forEach((o,i)=>o.textContent=`Treino ${EXT.ex[i].t} · ${EXT.ex[i].ex}`);
   if(!trocou&&sel&&+sel<EXT.ex.length) $("#sel-ex").value=sel;
@@ -2052,7 +2093,7 @@ function renderTreino(){
   // ---- exercícios (como os blocos da planilha) ----
   const ed=podeEditarTreinador();
   const cardHtml=(e,i,rotulo)=>{
-    const ss=e.sets[TR_W]||[];
+    const ss=e.sets[TR_W]||(e.setsTroca&&e.setsTroca[TR_W]&&e.setsTroca[TR_W].ss)||[];
     const ant=(()=>{for(let w=TR_W-1;w>=1;w--) if(e.sets[w]) return {w,ss:e.sets[w]}; return null;})();
     const pw=(e.p&&(e.p[TR_W]||e.p[Object.keys(e.p).filter(w=>+w<=TR_W).pop()]||e.p[Object.keys(e.p)[0]]))||{};
     const obsW=(e.p&&e.p[TR_W]&&e.p[TR_W].obs)||"";
@@ -2234,6 +2275,7 @@ function corpoExercicio(card,e){
     return (r.classList.contains("pre")&&c.value==="")?["",""]:[r.value,c.value]; });
   const meia=sets.findIndex(x=>(x[0]==="")!==(x[1]===""));
   const corpo={acao:"salvarExercicio",token:TOKEN,nome:ALUNO,treino:TR_T,semana:TR_W,linha:e.row,exercicio:desesc(e.ex),sets,obs:card.querySelector(".in-obs").value};
+  if(ehPersonal()){ const tc=trocaDe(e,TR_W)||trocaSalva(e,TR_W); corpo.troca=tc?tc.n:""; }
   if(podeEditarTreinador()){ corpo.link=card.querySelector(".in-link").value.trim(); corpo.metodo=card.querySelector(".in-met").value; const nt=card.querySelector(".in-nota"); if(nt) corpo.notaSem=nt.value; }
   return {corpo,meia};
 }
@@ -2251,12 +2293,13 @@ function aplicarLocal(p){
     const e=A.ext.ex.find(x=>x.t===p.treino&&x.row===p.linha); if(!e) return;
     const ss=p.sets.filter(x=>x[0]!==""&&x[1]!=="").map(x=>[n(x[0]),n(x[1])]);
     if(ss.length) e.sets[p.semana]=ss; else delete e.sets[p.semana];
+    if(p.troca!==undefined){ A.trocas=(A.trocas||[]).filter(t=>!(t.treino===p.treino&&+t.semana===+p.semana&&norm(t.original)===norm(p.exercicio))); if(p.troca&&ss.length) A.trocas.push({treino:p.treino,semana:+p.semana,original:p.exercicio,feito:p.troca}); if(e.setsTroca) delete e.setsTroca[p.semana]; }
     e.p=e.p||{}; e.p[p.semana]=Object.assign({},e.p[p.semana],{obs:p.obs||""});
   }else if(p.acao==="salvarObsTreino"){
     A.obsTreino=(A.obsTreino||[]).filter(o=>!(o.treino===p.treino&&+o.semana===+p.semana));
     if(p.texto) A.obsTreino.push({linha:99999,data:p.data,treino:p.treino,semana:+p.semana,texto:p.texto});
   }
-  if(p.nome===ALUNO&&!NA_HOME){ EXT=A.ext; TREINOS=Object.keys(EXT.dates); montarDrive(); S=DRIVE.map(x=>({...x})).concat(cardioComoSessoes()); }
+  if(p.nome===ALUNO&&!NA_HOME){ EXT=A.ext; aplicarTrocasExt(); TREINOS=Object.keys(EXT.dates); montarDrive(); S=DRIVE.map(x=>({...x})).concat(cardioComoSessoes()); }
 }
 
 // ---------- v50: atendimento personal (só alunos do personal presencial) ----------
@@ -2322,17 +2365,19 @@ function renderEvolTreino(){
       ${card(fmtPct(u.vlPct),"volume",cor(u.vlPct),`${num(Math.round(u.vlB))} kg (antes ${num(Math.round(u.vlA))} kg)`)}
     </div></section>`; }
   else if(ev) resumo=`<section class="ev ev-box"><header class="ev-h"><div><span class="cap">Resumo da evolução</span><h3>Treino ${esc(TR_T)} · primeiro registro na semana ${ev.W[0]}</h3></div></header><p class="sub" style="margin:0 0 14px">A comparação aparece a partir do segundo treino ${esc(TR_T)}.</p></section>`;
-  const metas=EXT.ex.filter(e=>e.t===TR_T&&exVisivel(e,TR_W)).map(e=>({e,m:metaEx(e,TR_W)})).filter(x=>x.m);
+  const P=calcProntidao(); const metas=EXT.ex.filter(e=>e.t===TR_T&&exVisivel(e,TR_W)).map(e=>({e,m:metaAjustada(metaEx(e,TR_W),P,e)})).filter(x=>x.m);
   const meta=!feito&&metas.length?`<section class="ev ev-box"><header class="ev-h"><div><span class="cap">Meta de hoje</span><h3>Superar o último treino ${esc(TR_T)}</h3></div><span class="ev-s">${metas.length} exercício${metas.length===1?"":"s"}</span></header>
     <ol class="ev-metas">${metas.map(({e,m},i)=>`<li>
       <span class="mt-n">${i+1}</span>
-      <div class="mt-nome"><b>${e.ex}</b><small>${esc(m.como)}</small></div>
+      <div class="mt-nome"><b>${e.ex}</b><small>${esc(m.como)}</small>${(m.dores||[]).map(d=>`<span class="pr-chip${d.zona==="alto"?" alto":""}">${d.zona==="alto"?"⚠ ":""}${esc(d.l)} ${d.v}/10${d.zona==="alto"?" · acima de 5":" · aceitável"}</span>`).join("")}</div>
       <div class="mt-col"><span class="cap">Última vez · sem. ${m.w}</span><div class="mt-v">${m.kg!=null?fmtKg(m.kg):`<span class="mt-pc">peso corporal</span>`}</div><div class="mt-r">${m.reps.join(" · ")} reps</div></div>
       <span class="mt-seta" aria-hidden="true">→</span>
-      <div class="mt-col mt-alvo ${m.tipo==="subir"?"up":""}"><span class="cap">Meta de hoje</span><div class="mt-v">${m.alvoKg!=null?(m.tipo==="subir"?"↑ ":"")+fmtKg(m.alvoKg):`<span class="mt-pc">peso corporal</span>`}</div><div class="mt-r">${esc(m.alvoReps)}</div></div>
+      <div class="mt-col mt-alvo ${m.tipo==="subir"?"up":m.tipo==="reduzir"?"down":""}"><span class="cap">Meta de hoje</span><div class="mt-v">${m.tipo==="reduzir"?"↓ reduzir carga":m.alvoKg!=null?(m.tipo==="subir"?"↑ ":"= ")+fmtKg(m.alvoKg):`<span class="mt-pc">peso corporal</span>`}</div><div class="mt-r">${esc(m.alvoReps)}</div></div>
     </li>`).join("")}</ol></section>`:"";
-  box.innerHTML=resumo+meta;
+  box.innerHTML=htmlProntidao(P)+resumo+meta; ligarProntidao(box);
 }
+document.addEventListener("click",ev=>{ if(ev.target.closest&&ev.target.closest("#tr-sessao")&&ehPersonal()) setTimeout(()=>{ try{ renderEvolTreino(); }catch(e){} },60); });
+document.addEventListener("change",ev=>{ if(ev.target.closest&&ev.target.closest("#tr-sessao")&&ehPersonal()) setTimeout(()=>{ try{ renderEvolTreino(); }catch(e){} },60); });
 // 5º passo: leitura rápida da sessão (comparada com a última vez desse treino)
 function leituraSessao(t,w){
   let sobe=0,cai=0,igual=0,difs=[],rSobe=0,rCai=0,rIgual=0,recs=[],n=0;
@@ -2461,6 +2506,272 @@ async function gerarPdfSessao(t,w,min,L,extra){ extra=extra||{};
   const pdf=new JP({orientation:"portrait",unit:"pt",format:"a4"}); pdf.addImage(c.toDataURL("image/jpeg",.9),"JPEG",0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());
   return pdf.output("blob");
 }
+
+// ---------- v51: ideias do GitHub (prontidão, status, faixa de séries, consistência, dor x carga, recordes, força relativa, máquina ocupada) ----------
+// Referências usadas nos critérios ficam em REFS e aparecem no app em "Como é calculado".
+const REFS={
+  hooper:"Hooper & Mackinnon (1995) e McLean et al. (2010, IJSPP): itens do questionário somados com o mesmo peso",
+  saw:"Saw, Main & Gastin (2016, BJSM): medidas subjetivas refletem a carga com mais sensibilidade que as objetivas",
+  z:"Robertson, Bartlett & Gastin (2017, IJSPP); Thornton et al. (2019, IJSPP): comparação com o próprio atleta por desvio-padrão (z-score), 1 DP = atenção, 2 DP = alerta",
+  auto:"Greig et al. (2020, Sports Med); Larsen et al. (2021, PeerJ): ajustar o treino do dia pela prontidão (autorregulação)",
+  dor:"Thomeé (1997); Silbernagel et al. (2007): modelo de monitoramento da dor, 0–2 seguro, até 5/10 aceitável, acima de 5 alto risco",
+  cv:"Grgic et al. (2020, Sports Med Open): variação típica do 1RM entre testes ≈ 4,2% (mediana do CV)",
+  brz:"Brzycki (1993): 1RM estimado, válido até ~10–12 repetições",
+  series:"Schoenfeld, Ogborn & Krieger (2017, J Sports Sci): mais ganho com 10+ séries/semana por músculo; Baz-Valle et al. (2022, J Hum Kinet): 12–20 séries/semana como faixa recomendada para treinados",
+  vl:"Pareja-Blanco et al. (2017, Scand J Med Sci Sports): perda de velocidade de 20% x 40% na série; com 40–50% no agachamento a série chega à falha ou muito perto",
+  mvt:"Velocidade no 1RM (MVT): ~0,30 m/s no agachamento (Sport Sci Health, 2024); ~0,22 m/s no supino (atletas mulheres, Sensors/Sports 2020)",
+  spike:"Gabbett (2016, BJSM): picos de carga acima do habitual (razão aguda:crônica > 1,5) se associam a mais lesão",
+  mcid:"Farrar et al. (2001, Pain): mudança de ~2 pontos (ou 30%) na escala 0–10 de dor é clinicamente importante"
+};
+const refsHtml=ks=>`<details class="v51-ref"><summary>Como é calculado · referências</summary><ul>${ks.map(k=>`<li>${esc(REFS[k])}</li>`).join("")}</ul></details>`;
+const hojeISO=()=>new Date().toLocaleDateString("sv-SE");
+const diasEntre=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const mediaDp=xs=>{ const n=xs.length; if(!n) return {m:null,dp:null}; const m=xs.reduce((p,x)=>p+x,0)/n; const dp=n>1?Math.sqrt(xs.reduce((p,x)=>p+(x-m)**2,0)/(n-1)):0; return {m,dp}; };
+
+// ===== 1. PRONTIDÃO =====
+const PRE_ITENS=[["psr","Recuperação (PSR)",0,10],["qual","Qualidade do sono",1,5],["fad","Fadiga",1,5],["dorm","Dor muscular",1,5],["est","Estresse",1,5]];
+function prontidaoDe(s){ if(!s) return null; const vs=PRE_ITENS.map(([k,,a,b])=>{ const v=s[k]; return v==null||v===""?null:(+v-a)/(b-a); }); if(vs.some(v=>v==null||isNaN(v))) return null; return vs.reduce((p,v)=>p+v,0)/vs.length*100; }
+function preDeHoje(){ // o que está preenchido no formulário agora (ou o que já foi salvo)
+  const salvo=sessaoDe(TR_T,TR_W)||{}; let f={};
+  try{ if(document.getElementById("s-psr")) f=sessaoDoForm(); }catch(e){}
+  const pega=k=>f[k]!==undefined&&f[k]!==""?f[k]:salvo[k];
+  const o={}; ["psr","qual","fad","dorm","est","local","dor","data"].forEach(k=>o[k]=pega(k)); o.data=o.data||salvo.data||hojeISO(); return o;
+}
+const PRONT_OVR=()=>`eb_pront|${ALUNO}|${TR_T}|${TR_W}`;
+function calcProntidao(){
+  const hoje=preDeHoje(), sc=prontidaoDe(hoje); if(sc==null) return {sc:null,hoje};
+  const base=(ALUNOS[ALUNO].sessoes||[]).filter(s=>s.data&&s.data<hoje.data&&diasEntre(s.data,hoje.data)<=28&&!(s.treino===TR_T&&s.semana===TR_W)).map(prontidaoDe).filter(v=>v!=null);
+  let z=null, faixa="neutro", ref=null;
+  if(base.length>=4){ const {m,dp}=mediaDp(base); ref=m; z=dp>0?(sc-m)/dp:(sc<m?-1.5:0); faixa=z<=-2?"vermelho":z<=-1?"amarelo":"verde"; }
+  let ovr=null; try{ ovr=localStorage.getItem(PRONT_OVR()); }catch(e){}
+  const final=ovr&&["verde","amarelo","vermelho"].includes(ovr)?ovr:faixa;
+  // itens abaixo do normal dela (para explicar)
+  const itens=PRE_ITENS.map(([k,nome,a,b])=>{ const vals=(ALUNOS[ALUNO].sessoes||[]).filter(s=>s.data&&s.data<hoje.data&&diasEntre(s.data,hoje.data)<=28&&s[k]!=null).map(s=>+s[k]); const {m}=mediaDp(vals); return {k,nome,v:hoje[k]!=null?+hoje[k]:null,m,max:b}; });
+  return {sc,z,faixa,final,ovr:!!(ovr&&final!==faixa),ref,n:base.length,itens,hoje,dores:doresDe(hoje)};
+}
+function doresDe(s){ if(!s) return []; let m; try{ m=lerLocais(s.local,s.dor); }catch(e){ return []; } return [...m.entries()].filter(([l,v])=>l!=="Sem dor"&&v!=null&&+v>0).map(([l,v])=>({l,v:+v,zona:+v<=2?"seguro":+v<=5?"aceitavel":"alto"})); }
+// região de dor -> exercícios que carregam a região (por grupo muscular ou nome)
+const DOR_EX={Cervical:/trap|encolh|desenvolv|militar/,"Torácica":/remada|terra|dorsal|puxad/,Lombar:/terra|stiff|rdl|agach|remada curv|good ?morning|lombar|eretor|levantamento/,"Sacroilíaca":/terra|stiff|agach|afundo|avan|búlgar|bulgar|hip|glút|elevação pélvica/,
+  Ombro:/supino|desenvolv|elevação lateral|crucifix|deltoide|ombro|peitoral|mergulh|paralel|tríceps testa|puxad|barra fixa/,Cotovelo:/rosca|tríceps|bíceps|antebra|supino|puxad|remada/,"Punho/mão":/rosca|supino|flexão|antebra|punho|terra|remada/,
+  Quadril:/agach|leg|afundo|avan|búlgar|bulgar|glút|adut|abdut|stiff|terra|hip|elevação pélvica|cadeira/,Joelho:/agach|leg|extensora|flexora|afundo|avan|búlgar|bulgar|hack|passada|step|cadeira/,"Tornozelo/pé":/agach|panturr|gêmeo|afundo|avan|salto|passada|step/};
+function doresDoEx(e,dores){ const txt=(desesc(e.ex)+" "+(e.g||[]).map(desesc).join(" ")).toLowerCase(); return dores.filter(d=>{ const base=d.l.replace(/ [DE]$/,""); const re=DOR_EX[base]; return re&&re.test(txt); }); }
+const FAIXA_TXT={verde:"Dia normal para ela",amarelo:"Abaixo do normal dela",vermelho:"Bem abaixo do normal dela",neutro:"Ainda sem o normal dela"};
+const FAIXA_ACAO={verde:"Meta de hoje: progredir (subir carga ou buscar mais repetições).",amarelo:"Meta de hoje: manter, repetir a carga e as repetições da última vez.",vermelho:"Meta de hoje: reduzir a carga, foco em técnica e controle. Você define quanto.",neutro:"Meta de hoje: progredir. A comparação com o normal dela começa com 4 registros nas últimas 4 semanas."};
+function htmlProntidao(P){
+  if(!P||P.sc==null) return `<section class="ev ev-box pr-box pr-vazio"><header class="ev-h"><div><span class="cap">Prontidão de hoje</span><h3>Preencha o registro de antes do treino</h3></div></header><p class="sub" style="margin:0">Com PSR, sono, fadiga, dor muscular e estresse preenchidos, o app calcula a prontidão e ajusta a meta de hoje.</p></section>`;
+  const f=P.final, cor={verde:"var(--ok,#6B8A45)",amarelo:"var(--warn,#C9962B)",vermelho:"var(--crit,#B54B3F)",neutro:"var(--muted)"}[f], r=46, c=2*Math.PI*r;
+  const abaixo=P.itens.filter(i=>i.v!=null&&i.m!=null&&i.v<i.m-0.5);
+  const dAlta=P.dores.filter(d=>d.zona==="alto"), dAc=P.dores.filter(d=>d.zona==="aceitavel");
+  return `<section class="ev ev-box pr-box pr-${f}"><header class="ev-h"><div><span class="cap">Prontidão de hoje</span><h3>${FAIXA_TXT[f]}${P.ovr?" · ajustado por você":""}</h3></div>
+    <div class="pr-ovr" role="group" aria-label="Ajustar a faixa">${["verde","amarelo","vermelho"].map(x=>`<button type="button" data-f="${x}" class="${f===x?"on":""}" aria-pressed="${f===x}">${{verde:"Verde",amarelo:"Amarelo",vermelho:"Vermelho"}[x]}</button>`).join("")}${P.ovr?`<button type="button" data-f="auto">Automático</button>`:""}</div></header>
+    <div class="pr-corpo"><svg viewBox="0 0 110 110" class="pr-anel" role="img" aria-label="Prontidão ${Math.round(P.sc)} de 100"><circle cx="55" cy="55" r="${r}" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,transparent)" stroke-width="10"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${cor}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*P.sc/100} ${c}" transform="rotate(-90 55 55)"/><text x="55" y="61" text-anchor="middle" class="pr-num">${Math.round(P.sc)}</text></svg>
+      <div class="pr-txt"><p class="pr-acao">${FAIXA_ACAO[f]}</p>
+        <p class="pr-det">${P.ref!=null?`Normal dela nas últimas 4 semanas: ${Math.round(P.ref)} (${P.n} registros)${P.z!=null?` · hoje ${P.z>=0?"+":"−"}${num(Math.abs(P.z),1)} desvio-padrão`:""}.`:`${P.n} registro${P.n===1?"":"s"} nas últimas 4 semanas, precisa de 4 para comparar.`}${abaixo.length?` Abaixo do normal: ${abaixo.map(i=>i.nome.toLowerCase()).join(", ")}.`:""}</p>
+        ${dAlta.length||dAc.length?`<p class="pr-dor">${dAlta.map(d=>`<span class="pr-chip alto">⚠ ${esc(d.l)} ${d.v}/10 · acima de 5</span>`).join("")}${dAc.map(d=>`<span class="pr-chip">${esc(d.l)} ${d.v}/10 · aceitável</span>`).join("")}</p>`:""}
+      </div></div>
+    ${refsHtml(["hooper","saw","z","auto","dor"])}</section>`;
+}
+function ligarProntidao(box){ box.querySelectorAll(".pr-ovr button").forEach(b=>b.addEventListener("click",()=>{ try{ if(b.dataset.f==="auto") localStorage.removeItem(PRONT_OVR()); else localStorage.setItem(PRONT_OVR(),b.dataset.f); }catch(e){} renderEvolTreino(); })); }
+// meta ajustada pela prontidão
+function metaAjustada(m,P,e){
+  if(!m) return m; const f=P&&P.sc!=null?P.final:"neutro", o={...m};
+  if(f==="amarelo"){ o.tipo="manter"; o.alvoKg=m.kg; o.alvoReps=`${m.reps.join(" · ")} reps`; o.como="prontidão abaixo do normal dela: repetir a última vez"; }
+  if(f==="vermelho"){ o.tipo="reduzir"; o.alvoKg=null; o.alvoReps="técnica e controle"; o.como="prontidão bem abaixo do normal dela: reduzir a carga"; }
+  o.dores=P&&P.dores?doresDoEx(e,P.dores):[];
+  return o;
+}
+
+// ===== 2. STATUS POR EXERCÍCIO =====
+function statusEx(e){
+  const W=semanasExt().filter(w=>rmSemana(e,w)); if(W.length<3) return null;
+  const pts=W.slice(-8).map(w=>({w,rm:rmSemana(e,w).rm})), n=pts.length, v=pts.map(p=>p.rm);
+  const rec=n>=4?(v[n-1]+v[n-2])/2:v[n-1], ant=n>=4?(v[n-3]+v[n-4])/2:v[0], d=(rec-ant)/ant*100;
+  const st=d>4.2?"up":d< -4.2?"down":"flat";
+  return {e,pts,d,st,conf:n>=6?"alta":n>=4?"média":"baixa",n,best:Math.max(...v)};
+}
+const ST_TXT={up:"Evoluindo",flat:"Platô",down:"Em queda"}, ST_ICO={up:"↗",flat:"→",down:"↘"};
+function spark(vals,w=110,h=30,cls=""){ if(vals.length<2) return ""; const mn=Math.min(...vals),mx=Math.max(...vals); return `<svg class="spk ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" points="${vals.map((v,i)=>`${(i*(w-4)/(vals.length-1)+2).toFixed(1)},${(h-3-(v-mn)/((mx-mn)||1)*(h-6)).toFixed(1)}`).join(" ")}"/></svg>`; }
+function renderStatusEx(){
+  const box=$("#st-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const L=EXT.ex.map(statusEx).filter(Boolean); if(!L.length){ box.innerHTML=`<div class="panel"><div class="head"><h2>Como cada exercício está indo</h2></div><p class="sub">Precisa de pelo menos 3 semanas com carga registrada no exercício.</p></div>`; return; }
+  const ord={down:0,flat:1,up:2}; L.sort((a,b)=>ord[a.st]-ord[b.st]||a.d-b.d);
+  const c=k=>L.filter(x=>x.st===k).length;
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Como cada exercício está indo</h2><span class="sub">${L.length} exercícios · <b class="st-up">${c("up")} evoluindo</b> · <b class="st-flat">${c("flat")} em platô</b> · <b class="st-down">${c("down")} em queda</b></span></div>
+    <ul class="st-lista">${L.map((x,i)=>`<li><button type="button" class="st-row" data-i="${i}" aria-expanded="false"><span class="st-nome"><b>${x.e.ex}</b><small>Treino ${esc(x.e.t)} · confiança ${x.conf} (${x.n} semanas)</small></span>${spark(x.pts.map(p=>p.rm),110,30,"st-"+x.st)}<span class="st-pill st-${x.st}">${ST_ICO[x.st]} ${ST_TXT[x.st]} ${fmtPct(x.d)}</span></button><div class="st-det" hidden></div></li>`).join("")}</ul>
+    ${refsHtml(["brz","cv"])}<p class="sub" style="margin:6px 0 0">Compara o 1RM estimado das 2 últimas semanas com as 2 anteriores. Mudança menor que 4,2% fica como platô, porque está dentro da variação normal do 1RM.</p></div>`;
+  box.querySelectorAll(".st-row").forEach(b=>b.addEventListener("click",()=>{ const li=b.parentElement, det=li.querySelector(".st-det"), x=L[+b.dataset.i], ab=det.hidden;
+    box.querySelectorAll(".st-det").forEach(d=>{ d.hidden=true; d.previousElementSibling.setAttribute("aria-expanded","false"); }); if(!ab) return;
+    det.hidden=false; b.setAttribute("aria-expanded","true"); const wN=Math.max(...semanasExt())+1, m=metaEx(x.e,wN);
+    det.innerHTML=`<div class="chartbox" style="height:200px"><canvas id="st-c"></canvas></div><p class="st-prox"><span class="cap">Próximo passo</span>${m?`${m.alvoKg!=null?(m.tipo==="subir"?"Subir para ":"Manter ")+fmtKg(m.alvoKg):"Peso corporal"} · ${esc(m.alvoReps)} <small>(${esc(m.como)})</small>`:"–"}</p>`;
+    const o=baseOpts(); o.plugins.legend={display:false}; o.scales.y.grace="10%"; o.scales.y.beginAtZero=false; o.scales.y.title={display:true,text:"1RM estimado (kg)"};
+    const bestI=x.pts.findIndex(p=>p.rm===x.best);
+    draw("st-c",{type:"line",data:{labels:x.pts.map(p=>"S"+p.w),datasets:[{data:x.pts.map(p=>Math.round(p.rm)),borderColor:css("--brand"),backgroundColor:css("--brand"),borderWidth:3,tension:.3,pointRadius:x.pts.map((p,i)=>i===bestI?7:4),pointBackgroundColor:x.pts.map((p,i)=>i===bestI?"#D9A520":css("--brand")),datalabels:{display:true,align:"top",color:css("--ink-2"),font:{size:11,weight:"600"},formatter:(v,ctx)=>ctx.dataIndex===bestI?"🏆 "+v:v}}]},options:o}); }));
+}
+
+// ===== 4. FAIXA DE SÉRIES =====
+let FX_MODO="vol";
+function renderFaixaSeries(){
+  const box=$("#fx-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const w=+(($("#mapa-sem")||{}).value)||Math.max(...semanasExt(),1), G=[...new Set(EXT.ex.flatMap(e=>e.g||[]))];
+  const n=g=>EXT.ex.filter(e=>(e.g||[]).includes(g)).reduce((p,e)=>p+((e.sets[w]||[]).length),0);
+  const L=G.map(g=>({g,n:n(g)})).sort((a,b)=>b.n-a.n), MX=Math.max(26,...L.map(x=>x.n+2));
+  const cls=v=>v<10?"abaixo":v>20?"acima":"dentro";
+  const vazios=L.filter(x=>!x.n);
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Séries por músculo · semana ${w}</h2><div class="mg-met" role="tablist"><button type="button" data-m="vol" aria-selected="${FX_MODO==="vol"}">Volume</button><button type="button" data-m="nao" aria-selected="${FX_MODO==="nao"}">Não treinado</button></div></div>
+    ${FX_MODO==="vol"?`<div class="fx-lista">${L.filter(x=>x.n).map(x=>`<div class="fx-l"><div class="fx-t"><b>${esc(desesc(x.g))}</b><span class="fx-n fx-${cls(x.n)}">${x.n} série${x.n===1?"":"s"} · ${{abaixo:"abaixo de 10",dentro:"na faixa",acima:"acima de 20"}[cls(x.n)]}</span></div><div class="fx-bar" aria-hidden="true"><span class="fx-band" style="left:${10/MX*100}%;width:${10/MX*100}%"></span><span class="fx-v fx-${cls(x.n)}" style="width:${Math.min(100,x.n/MX*100)}%"></span></div></div>`).join("")||`<p class="sub">Nenhuma série nesta semana.</p>`}</div>
+      <p class="fx-leg"><span class="fx-band-l"></span> faixa de 10 a 20 séries por semana</p>`
+    :`<p class="sub" style="margin:0 0 8px">Grupos do plano do aluno sem nenhuma série na semana ${w}:</p>${vazios.length?`<ul class="fx-vaz">${vazios.map(x=>`<li>${esc(desesc(x.g))}</li>`).join("")}</ul>`:`<p class="sub">Todos os grupos do plano foram treinados nesta semana.</p>`}`}
+    ${refsHtml(["series"])}<p class="sub" style="margin:6px 0 0">Conta cada série para todos os grupos marcados no exercício (como na tabela de séries por grupo). As faixas vêm de estudos com hipertrofia; para outros objetivos servem só como referência.</p></div>`;
+  box.querySelectorAll(".mg-met button").forEach(b=>b.addEventListener("click",()=>{ FX_MODO=b.dataset.m; renderFaixaSeries(); }));
+}
+
+// ===== 5. PERFIL CARGA-VELOCIDADE =====
+function mvtDe(ex){ const s=norm(ex); if(/agach/.test(s)) return {v:.30,ref:"agachamento"}; if(/supino/.test(s)) return {v:.22,ref:"supino"}; return null; }
+function renderPerfilVel(){
+  const box=$("#pv-box"); if(!box) return; const ehT=!!(EU&&EU.treinador); if(!ehT){ box.innerHTML=""; return; }
+  const V=((ALUNOS[ALUNO]||{}).videos||[]).filter(v=>+v.kg>0&&+v.vmax>0);
+  const porEx={}; V.forEach(v=>{ (porEx[v.ex]=porEx[v.ex]||[]).push(v); });
+  const exs=Object.entries(porEx).filter(([,L])=>new Set(L.map(v=>+v.kg)).size>=2);
+  if(!exs.length){ box.innerHTML=`<div class="panel"><div class="head"><h2>Perfil carga-velocidade</h2></div><p class="sub" style="margin:0">Aparece quando o mesmo exercício tiver análises salvas com a carga preenchida em pelo menos 2 cargas diferentes (análise pela barra). Daí o app traça a reta carga × velocidade e estima o 1RM pela velocidade.</p>${refsHtml(["vl","mvt"])}</div>`; return; }
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Perfil carga-velocidade</h2><span class="sub">melhor repetição de cada análise salva</span></div>${exs.map(([ex,L],i)=>{
+    const pts={}; L.forEach(v=>{ const k=+v.kg; pts[k]=Math.max(pts[k]||0,+v.vmax); }); const P=Object.entries(pts).map(([k,v])=>[+k,v]).sort((a,b)=>a[0]-b[0]);
+    const n=P.length, mx=P.reduce((s,p)=>s+p[0],0)/n, my=P.reduce((s,p)=>s+p[1],0)/n, sxx=P.reduce((s,p)=>s+(p[0]-mx)**2,0), b=sxx?P.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/sxx:0, a=my-b*mx;
+    const mvt=mvtDe(ex), rm=mvt&&b<0?(mvt.v-a)/b:null;
+    return `<div class="pv-ex"><h3>${esc(ex)}</h3><div class="chartbox" style="height:220px"><canvas id="pv-c${i}"></canvas></div><p class="sub">${b<0?`A cada +10 kg a barra fica ${num(Math.abs(b)*10,2)} m/s mais lenta.`:"Os pontos ainda não formam uma reta descendente: grave em cargas mais distantes entre si."}${rm?` <b>1RM estimado pela velocidade: ${num(Math.round(rm))} kg</b> (velocidade no 1RM de ${num(mvt.v,2)} m/s no ${mvt.ref}).`:mvt?"":" Sem velocidade de 1RM de referência para este exercício, então não estimo o 1RM."}</p></div>`; }).join("")}${refsHtml(["vl","mvt"])}<p class="sub" style="margin:6px 0 0">A velocidade vem do vídeo (rastreio da anilha), que é menos preciso que um encoder linear. Use como tendência.</p></div>`;
+  exs.forEach(([ex,L],i)=>{ const pts={}; L.forEach(v=>{ const k=+v.kg; pts[k]=Math.max(pts[k]||0,+v.vmax); }); const P=Object.entries(pts).map(([k,v])=>({x:+k,y:+v}));
+    const n=P.length, mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n, sxx=P.reduce((s,p)=>s+(p.x-mx)**2,0), bb=sxx?P.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0)/sxx:0, aa=my-bb*mx, mvt=mvtDe(ex), rm=mvt&&bb<0?(mvt.v-aa)/bb:null;
+    const x0=Math.min(...P.map(p=>p.x)), x1=rm||Math.max(...P.map(p=>p.x));
+    const o=baseOpts(); o.layout={padding:{top:20,right:40}}; o.plugins.legend={display:false}; o.scales.x={type:"linear",title:{display:true,text:"carga (kg)"},grid:{color:css("--line")},ticks:{color:css("--muted")}}; o.scales.y.title={display:true,text:"m/s"};
+    const ds=[{data:P,backgroundColor:css("--brand"),pointRadius:7,datalabels:{display:true,align:"top",color:css("--ink-2"),formatter:v=>`${num(v.x)} kg · ${num(v.y,2)}`}}];
+    if(bb<0) ds.push({type:"line",data:[{x:x0,y:aa+bb*x0},{x:x1,y:aa+bb*x1}],borderColor:css("--brand"),borderDash:[6,4],borderWidth:2,pointRadius:0,datalabels:{display:false}});
+    if(rm) ds.push({data:[{x:rm,y:mvt.v}],backgroundColor:"#D9A520",pointRadius:8,pointStyle:"rectRot",datalabels:{display:true,align:"left",color:"#B8860B",font:{weight:"700"},formatter:()=>`1RM ≈ ${num(Math.round(rm))} kg`}});
+    o.scales.x.suggestedMin=Math.floor(x0*0.9); o.scales.x.suggestedMax=Math.ceil(x1*1.05);
+    draw("pv-c"+i,{type:"scatter",data:{datasets:ds},options:o}); });
+}
+
+// ===== 6. CONSISTÊNCIA =====
+function renderConsistencia(){
+  const box=$("#cons-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const ss=(ALUNOS[ALUNO].sessoes||[]).filter(s=>s.data&&(s.dur!=null||s.pse!=null)&&!s.cardio);
+  const T=Math.max(1,TREINOS.length), semFeitas={}; ss.forEach(s=>{ if(s.semana!=null) semFeitas[s.semana]=(semFeitas[s.semana]||0)+1; });
+  const ws=Object.keys(semFeitas).map(Number); if(!ws.length){ box.innerHTML=""; box.hidden=true; return; }
+  const wMax=Math.max(...ws), ult8=Array.from({length:Math.min(8,wMax)},(_,i)=>wMax-i).reverse();
+  const pctW=w=>Math.min(1,(semFeitas[w]||0)/T), cons=ult8.reduce((p,w)=>p+pctW(w),0)/ult8.length*100;
+  let seq=0; for(let w=(semFeitas[wMax]>=T?wMax:wMax-1);w>=1;w--){ if((semFeitas[w]||0)>=T) seq++; else break; }
+  const media=ult8.reduce((p,w)=>p+(semFeitas[w]||0),0)/ult8.length;
+  // calendário: últimos 365 dias
+  const hoje=new Date(); hoje.setHours(12); const ini=new Date(hoje); ini.setDate(ini.getDate()-364); ini.setDate(ini.getDate()-ini.getDay());
+  const porDia={}; ss.forEach(s=>{ const ua=(+s.pse||0)*(+s.dur||0); porDia[s.data]=(porDia[s.data]||0)+(ua||1); });
+  const vals=Object.values(porDia).sort((a,b)=>a-b), q=p=>vals[Math.floor((vals.length-1)*p)]||0;
+  const nivel=v=>!v?0:v<=q(.33)?1:v<=q(.66)?2:3;
+  let cel=""; for(let d=new Date(ini);d<=hoje;d.setDate(d.getDate()+1)){ const k=d.toLocaleDateString("sv-SE"), v=porDia[k]; cel+=`<span class="hm hm${nivel(v)}" title="${fmtDL(k)}${v?` · treino`:""}"></span>`; }
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Consistência</h2><span class="sub">${T} treino${T===1?"":"s"} previsto${T===1?"":"s"} por semana</span></div>
+    <div class="ev-g cons-g"><div class="ev-c"><b>${num(Math.round(cons))}%</b><span>dos treinos feitos · últimas ${ult8.length} semanas</span>${spark(ult8.map(pctW),120,26,"st-up")}</div>
+      <div class="ev-c${seq>=2?" up":""}"><b>${seq>=2?"🔥 ":""}${seq}</b><span>semana${seq===1?"":"s"} seguida${seq===1?"":"s"} com todos os treinos</span></div>
+      <div class="ev-c"><b>${num(media,1)}</b><span>treinos por semana · meta ${T}</span></div></div>
+    <p class="cap" style="margin:14px 0 6px">Últimos 12 meses</p><div class="hm-grade" role="img" aria-label="Calendário de treinos dos últimos 12 meses">${cel}</div>
+    <p class="fx-leg">menos <span class="hm hm1"></span><span class="hm hm2"></span><span class="hm hm3"></span> mais carga (PSE × minutos)</p></div>`;
+}
+
+// ===== 7. DOR x CARGA =====
+function renderDorCarga(){
+  const box=$("#dc-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const ss=(ALUNOS[ALUNO].sessoes||[]).filter(s=>s.data&&!s.cardio).sort((a,b)=>a.data<b.data?-1:1);
+  const ua=s=>s.pse!=null&&s.dur!=null?(+s.pse)*(+s.dur):null;
+  const regs=new Map(); ss.forEach(s=>doresDe(s).forEach(d=>regs.set(d.l,(regs.get(d.l)||0)+1)));
+  if(!regs.size){ box.innerHTML=`<p class="sub">Nenhuma dor registrada ainda.</p>`; return; }
+  const reg=[...regs.entries()].sort((a,b)=>b[1]-a[1])[0][0], sel=box.dataset.r&&regs.has(box.dataset.r)?box.dataset.r:reg;
+  const dorDe=(s,l)=>{ const d=doresDe(s).find(x=>x.l===l); return d?d.v:0; };
+  // sessão "pesada": carga da sessão acima de 1,5× a média das sessões dos 28 dias anteriores
+  const pesada=(s,i)=>{ const u=ua(s); if(u==null) return false; const ant=ss.slice(0,i).filter(x=>diasEntre(x.data,s.data)<=28&&ua(x)!=null).map(ua); if(ant.length<3) return false; return u>1.5*(ant.reduce((p,x)=>p+x,0)/ant.length); };
+  let nP=0,dP=0,nN=0,dN=0;
+  ss.forEach((s,i)=>{ const prox=ss[i+1]; if(!prox||diasEntre(s.data,prox.data)>4) return; const sub=dorDe(prox,sel)-dorDe(s,sel)>=2; if(pesada(s,i)){ nP++; if(sub) dP++; } else if(ua(s)!=null){ nN++; if(sub) dN++; } });
+  const tx=(a,b)=>b?Math.round(a/b*100):null;
+  box.innerHTML=`<div class="head" style="margin-top:6px"><h2>Dor × carga</h2><label style="min-width:170px">Região<select id="dc-reg">${[...regs.keys()].map(l=>`<option${l===sel?" selected":""}>${esc(l)}</option>`).join("")}</select></label></div>
+    <div class="chartbox" style="height:240px"><canvas id="dc-c"></canvas></div>
+    ${nP>=2?`<div class="dc-alerta${tx(dP,nP)>(tx(dN,nN)||0)+20?" forte":""}"><b>Depois de sessões pesadas, a dor em ${esc(sel)} subiu 2 pontos ou mais em ${dP} de ${nP} vezes (${tx(dP,nP)}%).</b> Depois de sessões normais: ${dN} de ${nN} (${tx(dN,nN)??"–"}%).</div>`:`<p class="sub">Ainda há poucas sessões pesadas (precisa de 2) para comparar com a taxa normal.</p>`}
+    <p class="sub" style="margin:6px 0 0">Sessão pesada: carga (PSE × minutos) acima de 1,5× a média das sessões dos 28 dias anteriores. "Subiu" = 2 pontos ou mais na sessão seguinte (até 4 dias depois). Não é diagnóstico: mostra a coincidência e a taxa normal, para você decidir.</p>${refsHtml(["spike","mcid","dor"])}`;
+  $("#dc-reg").addEventListener("change",ev=>{ box.dataset.r=ev.target.value; renderDorCarga(); });
+  const L=ss.slice(-30), o=baseOpts(); o.scales.y.title={display:true,text:"carga (UA)"}; o.scales.y2={position:"right",min:0,max:10,grid:{display:false},title:{display:true,text:"dor 0–10"},ticks:{color:css("--muted")}};
+  draw("dc-c",{type:"bar",data:{labels:L.map(s=>fmtD(s.data)),datasets:[{type:"bar",label:"Carga da sessão (UA)",data:L.map(ua),backgroundColor:L.map((s)=>pesada(s,ss.indexOf(s))?css("--ink"):css("--load")),borderRadius:4,order:2},
+    {type:"line",label:`Dor ${sel}`,data:L.map(s=>dorDe(s,sel)),yAxisID:"y2",borderColor:css("--pse"),backgroundColor:css("--pse"),borderWidth:2.5,pointRadius:4,order:1,datalabels:{display:false}}]},options:o});
+}
+
+// ===== 8. RECORDES + CONFETE =====
+function renderRecordesCards(){
+  const box=$("#rec-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const W=semanasExt(); if(!W.length){ box.innerHTML=""; return; } const wMax=Math.max(...W), mes=W.filter(w=>w>wMax-4);
+  const L=EXT.ex.map(e=>{ const kw=W.map(w=>({w,k:kgMax(e.sets[w])})).filter(x=>x.k!=null); if(kw.length<1) return null; const top=kw.reduce((b,x)=>x.k>b.k?x:b,kw[0]); const mesB=kw.filter(x=>mes.includes(x.w)); const mb=mesB.length?mesB.reduce((b,x)=>x.k>b.k?x:b,mesB[0]):null; return {e,kw,top,mb,recente:mes.includes(top.w)}; }).filter(Boolean).sort((a,b)=>b.top.w-a.top.w||b.top.k-a.top.k);
+  if(!L.length){ box.innerHTML=""; return; }
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Recordes</h2><span class="sub"><span class="rc-ouro">●</span> ouro: melhor de sempre, batido no último mês · <span class="rc-prata">●</span> prata: melhor do mês, abaixo do recorde</span></div>
+    <div class="rc-grade">${L.map(x=>`<div class="rc-card ${x.recente?"ouro":x.mb?"prata":""}"><div class="rc-top"><b>${x.e.ex}</b><span>${x.recente?"🏆":x.mb?"🥈":""}</span></div><div class="rc-meio"><div><div class="rc-v">${fmtKg(x.top.k)}</div><small>recorde · semana ${x.top.w}</small>${!x.recente&&x.mb?`<small class="rc-mes">melhor do mês: ${fmtKg(x.mb.k)}</small>`:""}</div>${spark(x.kw.map(y=>y.k),90,34,x.recente?"rc-o":"rc-p")}</div></div>`).join("")}</div></div>`;
+}
+function confete(){
+  const cv=document.createElement("canvas"); cv.className="confete"; cv.setAttribute("aria-hidden","true"); document.body.appendChild(cv);
+  const g=cv.getContext("2d"), W=cv.width=innerWidth, H=cv.height=innerHeight, cores=["#A0C16F","#E8C35A","#E07A5F","#7FB3D5","#F3F5EF"];
+  const P=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cores[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let t=0; const f=()=>{ t++; g.clearRect(0,0,W,H); P.forEach(p=>{ p.vy+=.35; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.fillStyle=p.c; g.globalAlpha=Math.max(0,1-t/150); g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); g.restore(); }); if(t<150) requestAnimationFrame(f); else cv.remove(); };
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches) f(); else cv.remove();
+}
+function checarRecordeNovo(){ // chamado depois de desenhar o treino: confete quando aparece um recorde que ainda não tinha
+  if(!ehPersonal()||!TR_T) return; const k=`eb_pr|${ALUNO}|${TR_T}|${TR_W}`;
+  const atuais=EXT.ex.filter(e=>e.t===TR_T&&recordeNaSemana(e,TR_W)).map(e=>desesc(e.ex));
+  let vistos=null; try{ vistos=JSON.parse(localStorage.getItem(k)||"null"); }catch(e){}
+  if(vistos){ const novos=atuais.filter(x=>!vistos.includes(x)); if(novos.length){ confete(); aviso51(`🏆 Recorde de carga: ${novos.join(", ")}!`); } }
+  try{ localStorage.setItem(k,JSON.stringify(atuais)); }catch(e){}
+}
+
+// ===== 10. FORÇA RELATIVA =====
+function pesoCorporal(){ const F=((ALUNOS[ALUNO]||{}).forca||[]).filter(f=>+f.peso>0).sort((a,b)=>a.data<b.data?1:-1); return F.length?{kg:+F[0].peso,data:F[0].data}:null; }
+function melhor1RM(nomeRe){ // teste de força (direto) ou estimado pelas séries
+  let best=null; ((ALUNOS[ALUNO]||{}).forca||[]).forEach(f=>{ if(nomeRe.test(norm(f.ex||""))){ const v=+f.reps>1?rm1(+f.kg,+f.reps):+f.kg; if(v&&(!best||v>best.v)) best={v,fonte:"teste",data:f.data}; } });
+  if(!best) EXT.ex.filter(e=>nomeRe.test(norm(desesc(e.ex)))).forEach(e=>semanasExt().forEach(w=>{ const s=rmSemana(e,w); if(s&&(!best||s.rm>best.v)) best={v:s.rm,fonte:"estimado",w}; }));
+  return best;
+}
+function renderForcaRel(){
+  const box=$("#fr-box"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; box.hidden=true; return; } box.hidden=false;
+  const pc=pesoCorporal(), L=[["Agachamento",/agach/],["Supino",/supino/],["Levantamento terra",/terra/],["Remada",/remada/],["Desenvolvimento",/desenvolv/]].map(([n,re])=>({n,b:melhor1RM(re)})).filter(x=>x.b);
+  const r=(a,b)=>{ const A=L.find(x=>x.n===a), B=L.find(x=>x.n===b); return A&&B?A.b.v/B.b.v:null; };
+  const rel=[["Terra / agachamento","Levantamento terra","Agachamento"],["Supino / agachamento","Supino","Agachamento"],["Remada / supino","Remada","Supino"],["Desenvolvimento / supino","Desenvolvimento","Supino"]].map(([t,a,b])=>({t,v:r(a,b)})).filter(x=>x.v!=null);
+  box.innerHTML=`<div class="panel"><div class="head"><h2>Força relativa e equilíbrio</h2><span class="sub">${pc?`peso corporal ${num(pc.kg,pc.kg%1?1:0)} kg (${fmtDL(pc.data)})`:"preencha o peso corporal no teste de força"}</span></div>
+    ${L.length?`<div class="fr-g">${L.map(x=>`<div class="ev-c"><b>${pc?num(x.b.v/pc.kg,2)+"×":num(Math.round(x.b.v))+" kg"}</b><span>${esc(x.n)}${pc?" · × peso corporal":""}</span><small class="ev-ant">1RM ${x.b.fonte==="teste"?"do teste":"estimado"}: ${num(Math.round(x.b.v))} kg</small></div>`).join("")}</div>`:`<p class="sub">Sem 1RM de agachamento, supino, terra, remada ou desenvolvimento ainda.</p>`}
+    ${rel.length?`<table class="fr-tab"><thead><tr><th>Relação entre levantamentos</th><th class="n">Aluno</th></tr></thead><tbody>${rel.map(x=>`<tr><td>${x.t}</td><td class="n">${num(x.v,2)}</td></tr>`).join("")}</tbody></table>`:""}
+    <p class="sub" style="margin:8px 0 0">Mostro só os valores do aluno. Não encontrei faixas de referência validadas para essas relações em alunos de academia, então não classifico como bom ou ruim. Serve para acompanhar a mudança de um bloco para o outro.</p></div>`;
+}
+
+// ===== 3. MÁQUINA OCUPADA (troca só para o dia) =====
+const TROCA_K=(e,w)=>`eb_troca|${ALUNO}|${e.t}|${w}|${desesc(e.ex)}`;
+function trocaDe(e,w){ try{ return JSON.parse(localStorage.getItem(TROCA_K(e,w))||"null"); }catch(x){ return null; } }
+function sugestoesTroca(e){ const gs=new Set(e.g||[]); const outros=EXT.ex.filter(x=>x!==e&&(x.g||[]).some(g=>gs.has(g))).map(x=>desesc(x.ex)); return [...new Set(outros)].filter(n=>n!==desesc(e.ex)).slice(0,3); }
+function abrirTroca(e,w,depois){
+  const sug=sugestoesTroca(e), atual=trocaDe(e,w);
+  const ov=document.createElement("div"); ov.className="fim-ov troca-ov"; ov.innerHTML=`<div class="fim-box" role="dialog" aria-modal="true" aria-labelledby="tr-tit"><h2 id="tr-tit">Máquina ocupada</h2><p class="fim-sub">Trocar <b>${e.ex}</b> só no treino de hoje. As séries ficam salvas na linha dele, marcadas como feitas no substituto, e essa semana não entra na evolução nem nos recordes dele.</p>
+    <div class="troca-op">${sug.map(n=>`<button type="button" class="btn ghost" data-n="${esc(n)}">${esc(n)}</button>`).join("")||`<p class="sub">Nenhum outro exercício do mesmo grupo no plano.</p>`}</div>
+    <label class="troca-outro">Outro exercício<input id="troca-txt" type="text" maxlength="60" placeholder="ex.: leg press 45" value="${atual&&!sug.includes(atual.n)?esc(atual.n):""}"></label>
+    <div class="fim-acoes"><button type="button" class="btn" id="troca-ok">Usar o que escrevi</button>${atual?`<button type="button" class="btn ghost" id="troca-desf">Desfazer a troca</button>`:""}<button type="button" class="btn ghost" id="troca-x">Cancelar</button></div></div>`;
+  document.body.appendChild(ov);
+  const fechar=()=>ov.remove(), usar=n=>{ n=String(n||"").trim(); if(!n) return; try{ localStorage.setItem(TROCA_K(e,w),JSON.stringify({n,em:Date.now()})); }catch(x){} fechar(); depois&&depois(); };
+  ov.querySelectorAll(".troca-op button").forEach(b=>b.addEventListener("click",()=>usar(b.dataset.n)));
+  ov.querySelector("#troca-ok").addEventListener("click",()=>usar(ov.querySelector("#troca-txt").value));
+  ov.querySelector("#troca-x").addEventListener("click",fechar); ov.addEventListener("click",ev=>{ if(ev.target===ov) fechar(); });
+  const d=ov.querySelector("#troca-desf"); if(d) d.addEventListener("click",()=>{ try{ localStorage.removeItem(TROCA_K(e,w)); }catch(x){} fechar(); depois&&depois(); });
+  ov.querySelector(".troca-op button, #troca-txt").focus();
+}
+function ligarTrocas(){ // botão em cada exercício do treino aberto
+  if(!ehPersonal()) return;
+  document.querySelectorAll('section[data-view="treino"] article.ex[data-i]').forEach(card=>{ const e=EXT.ex[+card.dataset.i]; if(!e||card.querySelector(".troca-bt")) return;
+    const h=card.querySelector("header"); if(!h) return; const t=trocaDe(e,TR_W)||trocaSalva(e,TR_W);
+    const b=document.createElement("button"); b.type="button"; b.className="troca-bt"; b.textContent=t?`⇄ Hoje: ${t.n}`:"⇄ Máquina ocupada"; if(t) b.classList.add("on");
+    b.addEventListener("click",ev=>{ ev.stopPropagation(); abrirTroca(e,TR_W,()=>{ renderTreino(); }); }); h.appendChild(b); });
+}
+// trocas que já foram salvas no servidor (aba Trocas): tiram a semana da evolução do exercício original
+function trocaSalva(e,w){ const L=((ALUNOS[ALUNO]||{}).trocas)||[]; const x=L.find(t=>t.treino===e.t&&+t.semana===+w&&norm(t.original)===norm(desesc(e.ex))); return x?{n:x.feito}:null; }
+function aplicarTrocasExt(){ // move as séries feitas no substituto para e.setsTroca, assim nenhum cálculo de evolução usa
+  const L=((ALUNOS[ALUNO]||{}).trocas)||[]; if(!L.length) return;
+  EXT.ex.forEach(e=>{ L.filter(t=>t.treino===e.t&&norm(t.original)===norm(desesc(e.ex))).forEach(t=>{ const w=+t.semana; if(e.sets[w]&&e.sets[w].length){ e.setsTroca=e.setsTroca||{}; e.setsTroca[w]={feito:t.feito,ss:e.sets[w]}; delete e.sets[w]; } }); });
+}
+
+function aviso51(t){ const d=document.createElement("div"); d.className="aviso51"; d.setAttribute("role","status"); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.classList.add("sai"),3200); setTimeout(()=>d.remove(),3800); }
 
 // ---------- fim do treino: quadro com a PSE e depois a observação ----------
 function abrirFimTreino(t,w,min,passo){
@@ -2775,6 +3086,7 @@ function renderForca(){
       <label>Data<input id="fo-data" type="date" value="${hoje}" max="${hoje}"></label>
       <label>Carga (kg)<input id="fo-kg" type="text" inputmode="decimal" maxlength="6"></label>
       <label>Repetições<input id="fo-reps" type="number" inputmode="numeric" min="1" max="12"></label>
+      <label>Peso corporal (kg)<input id="fo-peso" type="text" inputmode="decimal" maxlength="6" placeholder="${(pesoCorporal()||{}).kg||"opcional"}"></label>
       <label class="larga">Observação<input id="fo-obs" maxlength="200" placeholder="opcional"></label>
       <div class="larga forca-acoes"><span id="fo-prev" class="fo-prev">1RM estimado: –</span><button type="submit" class="btn" id="fo-salvar">Salvar teste</button></div>
       <p class="msg" id="fo-msg" role="status"></p></form>`:"";
@@ -2796,7 +3108,7 @@ function renderForca(){
     $("#forca-form").addEventListener("submit",async ev=>{ ev.preventDefault();
       const ex=$("#fo-ex").value==="__outro"?$("#fo-outro").value.trim():$("#fo-ex").value;
       const b=$("#fo-salvar"), msg=$("#fo-msg"); b.disabled=true; msg.textContent="Salvando…";
-      try{ await api({acao:"salvarForca",token:TOKEN,nome:ALUNO,forca:{ex,data:$("#fo-data").value,kg:$("#fo-kg").value,reps:$("#fo-reps").value,obs:$("#fo-obs").value}}); await recarregarAluno("Teste de força salvo."); }
+      try{ await api({acao:"salvarForca",token:TOKEN,nome:ALUNO,forca:{ex,data:$("#fo-data").value,kg:$("#fo-kg").value,reps:$("#fo-reps").value,obs:$("#fo-obs").value,peso:($("#fo-peso")||{}).value||""}}); await recarregarAluno("Teste de força salvo."); }
       catch(e){ msg.textContent=(e&&e.mensagem)||"Não consegui salvar. Tente de novo."; b.disabled=false; } });
     box.querySelectorAll(".fo-del").forEach(b=>b.addEventListener("click",async()=>{ if(!confirm("Apagar este teste de força da planilha?")) return; b.disabled=true;
       try{ await api({acao:"removerForca",token:TOKEN,nome:ALUNO,linha:+b.dataset.l,ex:desesc(b.dataset.ex)}); await recarregarAluno("Teste apagado."); }catch(e){ alert((e&&e.mensagem)||"Não consegui apagar."); b.disabled=false; } }));
@@ -2844,6 +3156,7 @@ function renderMapa(){
   const gs=Object.entries(porGrupo).sort((a,b)=>b[1]-a[1]);
   box.innerHTML=`<div class="mapa-figs">${fig("Frente",CORPO_F)}${fig("Costas",CORPO_C)}</div>
     <ul class="mapa-lista">${gs.map(([g,n])=>`<li data-g="${encodeURIComponent(g)}"><span style="background:color-mix(in srgb,var(--brand) ${Math.round(25+75*n/Math.max(...gs.map(x=>x[1])))}%,var(--surface))"></span>${g}<b>${n}</b></li>`).join("")||"<li>Sem séries nesta semana.</li>"}</ul>`;
+  try{ renderFaixaSeries(); }catch(e){ console.error(e); }
   ligarMapaClique();
 }
 
@@ -2982,7 +3295,7 @@ function resumoAnalise(a){
   if(a.aviso) partes.push(a.aviso);
   return partes.join(" · ");
 }
-function leituraPerda(p){ if(p==null) return ""; if(p<10) return "Velocidade praticamente mantida: a série ficou longe da falha."; if(p<20) return "Queda moderada de velocidade: esforço intermediário."; if(p<35) return "Queda grande de velocidade: a série chegou perto da falha."; return "Queda muito grande de velocidade: série na falha ou muito perto dela."; }
+function leituraPerda(p){ if(p==null) return ""; if(p<20) return `Perda de velocidade de ${num(Math.round(p))}%: abaixo de 20%, a série ficou longe da falha (Pareja-Blanco et al., 2017).`; if(p<40) return `Perda de velocidade de ${num(Math.round(p))}%: entre 20% e 40%, esforço alto, ainda antes da falha (Pareja-Blanco et al., 2017).`; return `Perda de velocidade de ${num(Math.round(p))}%: 40% ou mais, no agachamento a série chega à falha ou muito perto (Pareja-Blanco et al., 2017).`; }
 
 // ---- rastreio da anilha (comparação de blocos em tons de cinza, no próprio celular) ----
 const BARRA_W=320; // largura da imagem reduzida usada no rastreio
@@ -3736,7 +4049,8 @@ function renderExec(forcar){
 
 // ---------- análise quadro a quadro ----------
 async function buscarQuadro(v,t){ await new Promise(ok=>{ let feito=false; const fim=()=>{ if(feito) return; feito=true; v.removeEventListener("seeked",fim); ok(); }; v.addEventListener("seeked",fim); v.currentTime=t; setTimeout(fim,2500); });
-  if(v.requestVideoFrameCallback) await new Promise(ok=>{ let f=false; v.requestVideoFrameCallback(()=>{ f=true; ok(); }); setTimeout(()=>{ if(!f) ok(); },120); }); }
+  if(v.requestVideoFrameCallback) await new Promise(ok=>{ let f=false; v.requestVideoFrameCallback(()=>{ f=true; ok(); }); setTimeout(()=>{ if(!f) ok(); },120); });   try{ renderPerfilVel(); }catch(e){ console.error(e); }
+}
 // no computador (sem tela de toque) baixa o arquivo direto; no celular/iPad abre o compartilhar (salvar em Arquivos, WhatsApp…)
 const ehComputador=()=>!(navigator.maxTouchPoints>0)&&matchMedia("(pointer:fine)").matches;
 function compensarCamera(track,a){
@@ -4051,7 +4365,7 @@ async function execSalvar(o){
     const coach=await enviarArquivo(id,"coach",o.coach,base,rot("o vídeo do treinador")); feito=1;
     const orig=await enviarArquivo(id,"orig",o.limpo,base,rot("o vídeo original")); feito=2;
     const pid=await enviarArquivo(id,"pose",pose,base,rot("os pontos")); feito=3;
-    await api({acao:"videoRegistrar",token:TOKEN,nome:ALUNO,id,arquivos:{coach,orig,pose:pid},meta:{data:meta.data,treino:meta.treino,semana:meta.semana,serie:meta.serie,vista:a.vista,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,resumo:resumoAnalise(a)}});
+    await api({acao:"videoRegistrar",token:TOKEN,nome:ALUNO,id,arquivos:{coach,orig,pose:pid},meta:{data:meta.data,treino:meta.treino,semana:meta.semana,serie:meta.serie,vista:a.vista,ex:meta.ex,kg:meta.kg,reps:a.reps.length,perda:a.perda,conc:a.conc,exc:a.exc,amp:a.amp,vmax:a.modo==="barra"?Math.max(0,...a.reps.map(r=>r.velC||0))||null:null,resumo:resumoAnalise(a)}});
     if(meta.substitui){ try{ await api({acao:"removerVideo",token:TOKEN,nome:ALUNO,id:meta.substitui}); }catch(e){} }
     msg.textContent="Salvo!"; vidFechar(); await recarregarAluno("Análise salva."); if(view==="exec") renderExec(true);
   }catch(e){ msg.textContent=(e&&e.mensagem)||"Não consegui enviar. Confira a internet e toque em Salvar de novo."; b.disabled=false; }
@@ -4345,7 +4659,7 @@ async function recarregarAluno(aviso){
 
 // a aba Treino entra no ciclo de desenho dos painéis
 const _renderAllBase=renderAll;
-renderAll=function(){ _renderAllBase(); if(!NA_HOME&&view==="treino") renderTreino(); if(!NA_HOME&&view==="cardio") renderCardio(); if(!NA_HOME&&view==="resumo"){ renderDor(); renderObsLista(); } if(!NA_HOME) renderAvisoCron(); else { const a=$("#aviso-cron"); if(a) a.hidden=true; } };
+renderAll=function(){ _renderAllBase(); if(!NA_HOME&&view==="treino") renderTreino(); if(!NA_HOME&&view==="cardio") renderCardio(); if(!NA_HOME&&view==="resumo"){ renderDor(); renderObsLista(); try{ renderDorCarga(); renderConsistencia(); }catch(e){ console.error(e); } } if(!NA_HOME) renderAvisoCron(); else { const a=$("#aviso-cron"); if(a) a.hidden=true; } };
 
 
 // ---------- v24: páginas de detalhe (Esforço e Cargas) ----------
@@ -4582,7 +4896,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224124000";
+const APP_VER="20261224160000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -4641,7 +4955,7 @@ function aplicarRasc(){
   const cards=new Set(); reenviar.forEach(x=>{ const c=x.closest(".ex"); if(c&&!cards.has(c)){ cards.add(c); RASC_REAPLICANDO=true; try{ x.dispatchEvent(new Event("input",{bubbles:true})); }finally{ RASC_REAPLICANDO=false; } } });
 }
 const _renderTreino26=renderTreino;
-renderTreino=function(){ _renderTreino26.apply(this,arguments); aplicarRasc(); };
+renderTreino=function(){ _renderTreino26.apply(this,arguments); aplicarRasc(); try{ ligarTrocas(); checarRecordeNovo(); }catch(e){ console.error(e); } };
 
 // eixo dos gráficos por sessão: data em cima, treino e semana embaixo (v27)
 function rotSess(s){ const curto=window.innerWidth<600; return [fmtD(s.data), s.cardio?"Cardio":(s.treino?(curto?"":"Treino ")+s.treino+(s.semana!=null?(curto?"·S":" · S")+s.semana:""):"")]; }
