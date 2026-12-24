@@ -1412,7 +1412,7 @@ function renderReg(){
 
 // ---------- carga externa ----------
 const vlSets=ss=>ss.reduce((p,[r,k])=>p+r*k,0);
-const vlEx=(e,w)=>e.sets[w]?vlSets(e.sets[w]):null;
+const vlEx=(e,w)=>e.sets[w]&&!tempoNaSemana(e,w)?vlSets(e.sets[w]):null; // por tempo não tem volume load (segundos não são repetições)
 const semanasExt=()=>{const ws=new Set();EXT.ex.forEach(e=>Object.keys(e.sets).forEach(w=>ws.add(+w)));return [...ws].sort((a,b)=>a-b);};
 function vlSemana(w){const v=EXT.ex.map(e=>vlEx(e,w)).filter(x=>x!=null);return v.length?v.reduce((p,c)=>p+c,0):null;}
 const tcolor=i=>css(["--ink","--dur","--brand","--wb4","--wb5","--pse"][i%6]);
@@ -1425,7 +1425,7 @@ function renderExt(){
   const tot=W.reduce((p,w)=>p+(vlSemana(w)||0),0);
   const series=EXT.ex.reduce((p,e)=>p+Object.values(e.sets).reduce((a,s)=>a+s.length,0),0);
   const lw=W[W.length-1], pw=W[W.length-2];
-  const dv=pw?vlSemana(lw)/vlSemana(pw)-1:null;
+  const dv=pw&&vlSemana(pw)&&vlSemana(lw)!=null?vlSemana(lw)/vlSemana(pw)-1:null;
   const datas=DRIVE.map(s=>s.data).sort();
   $("#extSub").textContent=`${EXT.ex.length} exercícios em ${TREINOS.length} treinos · semanas ${W[0]} a ${lw} ${datas.length?` · ${fmtDL(datas[0])} a ${fmtDL(datas[datas.length-1])}`:" · nenhuma sessão registrada ainda"}`;
   $("#kpis-ext").innerHTML=`
@@ -2119,7 +2119,7 @@ function renderTreino(){
          <td><input class="in" data-k="${k}" data-f="1" type="text" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(val0(kg))}" aria-label="Carga da ${k+1}ª série em kg"><span class="pc-txt" aria-hidden="true">PC</span></td>
         <td class="vs">${a?`${num(a[0])} × ${fmtKg(a[1])}`:"–"}</td></tr>`;}).join("");
     const linkOk=e.link&&/^https?:\/\//i.test(e.link);
-    const vl=ss.length?vlSets(ss):null;
+    const vl=ss.length&&!tempoNaSemana(e,TR_W)?vlSets(ss):null;
     const sug=sugestaoCarga(e,TR_W), pr=recordeNaSemana(e,TR_W), semFeita=treinoFeito(TR_T,TR_W)&&!(CRON&&CRON.aluno===ALUNO&&CRON.treino===TR_T&&CRON.semana===TR_W);
     const presc=[[pw.reps,un?"tempo":"repetições"],[pw.int,"intervalo"],[vl!=null?num(vl):"","volume load"]].filter(([v])=>v!=null&&v!=="");
     const temMet=!!(metodo||descs.some(([,d])=>d)||notaSem);
@@ -2322,12 +2322,12 @@ function evolucaoTreino(t,ate){
   let c0=0,c1=0,evol=0,comp=0,rec=0,repsN=0,setsN=0,vlTot=0;
   exs.forEach(e=>{ const ws=W.filter(w=>(e.sets[w]||[]).length); if(!ws.length) return;
     const ini=kgMax(e.sets[ws[0]]), fim=kgMax(e.sets[ws[ws.length-1]]);
-    ws.forEach(w=>{ vlTot+=vlSets(e.sets[w]); });
+    ws.forEach(w=>{ vlTot+=vlEx(e,w)||0; });
     const ult=e.sets[ws[ws.length-1]]; repsN+=repsSoma(ult); setsN+=ult.length;
     if(ws.length>1){ comp++; const r0=repsSoma(e.sets[ws[0]]), r1=repsSoma(ult); if((ini!=null&&fim!=null&&fim>ini)||(ini===fim&&r1>r0)||(ini==null&&fim==null&&r1>r0)) evol++;
       const antes=ws.slice(0,-1).map(w=>kgMax(e.sets[w])).filter(x=>x!=null); if(fim!=null&&antes.length&&fim>Math.max(...antes)) rec++; }
     if(ini!=null&&fim!=null){ c0+=ini; c1+=fim; } });
-  const vl0=exs.reduce((p,e)=>p+(e.sets[w0]?vlSets(e.sets[w0]):0),0), vl1=exs.reduce((p,e)=>p+(e.sets[wl]?vlSets(e.sets[wl]):0),0);
+  const vl0=exs.reduce((p,e)=>p+(vlEx(e,w0)||0),0), vl1=exs.reduce((p,e)=>p+(vlEx(e,wl)||0),0);
   // frequência: treinos feitos / previstos até a última semana com registro (todos os treinos do aluno)
   const wMax=Math.max(...TREINOS.flatMap(x=>semanasDoTreino(x,ate)),1), feitos=TREINOS.reduce((p,x)=>p+Array.from({length:wMax},(_,i)=>i+1).filter(w=>treinoFeito(x,w)||semanasDoTreino(x,w).includes(w)).length,0);
   // última sessão x a anterior (do mesmo treino)
@@ -2335,7 +2335,7 @@ function evolucaoTreino(t,ate){
     exs.forEach(e=>{ const A=e.sets[wp]||[], B=e.sets[wl]||[]; if(B.length){ rb+=repsSoma(B); nb+=B.length; } if(A.length){ ra+=repsSoma(A); na+=A.length; } if(!A.length||!B.length) return; cmp2++;
       const a=kgMax(A), b=kgMax(B); if(a!=null&&b!=null){ ca+=a; cb+=b; } if((a!=null&&b!=null&&b>a)||(a===b&&repsSoma(B)>repsSoma(A))) ev2++;
       const antes=W.filter(w=>w<wl).map(w=>kgMax(e.sets[w])).filter(x=>x!=null); if(b!=null&&antes.length&&b>Math.max(...antes)) rec2++; });
-    const vlA=exs.reduce((p,e)=>p+(e.sets[wp]?vlSets(e.sets[wp]):0),0);
+    const vlA=exs.reduce((p,e)=>p+(vlEx(e,wp)||0),0);
     ult={wp,wl,cargaPct:ca>0?pctEv(ca,cb):null,repsA:na?ra/na:null,repsB:nb?rb/nb:null,evol:ev2,comp:cmp2,rec:rec2,vlA,vlB:vl1,vlPct:pctEv(vlA,vl1)}; }
   const semAtual=TR_W||wMax, feitosSem=TREINOS.filter(x=>treinoFeito(x,semAtual)).length;
   return {W,n:W.length,c0,c1,cargaPct:W.length>1?pctEv(c0,c1):null,ult,semAtual,feitosSem,repsMed:setsN?repsN/setsN:null,freq:TREINOS.length?Math.min(100,feitos/(TREINOS.length*wMax)*100):null,
@@ -2395,14 +2395,14 @@ function leituraSessao(t,w){
   if(difs.length) L.push(`Carga subiu em ${sobe}, caiu em ${cai}, manteve em ${igual}${med!=null?` (${fmtPct(med)} em média)`:""} em relação à sessão anterior.`);
   const tot=rSobe+rCai+rIgual; L.push(rSobe>rCai&&rSobe>=rIgual?`Repetições subiram em ${rSobe} de ${tot} exercícios.`:rCai>rSobe&&rCai>=rIgual?`Repetições caíram em ${rCai} de ${tot} exercícios.`:`Repetições mantidas em relação à sessão anterior${rSobe||rCai?` (subiram em ${rSobe}, caíram em ${rCai})`:""}.`);
   if(recs.length) L.push(`Novo recorde de carga: ${recs.slice(0,3).join(", ")}${recs.length>3?` e mais ${recs.length-3}`:""}.`);
-  const v0=EXT.ex.filter(e=>e.t===t).reduce((p,e)=>{ let k=w-1; while(k>=1&&!(e.sets[k]||[]).length) k--; return p+(k>=1?vlSets(e.sets[k]):0); },0), v1=EXT.ex.filter(e=>e.t===t).reduce((p,e)=>p+(e.sets[w]?vlSets(e.sets[w]):0),0);
+  const v0=EXT.ex.filter(e=>e.t===t).reduce((p,e)=>{ let k=w-1; while(k>=1&&!(e.sets[k]||[]).length) k--; return p+(k>=1?vlEx(e,k)||0:0); },0), v1=EXT.ex.filter(e=>e.t===t).reduce((p,e)=>p+(vlEx(e,w)||0),0);
   if(v0>0&&v1>0) L.push(`Volume da sessão: ${num(Math.round(v1))} kg (${fmtPct(pctEv(v0,v1))}).`);
   return L;
 }
 // mapa muscular: tocar num grupo abre a evolução dele
 function evolucaoGrupo(g){
   const W=semanasExt(), exs=EXT.ex.filter(e=>e.g.includes(g)&&Object.values(e.sets).some(s=>(s||[]).length));
-  const porSem=W.map(w=>({w,vl:exs.reduce((p,e)=>p+(e.sets[w]?vlSets(e.sets[w]):0),0)})).filter(x=>x.vl>0);
+  const porSem=W.map(w=>({w,vl:exs.reduce((p,e)=>p+(vlEx(e,w)||0),0)})).filter(x=>x.vl>0);
   const linhas=exs.map(e=>{ const ws=W.filter(w=>(e.sets[w]||[]).length); const a=kgMax(e.sets[ws[0]]), b=kgMax(e.sets[ws[ws.length-1]]); return {e,a,b,p:ws.length>1?pctEv(a,b):null,n:ws.length}; });
   const c0=linhas.reduce((p,l)=>p+(l.a&&l.b?l.a:0),0), c1=linhas.reduce((p,l)=>p+(l.a&&l.b?l.b:0),0);
   return {exs,porSem,linhas,c0,c1,p:porSem.length>1?pctEv(c0,c1):null};
@@ -2414,7 +2414,7 @@ function abrirGrupoMapa(g){
   document.querySelectorAll(".mapa-lista li").forEach(li=>li.classList.toggle("on",li.dataset.g===g));
   const W=semanasExt().filter(w=>ev.exs.some(e=>(e.sets[w]||[]).length));
   const dataSem=w=>{ const ds=[...new Set(ev.exs.filter(e=>(e.sets[w]||[]).length).map(e=>dataDe(e.t,w)).filter(Boolean))].sort(); return ds[0]||null; };
-  const MET={vol:{n:"Volume",u:"kg",f:w=>ev.exs.reduce((p,e)=>p+(e.sets[w]?vlSets(e.sets[w]):0),0),d:"repetições × carga de todas as séries do grupo"},
+  const MET={vol:{n:"Volume",u:"kg",f:w=>ev.exs.reduce((p,e)=>p+(vlEx(e,w)||0),0),d:"repetições × carga de todas as séries do grupo"},
     carga:{n:"Carga",u:"kg",f:w=>ev.exs.reduce((p,e)=>p+(kgMax(e.sets[w])||0),0),d:"soma da maior carga de cada exercício do grupo"},
     series:{n:"Séries",u:"séries",f:w=>ev.exs.reduce((p,e)=>p+((e.sets[w]||[]).length),0),d:"séries feitas para o grupo"}};
   let met=box.dataset.met&&MET[box.dataset.met]?box.dataset.met:"vol", sel=W.length-1;
@@ -2439,7 +2439,7 @@ function abrirGrupoMapa(g){
     el.innerHTML=`<div class="mg-det-cab"><div><b>Semana ${w}</b>${d?`<span>${fmtDL(d)}</span>`:""}</div><div class="mg-det-v"><b>${fmtV(v,met)}</b>${va!=null?`<em class="${v>va?"up":v<va?"down":""}">${fmtPct(pctEv(va,v))} vs semana ${W[sel-1]}</em>`:`<em>primeira semana</em>`}</div></div>
       <table class="mg-tab"><thead><tr><th>Exercício</th><th>Séries</th><th>Maior carga</th><th>Volume</th></tr></thead><tbody>${exs.map(e=>{ const ss=e.sets[w], mk=kgMax(ss); let ant=null; for(let k=sel-1;k>=0;k--) if((e.sets[W[k]]||[]).length){ ant=kgMax(e.sets[W[k]]); break; }
         const dk=mk!=null&&ant!=null?mk-ant:null;
-        return `<tr><td>${e.ex}<small>Treino ${esc(e.t)}</small></td><td class="n">${ss.map(x=>num(+x[0])).join("/")}</td><td class="n">${mk!=null?fmtKg(mk):"PC"}${dk?`<em class="${dk>0?"up":"down"}">${dk>0?"+":"−"}${num(Math.abs(dk),dk%1?1:0)}</em>`:""}</td><td class="n">${num(Math.round(vlSets(ss)))}</td></tr>`; }).join("")}</tbody></table>`;
+        return `<tr><td>${e.ex}<small>Treino ${esc(e.t)}</small></td><td class="n">${ss.map(x=>num(+x[0])).join("/")}</td><td class="n">${mk!=null?fmtKg(mk):"PC"}${dk?`<em class="${dk>0?"up":"down"}">${dk>0?"+":"−"}${num(Math.abs(dk),dk%1?1:0)}</em>`:""}</td><td class="n">${vlEx(e,w)==null?"–":num(Math.round(vlEx(e,w)))}</td></tr>`; }).join("")}</tbody></table>`;
     const c=charts["mg-c"]; if(c){ c.setActiveElements([{datasetIndex:0,index:sel}]); c.update("none"); } };
   const grafico=()=>{ const m=MET[met], vals=W.map(m.f), brand=css("--brand"), ink=css("--ink-2"), line=css("--line"), mudo=css("--muted");
     $("#mg-desc").textContent=m.d; box.querySelectorAll(".mg-met button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===met));
@@ -3055,6 +3055,13 @@ function unidadeTempo(t){
   const seg=(n,u)=>+n*(u[0]==="m"?60:1), u2=m[4]||m[2];
   return seg(m[3]||m[1],u2)<=120?"segundos":"minutos";
 }
+// a série da semana w foi por tempo? Semana sem prescrição usa a mais próxima preenchida
+function tempoNaSemana(e,w){
+  const r=k=>((e.p&&e.p[k])||{}).reps, ok=k=>r(k)!=null&&String(r(k)).trim()!=="";
+  if(ok(w)) return !!unidadeTempo(r(w));
+  const ks=Object.keys(e.p||{}).filter(ok).sort((a,b)=>Math.abs(a-w)-Math.abs(b-w)||a-b);
+  return !!(ks.length&&unidadeTempo(r(ks[0])));
+}
 const porTempo=(e,...ws)=>ws.some(w=>unidadeTempo(((e.p&&e.p[w])||{}).reps));
 function sugestaoCarga(e,w){
   let ant=null; for(let k=w-1;k>=1;k--) if(e.sets[k]&&e.sets[k].length){ ant={w:k,ss:e.sets[k]}; break; }
@@ -3068,7 +3075,7 @@ function sugestaoCarga(e,w){
 }
 // v46: força (1RM estimado, recordes, teste de força) e mapa muscular
 const rm1=(kg,r)=>(kg>1&&r>=1&&r<=12)?kg*100/(102.78-2.78*r):null; // Brzycki
-function rmSemana(e,w){ let b=null,set=null; (e.sets[w]||[]).forEach(([r,k])=>{ const v=rm1(k,r); if(v!=null&&(b==null||v>b)){ b=v; set=[r,k]; } }); return b==null?null:{rm:b,set}; }
+function rmSemana(e,w){ if(tempoNaSemana(e,w)) return null; let b=null,set=null; (e.sets[w]||[]).forEach(([r,k])=>{ const v=rm1(k,r); if(v!=null&&(b==null||v>b)){ b=v; set=[r,k]; } }); return b==null?null:{rm:b,set}; }
 const fmtRm=v=>v==null?"–":num(Math.round(v));
 function recordesRm(){
   const W=semanasExt(), out=[];
@@ -4825,11 +4832,11 @@ const TEMAS_C={
           const ws=W.filter(w=>e.sets[w]);
           const ks=Object.values(e.sets).flat().map(x=>x[1]); const mxk=ks.length?Math.max(...ks):null; const pc=ks.length&&ks.every(k=>k<=1);
           const wRec=ws.find(w=>e.sets[w].some(x=>x[1]===mxk));
-          const vs=ws.map(w=>vlEx(e,w)); const vr=vs.length>1?vs[vs.length-1]/vs[0]-1:null;
+          const vs=ws.map(w=>vlEx(e,w)); const vr=vs.length>1&&vs[0]&&vs[vs.length-1]!=null?vs[vs.length-1]/vs[0]-1:null;
           return `<article class="det-s" data-k="ex${i}"><header><div><b>${esc(e.ex)}</b><span>${esc(e.g.join(", "))}</span></div></header>
             ${ws.length?`<div class="det-kpis">${detKpi(pc?"Peso corporal":"Carga máxima",pc?"reps":num(mxk,mxk%1?1:0)+" kg")}${detKpi("Volume load (1ª → última)",pct(vr))}${detKpi("Semanas feitas",ws.length)}</div>
             <div class="tablewrap"><table class="dp-tab"><tr><th>Semana</th><th>Séries (reps × carga)</th><th>Volume</th></tr>${ws.map((w,j)=>{ const d=EXT.dates[e.t]&&EXT.dates[e.t][w]; const ss=e.sets[w];
-              const dv=j>0&&vs[j-1]?vs[j]/vs[j-1]-1:null;
+              const dv=j>0&&vs[j-1]&&vs[j]!=null?vs[j]/vs[j-1]-1:null;
               return `<tr><td>S${w}${w===wRec&&!pc?" 🏆":""}<small class="dt">${d?fmtD(d):"sem data"}</small></td><td class="sets">${ss.map(fmtSet).join("<br>")}</td><td>${num(vlEx(e,w))}${dv!=null?` <small class="${dv>0.005?"up":dv<-0.005?"down":""}">${pct(dv)}</small>`:""}</td></tr>`; }).join("")}</table></div>`
             :'<p class="det-vazio">Sem séries lançadas ainda.</p>'}</article>`; }).join("")}</section>`; }).join(""); }},
   vsem:{nome:"Volume por semana",tit:"Volume load por semana",sub:"Soma de repetições × carga de todas as séries da semana, separada por treino e por exercício.",
@@ -4837,7 +4844,7 @@ const TEMAS_C={
       const mx=Math.max(1,...EXT.ex.flatMap(e=>W.map(w=>vlEx(e,w)||0)));
       return [...W].reverse().map((w,i,arr)=>{ const tot=vlSemana(w), ant=W[W.indexOf(w)-1]; const dv=ant&&vlSemana(ant)?tot/vlSemana(ant)-1:null;
         return `<section class="det-w" data-k="w${w}"><h2>Semana ${w}</h2><div class="det-kpis">${detKpi("Volume load",num(tot)+" kg")}${detKpi("vs semana anterior",pct(dv))}${TREINOS.map(t=>{const v=EXT.ex.filter(e=>e.t===t).map(e=>vlEx(e,w)).filter(x=>x!=null);return v.length?detKpi("Treino "+esc(t),num(v.reduce((a,b)=>a+b,0))+" kg"):"";}).join("")}</div>
-          <div class="dp-lista">${EXT.ex.filter(e=>e.sets[w]).sort((a,b)=>vlEx(b,w)-vlEx(a,w)).map(e=>dpLinha("",esc(e.ex),"Treino "+esc(e.t)+" · "+e.sets[w].map(fmtSet).join(" · "),dpVal("",num(vlEx(e,w))+" kg",""),dpBar(vlEx(e,w)/mx,"--load"))).join("")}</div></section>`; }).join(""); }},
+          <div class="dp-lista">${EXT.ex.filter(e=>e.sets[w]).sort((a,b)=>vlEx(b,w)-vlEx(a,w)).map(e=>dpLinha("",esc(e.ex),"Treino "+esc(e.t)+" · "+e.sets[w].map(fmtSet).join(" · "),dpVal("",vlEx(e,w)==null?"por tempo":num(vlEx(e,w))+" kg",""),dpBar(vlEx(e,w)/mx,"--load"))).join("")}</div></section>`; }).join(""); }},
   vgrp:{nome:"Volume por grupo",tit:"Volume load por grupo muscular",sub:"Quanto cada grupo muscular recebeu de volume (reps × carga), semana a semana, e de quais exercícios veio.",
     html:()=>{ const {W,G}=vlGrupos(); if(!W.length) return '<p class="det-vazio">Nenhuma carga registrada ainda.</p>';
       const tot=g=>W.reduce((p,w)=>p+(G[g][w]||0),0); const gs=Object.keys(G).filter(g=>tot(g)>0).sort((a,b)=>tot(b)-tot(a));
@@ -4909,7 +4916,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224203500";
+const APP_VER="20261224205000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
@@ -4994,7 +5001,7 @@ function infoFotoTreino(t,w,min){
   const s=sessaoDe(t,w)||{};
   const exs=(EXT.ex||[]).filter(e=>e.t===t&&e.sets&&e.sets[w]&&e.sets[w].length);
   const series=exs.reduce((n,e)=>n+e.sets[w].length,0);
-  const vol=exs.reduce((n,e)=>n+(ehPC(e)?0:vlSets(e.sets[w])),0);
+  const vol=exs.reduce((n,e)=>n+(ehPC(e)?0:vlEx(e,w)||0),0);
   const rec=exs.filter(e=>{ try{ return recordeNaSemana(e,w); }catch(x){ return false; } }).length;
   const dur=min||s.dur||null, pse=s.pse!=null?s.pse:null;
   const data=s.data||(typeof dataDe==="function"&&dataDe(t,w))||new Date().toLocaleDateString("sv-SE");
