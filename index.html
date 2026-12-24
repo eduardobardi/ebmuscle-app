@@ -2304,7 +2304,7 @@ function aplicarLocal(p){
 
 // ---------- v50: atendimento personal (só alunos do personal presencial) ----------
 // 2º passo: mostrar o que já foi feito · 3º passo: meta da sessão · 5º passo: leitura rápida ao encerrar · mapa muscular que abre a evolução do grupo
-const PERSONAL=["Aluno 1","Aluno 2","Aluno 3","Aluno 4","Aluno 5","Aluno 6"];
+const PERSONAL=["Aluno 1","Aluno 2","Aluno 3","Aluno 4","Aluno 5","Aluno 6","Aluno 7","Aluno 8"];
 const ehPersonal=()=>!!ALUNO&&PERSONAL.some(n=>norm(n)===norm(desesc(ALUNO)));
 const kgMax=ss=>{ const k=(ss||[]).map(x=>+x[1]).filter(x=>x>1); return k.length?Math.max(...k):null; };
 const repsSoma=ss=>(ss||[]).reduce((p,x)=>p+(+x[0]||0),0);
@@ -4896,7 +4896,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224160000";
+const APP_VER="20261224165000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
