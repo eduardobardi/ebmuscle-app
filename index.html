@@ -656,7 +656,22 @@ dl.campos > .vid-row{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 0}
 .mapa-lista li span{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
 .mapa-lista li b{margin-left:auto;font-family:var(--f-mono)}
 @media (max-width:560px){.mapa{grid-template-columns:1fr}}
-.tr-evol{display:grid;gap:10px;margin-bottom:12px}.tr-evol:empty{display:none}
+.ev-box{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 18px}
+.ev-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.ev-h h3{margin:2px 0 0;font-size:18px}.ev-h .cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.ev-box .ev-g{padding-bottom:0}@media(min-width:700px){.ev-box .ev-g{grid-template-columns:repeat(5,1fr)}}
+.ev-metas{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ev-box .ev-metas li{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,1fr) 24px minmax(0,1fr);gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--line);border-left:0}
+.ev-box .ev-metas li:first-child{border-top:0;padding-top:4px}
+.mt-n{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 9%,transparent);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink-2)}
+.mt-nome{display:grid;gap:4px}.mt-nome b{font-size:17px;line-height:1.25}.mt-nome small{font-size:12px;color:var(--muted)}
+.mt-col{display:grid;gap:3px}.mt-col .cap{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.mt-v{font-family:var(--f-mono);font-size:20px;font-weight:700}.mt-r{font-family:var(--f-mono);font-size:14px;color:var(--ink-2)}
+.mt-col:not(.mt-alvo) .mt-v{color:var(--ink-2)}
+.mt-alvo{background:color-mix(in srgb,var(--brand) 14%,transparent);border-radius:12px;padding:8px 12px}.mt-alvo .mt-v{color:var(--ink)}.mt-alvo.up .mt-v{color:color-mix(in srgb,var(--brand) 70%,var(--ink))}
+.mt-pc{font-family:var(--f-body,inherit);font-size:15px;font-weight:700}
+.mt-seta{color:var(--muted);font-size:20px;text-align:center}
+@media(max-width:640px){.ev-box .ev-metas li{grid-template-columns:30px 1fr 1fr;grid-template-areas:"n nome nome" ". ult alvo"}.mt-n{grid-area:n}.mt-nome{grid-area:nome}.mt-col:not(.mt-alvo){grid-area:ult}.mt-alvo{grid-area:alvo}.mt-seta{display:none}}
+.tr-evol{display:grid;gap:12px;align-content:start;margin-bottom:12px}.tr-evol:empty{display:none}
 details.ev{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 14px}
 details.ev>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:12px 0;font-weight:700}
 details.ev>summary::-webkit-details-marker{display:none}details.ev .ev-s{font-size:12px;font-weight:500;color:var(--muted)}
@@ -2284,36 +2299,38 @@ function metaEx(e,w){
   let ant=null; for(let k=w-1;k>=1;k--) if(e.sets[k]&&e.sets[k].length){ ant={w:k,ss:e.sets[k]}; break; }
   if(!ant) return null;
   const mx=kgMax(ant.ss), reps=ant.ss.map(x=>+x[0]), pw=(e.p&&(e.p[w]||e.p[ant.w]))||{}, f=faixaReps(pw.reps);
-  const ult=`${ant.ss.length}× · ${reps.join("/")} reps${mx!=null?` · ${fmtKg(mx)}`:""}`;
-  let meta;
-  if(mx==null) meta=`Mais repetições que na última: ${reps.map(r=>r+1).join("/")}`;
-  else if(f&&reps.every(r=>r>=f.max)) meta=`Subir a carga: ~${fmtKg(Math.max(mx+1,Math.round(mx*1.05)))}`;
-  else if(f&&reps.some(r=>r<f.min)) meta=`Manter ${fmtKg(mx)} e chegar a ${f.min} reps em todas`;
-  else if(f) meta=`Manter ${fmtKg(mx)} e buscar ${f.max} reps em todas`;
-  else meta=`Manter ${fmtKg(mx)} e fazer 1 rep a mais por série`;
-  return {w:ant.w,ult,meta};
+  // tipo: subir (carga), reps (mesma carga, mais repetições), pc (peso corporal)
+  if(mx==null) return {w:ant.w,reps,kg:null,tipo:"reps",alvoKg:null,alvoReps:`${reps.map(r=>r+1).join(" · ")} reps`,como:"1 repetição a mais em cada série"};
+  if(f&&reps.every(r=>r>=f.max)) return {w:ant.w,reps,kg:mx,tipo:"subir",alvoKg:Math.max(mx+1,Math.round(mx*1.05)),alvoReps:f.min===f.max?`${f.min} reps`:`${f.min} a ${f.max} reps`,como:"bateu o topo da faixa em todas as séries"};
+  if(f&&reps.some(r=>r<f.min)) return {w:ant.w,reps,kg:mx,tipo:"reps",alvoKg:mx,alvoReps:`${f.min} reps em todas`,como:`alguma série ficou abaixo de ${f.min}`};
+  if(f) return {w:ant.w,reps,kg:mx,tipo:"reps",alvoKg:mx,alvoReps:`${f.max} reps em todas`,como:`faixa planejada: ${f.min} a ${f.max}`};
+  return {w:ant.w,reps,kg:mx,tipo:"reps",alvoKg:mx,alvoReps:`${reps.map(r=>r+1).join(" · ")} reps`,como:"1 repetição a mais em cada série"};
 }
 function renderEvolTreino(){
   const box=$("#tr-evol"); if(!box) return; if(!ehPersonal()){ box.innerHTML=""; return; }
-  const ev=evolucaoTreino(TR_T,TR_W-1), feito=treinoFeito(TR_T,TR_W);
-  const card=(v,r,cls,sub,subCls)=>`<div class="ev-c${cls?" "+cls:""}"><b>${v}</b><span>${r}</span>${sub?`<small class="ev-ant${subCls?" "+subCls:""}">${sub}</small>`:""}</div>`;
-  const u=ev&&ev.ult, cor=v=>v==null?"":v>0?"up":v<0?"down":"", dRep=u&&u.repsA!=null&&u.repsB!=null?u.repsB-u.repsA:null;
-  const resumo=ev?`<details class="ev" open><summary><span class="t">Resumo da evolução · Treino ${esc(TR_T)}</span><span class="ev-s">${ev.n} treino${ev.n===1?"":"s"} realizado${ev.n===1?"":"s"}</span></summary>
+  const ev=evolucaoTreino(TR_T,TR_W-1), feito=treinoFeito(TR_T,TR_W), u=ev&&ev.ult;
+  const cor=v=>v==null||Math.abs(v)<.05?"":v>0?"up":"down", sinal=(v,d=0)=>v==null?"–":(Math.abs(v)<.05?"=":(v>0?"+":"−")+num(Math.abs(v),d));
+  const card=(v,r,cls,sub)=>`<div class="ev-c${cls?" "+cls:""}"><b>${v}</b><span>${r}</span>${sub?`<small class="ev-ant">${sub}</small>`:""}</div>`;
+  let resumo="";
+  if(u){ const dRep=u.repsA!=null&&u.repsB!=null?u.repsB-u.repsA:null;
+    resumo=`<section class="ev ev-box"><header class="ev-h"><div><span class="cap">Resumo da evolução</span><h3>Treino ${esc(TR_T)} · semana ${u.wl} vs semana ${u.wp}</h3></div><span class="ev-s">o que mudou do penúltimo para o último treino ${esc(TR_T)}</span></header>
     <div class="ev-g">
-      ${card(ev.n,"treinos realizados","",u?`último na semana ${u.wl}`:"")}
-      ${card(fmtPct(ev.cargaPct),"evolução da carga total",ev.cargaPct>0?"up":"",u&&u.cargaPct!=null?`${fmtPct(u.cargaPct)} vs treino anterior`:"",cor(u&&u.cargaPct))}
-      ${card(ev.repsMed!=null?num(ev.repsMed,1):"–","repetições médias","",dRep!=null?(Math.abs(dRep)<.05?`igual ao treino anterior`:`${dRep>0?"+":"−"}${num(Math.abs(dRep),1)} vs treino anterior (${num(u.repsA,1)})`):"",cor(dRep&&Math.abs(dRep)>=.1?dRep:0))}
-      ${card(ev.freq!=null?num(Math.round(ev.freq))+"%":"–","frequência","",TREINOS.length?`semana ${ev.semAtual}: ${ev.feitosSem}/${TREINOS.length} treinos`:"")}
-      ${card(ev.comp?`${ev.evol}/${ev.comp}`:"–","exercícios evoluíram",ev.evol?"up":"",u&&u.comp?`${u.evol}/${u.comp} vs treino anterior`:"",u&&u.evol?"up":"")}
-      ${card(ev.rec||"–",ev.rec===1?"novo recorde de carga":"novos recordes de carga",ev.rec?"up":"",u?`${u.rec||"nenhum"} no último treino`:"",u&&u.rec?"up":"")}
-      ${card(num(Math.round(ev.vlTot))+" kg","volume total","",u?`último treino: ${num(Math.round(u.vlB))} kg`:"")}
-      ${card(fmtPct(ev.vlPct),"evolução do volume",ev.vlPct>0?"up":"",u&&u.vlPct!=null?`${fmtPct(u.vlPct)} vs treino anterior`:"",cor(u&&u.vlPct))}
-    </div>
-    ${ev.c0>0&&ev.n>1?`<div class="ev-carga"><span>Carga total · soma da maior carga de cada exercício</span><p><small>início</small><b>${num(ev.c0)} kg</b><i aria-hidden="true">→</i><small>atual</small><b>${num(ev.c1)} kg</b>${ev.cargaPct!=null?`<em class="${ev.cargaPct>=0?"up":"down"}">${fmtPct(ev.cargaPct)}</em>`:""}</p></div>`:""}
-  </details>`:"";
+      ${card(fmtPct(u.cargaPct),"carga",cor(u.cargaPct),"soma da maior carga de cada exercício")}
+      ${card(sinal(dRep,1),"repetições por série",cor(dRep),u.repsB!=null?`média ${num(u.repsB,1)} (antes ${num(u.repsA,1)})`:"")}
+      ${card(u.comp?`${u.evol}/${u.comp}`:"–","exercícios evoluíram",u.evol?"up":"","subiram carga ou repetições")}
+      ${card(u.rec||"0",u.rec===1?"recorde de carga":"recordes de carga",u.rec?"up":"",u.rec?"maior carga já feita":"nenhum dessa vez")}
+      ${card(fmtPct(u.vlPct),"volume",cor(u.vlPct),`${num(Math.round(u.vlB))} kg (antes ${num(Math.round(u.vlA))} kg)`)}
+    </div></section>`; }
+  else if(ev) resumo=`<section class="ev ev-box"><header class="ev-h"><div><span class="cap">Resumo da evolução</span><h3>Treino ${esc(TR_T)} · primeiro registro na semana ${ev.W[0]}</h3></div></header><p class="sub" style="margin:0 0 14px">A comparação aparece a partir do segundo treino ${esc(TR_T)}.</p></section>`;
   const metas=EXT.ex.filter(e=>e.t===TR_T&&exVisivel(e,TR_W)).map(e=>({e,m:metaEx(e,TR_W)})).filter(x=>x.m);
-  const meta=!feito&&metas.length?`<details class="ev"${ev?"":" open"}><summary><span class="t">Meta de hoje · superar a última sessão</span><span class="ev-s">${metas.length} exercício${metas.length===1?"":"s"}</span></summary>
-    <ul class="ev-metas">${metas.map(({e,m})=>`<li><b>${e.ex}</b><span class="ult">Última (sem. ${m.w}): ${esc(m.ult)}</span><span class="meta">${esc(m.meta)}</span></li>`).join("")}</ul></details>`:"";
+  const meta=!feito&&metas.length?`<section class="ev ev-box"><header class="ev-h"><div><span class="cap">Meta de hoje</span><h3>Superar o último treino ${esc(TR_T)}</h3></div><span class="ev-s">${metas.length} exercício${metas.length===1?"":"s"}</span></header>
+    <ol class="ev-metas">${metas.map(({e,m},i)=>`<li>
+      <span class="mt-n">${i+1}</span>
+      <div class="mt-nome"><b>${e.ex}</b><small>${esc(m.como)}</small></div>
+      <div class="mt-col"><span class="cap">Última vez · sem. ${m.w}</span><div class="mt-v">${m.kg!=null?fmtKg(m.kg):`<span class="mt-pc">peso corporal</span>`}</div><div class="mt-r">${m.reps.join(" · ")} reps</div></div>
+      <span class="mt-seta" aria-hidden="true">→</span>
+      <div class="mt-col mt-alvo ${m.tipo==="subir"?"up":""}"><span class="cap">Meta de hoje</span><div class="mt-v">${m.alvoKg!=null?(m.tipo==="subir"?"↑ ":"")+fmtKg(m.alvoKg):`<span class="mt-pc">peso corporal</span>`}</div><div class="mt-r">${esc(m.alvoReps)}</div></div>
+    </li>`).join("")}</ol></section>`:"";
   box.innerHTML=resumo+meta;
 }
 // 5º passo: leitura rápida da sessão (comparada com a última vez desse treino)
@@ -4565,7 +4582,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261222153000";
+const APP_VER="20261224124000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
