@@ -1031,7 +1031,7 @@ em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.do
       <label for="c-nome">Nome<input id="c-nome" required maxlength="80" autocomplete="off"></label>
       <label for="c-email">E-mail do aluno<span class="dica">É o e-mail que ele vai usar para entrar. Pode deixar em branco e preencher depois.</span><input id="c-email" type="text" inputmode="email" autocomplete="off" placeholder="nome@exemplo.com"></label>
       <label for="c-planilha">Link da planilha de treino<span class="dica">Abra a planilha do aluno no Drive e copie o endereço do navegador.</span><input id="c-planilha" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
-      <label for="c-nota">Observação (opcional)<span class="dica">Aparece no card do aluno. Ex.: A e B nas semanas ímpares, A2 e B2 nas pares.</span><input id="c-nota" maxlength="200" autocomplete="off"></label>
+      <label for="c-nota">Observação (opcional)<span class="dica">Aparece no card do aluno. Ex.: A e B nas semanas ímpares, A2 e B2 nas pares.</span><input id="c-nota" maxlength="900" autocomplete="off"></label>
       <label for="c-personal" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="c-personal" style="width:20px;height:20px;flex:none;margin:0">Aluno do personal presencial (libera prontidão, meta do dia e máquina ocupada)</label>
       <label for="c-semana">Treinos por semana (opcional)<input id="c-semana" type="number" min="1" max="14" inputmode="numeric"></label>
       <div class="actions">
@@ -4900,7 +4900,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224193000";
+const APP_VER="20261224201500";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
