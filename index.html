@@ -2107,7 +2107,7 @@ function renderTreino(){
     const metCurto=metodo.length<=40&&!/\n/.test(metodo);
     const soOr=exSoOrientacao(e);
     const notaSem=metSem&&norm(metSem)!==norm(metodo)&&!descs.some(([,d])=>d&&norm(d)===norm(metSem))?metSem:"";
-    const repsPre=primeiroNum(pw.reps);
+    const repsPre=primeiroNum(pw.reps), un=unidadeTempo(pw.reps);
     const pc=ehPC(e);
     const linhas=[0,1,2].map(k=>{
       const sv=ss[k], a=ant&&ant.ss[k];
@@ -2115,20 +2115,20 @@ function renderTreino(){
       const pre=false;
       const copia=k>0?`<button type="button" class="copia" data-k="${k}" hidden aria-label="Repetir a ${k}ª série" title="Copiar a ${k}ª série">↑ igual</button>`:"";
       return `<tr><td>${k+1}ª${copia}</td>
-        <td><input class="in${pre?" pre":""}" data-k="${k}" data-f="0" type="number" inputmode="decimal" min="0" max="1000" step="any" value="${esc(val0(reps))}" aria-label="Repetições da ${k+1}ª série"></td>
+        <td><input class="in${pre?" pre":""}" data-k="${k}" data-f="0" type="number" inputmode="decimal" min="0" max="1000" step="any" value="${esc(val0(reps))}" aria-label="${un?un[0].toUpperCase()+un.slice(1):"Repetições"} da ${k+1}ª série"></td>
          <td><input class="in" data-k="${k}" data-f="1" type="text" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(val0(kg))}" aria-label="Carga da ${k+1}ª série em kg"><span class="pc-txt" aria-hidden="true">PC</span></td>
         <td class="vs">${a?`${num(a[0])} × ${fmtKg(a[1])}`:"–"}</td></tr>`;}).join("");
     const linkOk=e.link&&/^https?:\/\//i.test(e.link);
     const vl=ss.length?vlSets(ss):null;
     const sug=sugestaoCarga(e,TR_W), pr=recordeNaSemana(e,TR_W), semFeita=treinoFeito(TR_T,TR_W)&&!(CRON&&CRON.aluno===ALUNO&&CRON.treino===TR_T&&CRON.semana===TR_W);
-    const presc=[[pw.reps,"repetições"],[pw.int,"intervalo"],[vl!=null?num(vl):"","volume load"]].filter(([v])=>v!=null&&v!=="");
+    const presc=[[pw.reps,un?"tempo":"repetições"],[pw.int,"intervalo"],[vl!=null?num(vl):"","volume load"]].filter(([v])=>v!=null&&v!=="");
     const temMet=!!(metodo||descs.some(([,d])=>d)||notaSem);
     return `<article class="ex${pc?" pc":""}${soOr?" so-or":""}" data-i="${EXT.ex.indexOf(e)}"><header><span class="num">${rotulo||i+1}</span><div style="min-width:0"><h3>${e.ex}${pr?' <span class="pr" title="Maior carga já registrada neste exercício">🏆 Recorde</span>':""}</h3><div class="tags">${e.g.filter(g=>g!=="Não classificado").map(g=>`<span class="tag">${g}</span>`).join("")}</div></div></header>
       ${sug&&!semFeita&&!soOr?`<p class="sug sug-${sug.tipo}"><b>${sug.tipo==="sobe"?"↑ Sugestão de carga":"Sugestão de carga"}:</b> ${sug.txt}</p>`:""}
       ${presc.length?`<div class="presc">${presc.map(([v,r])=>`<div><b>${esc(String(v))}</b><span>${r}</span></div>`).join("")}</div>`:""}
-      <div class="tablewrap"><table class="series"><tr><th>Série</th><th>Repetições</th><th>${pc?"Carga":"Carga (kg)"}</th><th>${ant?"Sem. "+ant.w:"Sem. anterior"}</th></tr>${linhas}</table></div>
+      <div class="tablewrap"><table class="series"><tr><th>Série</th><th>${un?un[0].toUpperCase()+un.slice(1):"Repetições"}</th><th>${pc?"Carga":"Carga (kg)"}</th><th>${ant?"Sem. "+ant.w:"Sem. anterior"}</th></tr>${linhas}</table></div>
       <label class="pc-sw"><input type="checkbox" class="in-pc"${pc?" checked":""}> Sem carga (peso corporal)</label>
-      ${!ss.length?`<p class="dica-pre">${ant?`O que você fez na semana ${ant.w} aparece na coluna ao lado. `:""}Preencha ${pc?"as repetições":"repetições e carga"} de cada série: salva sozinho.</p>`:""}
+      ${!ss.length?`<p class="dica-pre">${ant?`O que você fez na semana ${ant.w} aparece na coluna ao lado. `:""}Preencha ${pc?(un?"os "+un:"as repetições"):(un||"repetições")+" e carga"} de cada série: salva sozinho.</p>`:""}
       ${!ed&&temMet?`<details class="orient-d"${soOr?" open":""}><summary>${(metodo||descs.some(([,d])=>d))&&notaSem?"Ver método de treino e observação do professor":notaSem?"Ver observação do professor":"Ver método de treino"}</summary><div class="orient">
         ${metodo||descs.some(([,d])=>d)?`<div class="or-b"><span class="or-l">Método de treino</span>${metodo?(metCurto?`<p class="or-nome">${esc(metodo)}</p>`:`<p class="or-txt">${esc(metodo)}</p>`):""}${descs.filter(([,d])=>d&&norm(d)!==norm(metodo)).map(([n,d])=>`<p class="or-txt">${descs.length>1?`<b>${esc(n)}:</b> `:""}${esc(d)}</p>`).join("")}</div>`:""}
         ${notaSem?`<div class="or-b or-prof"><span class="or-l">Observação do professor</span><p class="or-txt">${esc(notaSem)}</p></div>`:""}</div></details>`:""}
@@ -2153,7 +2153,7 @@ function renderTreino(){
     const card=x.closest(".ex"); if(!card) return; const e=EXT.ex[+card.dataset.i], m=card.querySelector(".msg");
     const {corpo,meia}=corpoExercicio(card,e);
     const chave="ex|"+TR_T+"|"+TR_W+"|"+e.row;
-    if(meia>=0){ cancelarAuto(chave); autoMsg(m,`Preencha ${corpo.sets[meia][0]===""?"as repetições":"a carga"} da ${meia+1}ª série para salvar.`,"erro"); return; }
+    if(meia>=0){ cancelarAuto(chave); autoMsg(m,`Preencha ${corpo.sets[meia][0]===""?(unidadeTempo(((e.p&&e.p[TR_W])||{}).reps)?"o tempo":"as repetições"):"a carga"} da ${meia+1}ª série para salvar.`,"erro"); return; }
     agendarAuto(chave, x.classList.contains("in-obs")||x.classList.contains("in-link")||x.classList.contains("in-met")||x.classList.contains("in-nota")?1500:1000, corpo, {msg:()=>card.isConnected?card.querySelector(".msg"):null});
   }));
   // "igual à anterior" e "sem carga"
@@ -2344,7 +2344,7 @@ function evolucaoTreino(t,ate){
 // meta de cada exercício para hoje, a partir da última vez e da faixa de repetições planejada
 function metaEx(e,w){
   let ant=null; for(let k=w-1;k>=1;k--) if(e.sets[k]&&e.sets[k].length){ ant={w:k,ss:e.sets[k]}; break; }
-  if(!ant) return null;
+  if(!ant||porTempo(e,w,ant.w)) return null;
   const mx=kgMax(ant.ss), reps=ant.ss.map(x=>+x[0]), pw=(e.p&&(e.p[w]||e.p[ant.w]))||{}, f=faixaReps(pw.reps);
   // tipo: subir (carga), reps (mesma carga, mais repetições), pc (peso corporal)
   if(mx==null) return {w:ant.w,reps,kg:null,tipo:"reps",alvoKg:null,alvoReps:`${reps.map(r=>r+1).join(" · ")} reps`,como:"1 repetição a mais em cada série"};
@@ -3047,9 +3047,18 @@ function faixaReps(t){
   const m=x.match(/(\d+)\s*(?:a|à|-|–|até)\s*(\d+)/); if(m){ const a=+m[1],b=+m[2]; return a<=b?{min:a,max:b}:{min:b,max:a}; }
   const n=x.match(/^\s*(\d+)\s*$/); return n?{min:+n[1],max:+n[1]}:null;
 }
+// exercício por tempo (ex.: 30 a 45'', 30'' a 1', 1 min): o aluno anota segundos ou minutos, não repetições
+function unidadeTempo(t){
+  const x=String(t==null?"":t).toLowerCase().replace(/’’|′′|”|″|"|''/g,"seg").replace(/['’′]/g,"min");
+  const U="(seg(?:undos?)?|s|min(?:utos?)?)", m=x.match(new RegExp("^\\s*(\\d+)\\s*"+U+"?\\s*(?:(?:a|à|-|–|até)\\s*(\\d+)\\s*"+U+"\\s*)?(?:(?:por|de|cada)\\s+(?:cada\\s+)?lado\\s*)?$"));
+  if(!m||!(m[4]||(m[2]&&!m[3]))) return "";
+  const seg=(n,u)=>+n*(u[0]==="m"?60:1), u2=m[4]||m[2];
+  return seg(m[3]||m[1],u2)<=120?"segundos":"minutos";
+}
+const porTempo=(e,...ws)=>ws.some(w=>unidadeTempo(((e.p&&e.p[w])||{}).reps));
 function sugestaoCarga(e,w){
   let ant=null; for(let k=w-1;k>=1;k--) if(e.sets[k]&&e.sets[k].length){ ant={w:k,ss:e.sets[k]}; break; }
-  if(!ant) return null;
+  if(!ant||porTempo(e,w,ant.w)) return null; // por tempo: a progressão é definida pelo professor
   const f=faixaReps(((e.p&&e.p[ant.w])||{}).reps); if(!f) return null;
   const mx=Math.max(...ant.ss.map(x=>x[1])); if(!(mx>1)) return null; // peso corporal: sem sugestão de carga
   const reps=ant.ss.map(x=>x[0]);
@@ -4900,7 +4909,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224201500";
+const APP_VER="20261224203500";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
