@@ -1032,6 +1032,7 @@ em.up,.mg-det-v em.up{color:color-mix(in srgb,var(--brand) 75%,var(--ink))}em.do
       <label for="c-email">E-mail do aluno<span class="dica">É o e-mail que ele vai usar para entrar. Pode deixar em branco e preencher depois.</span><input id="c-email" type="text" inputmode="email" autocomplete="off" placeholder="nome@exemplo.com"></label>
       <label for="c-planilha">Link da planilha de treino<span class="dica">Abra a planilha do aluno no Drive e copie o endereço do navegador.</span><input id="c-planilha" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
       <label for="c-nota">Observação (opcional)<span class="dica">Aparece no card do aluno. Ex.: A e B nas semanas ímpares, A2 e B2 nas pares.</span><input id="c-nota" maxlength="200" autocomplete="off"></label>
+      <label for="c-personal" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="c-personal" style="width:20px;height:20px;flex:none;margin:0">Aluno do personal presencial (libera prontidão, meta do dia e máquina ocupada)</label>
       <label for="c-semana">Treinos por semana (opcional)<input id="c-semana" type="number" min="1" max="14" inputmode="numeric"></label>
       <div class="actions">
         <button type="submit" class="btn" id="c-salvar">Salvar</button>
@@ -1698,7 +1699,7 @@ function renderHome(){
   }
   // nomes e observações entram como texto, nunca como HTML
   $("#home-grid").querySelectorAll(".aluno-card[data-i]").forEach(b=>{const a=ns[+b.dataset.i];
-    b.querySelector(".nome").textContent=a.nome; b.querySelector(".meta").textContent=a.nota||"Planilha ligada ao Drive";
+    b.querySelector(".nome").textContent=a.nome; b.querySelector(".meta").textContent=semMarcas(a.nota)||"Planilha ligada ao Drive";
     b.addEventListener("click",()=>abrirAluno(a.nome));});
 }
 function irHome(){
@@ -1715,7 +1716,7 @@ function abrirCadastro(a){
   editando=a; confirmarRemocao=false;
   $("#cad-titulo").textContent=a?`Editar ${a.nome}`:"Novo aluno";
   $("#c-nome").value=a?a.nome:""; $("#c-email").value=a?(a.emails||""):""; $("#c-planilha").value=a?(a.planilha||""):"";
-  $("#c-nota").value=a?(a.nota||""):""; $("#c-semana").value=a&&a.porSemana?a.porSemana:"";
+  $("#c-nota").value=a?semMarcas(a.nota):""; $("#c-personal").checked=!!a&&marcasDe(a.nota).includes("personal"); $("#c-semana").value=a&&a.porSemana?a.porSemana:"";
   $("#c-remover").hidden=!a||a.treinador; $("#c-remover").textContent="Remover aluno";
   $("#c-msg").textContent=""; $("#c-msg").className="msg";
   tela("cadastro"); $("#aluno").textContent="Treinador"; window.scrollTo(0,0); $("#c-nome").focus();
@@ -1728,7 +1729,7 @@ $("#form-cad").addEventListener("submit",async ev=>{
   if(!$("#c-nome").value.trim()||!$("#c-planilha").value.trim()){msg.className="msg erro";msg.textContent="Preencha o nome e o link da planilha.";return;}
   b.disabled=true; msg.className="msg"; msg.textContent="Conferindo a planilha e salvando…";
   try{
-    const r=await api({acao:"salvarAluno",token:TOKEN,aluno:{nomeOriginal:editando?editando.nome:"",nome:$("#c-nome").value,email:$("#c-email").value,planilha:$("#c-planilha").value,nota:$("#c-nota").value,porSemana:$("#c-semana").value}});
+    const r=await api({acao:"salvarAluno",token:TOKEN,aluno:{nomeOriginal:editando?editando.nome:"",nome:$("#c-nome").value,email:$("#c-email").value,planilha:$("#c-planilha").value,nota:[...($("#c-personal").checked?["#personal"]:[]),...marcasDe(editando&&editando.nota).filter(m=>m!=="personal").map(m=>"#"+m),semMarcas($("#c-nota").value)].filter(Boolean).join(" "),porSemana:$("#c-semana").value}});
     if(editando&&ALUNOS[editando.nome]) delete ALUNOS[editando.nome];
     msg.className="msg ok"; msg.textContent=`Salvo. Planilha "${r.arquivo}" ligada.`;
     setTimeout(()=>recarregarLista().catch(e=>{msg.className="msg erro";msg.textContent=msgDe(e);}),700);
@@ -1775,7 +1776,7 @@ function aplicarDados(trocou){
   $("#sel-ex").innerHTML=EXT.ex.map((e,i)=>`<option value="${i}"></option>`).join("");
   $("#sel-ex").querySelectorAll("option").forEach((o,i)=>o.textContent=`Treino ${EXT.ex[i].t} · ${EXT.ex[i].ex}`);
   if(!trocou&&sel&&+sel<EXT.ex.length) $("#sel-ex").value=sel;
-  sync("ok",`Planilha "${A.arquivo}" · lida em ${hora(A.lidoEm)}${A.nota?" · "+A.nota:""}`,"Atualizar agora");
+  sync("ok",`Planilha "${A.arquivo}" · lida em ${hora(A.lidoEm)}${semMarcas(A.nota)?" · "+semMarcas(A.nota):""}`,"Atualizar agora");
 }
 async function atualizar(forcar){
   if(NA_HOME||!ALUNO) return;
@@ -1852,7 +1853,7 @@ function preFormCompleto(){ const v=id=>{ const e=document.getElementById(id); r
 function cron2(){ let c=document.getElementById("tr-cron2"); if(!c){ const l=document.getElementById("tr-lista"); if(!l) return null; c=document.createElement("div"); c.id="tr-cron2"; c.className="tr-cron2"; l.after(c); } return c; }
 function treinoFeito(t,w){ const s=sessaoDe(t,w); return !!(s&&(s.dur!=null||s.pse!=null)); }
 // semana concluída = todos os treinos previstos para a semana foram feitos
-// (usa "Treinos por semana" do cadastro quando existe, ex.: Aluno 6 faz 2 por semana alternando A/B e A2/B2)
+// (usa "Treinos por semana" do cadastro quando existe, ex.: aluno que faz 2 por semana alternando A/B e A2/B2)
 function semanaCompleta(w){
   const feitos=TREINOS.filter(t=>treinoFeito(t,w)).length; if(!feitos) return false;
   const meta=(ALUNOS[ALUNO]&&ALUNOS[ALUNO].porSemana)||TREINOS.length;
@@ -1938,11 +1939,14 @@ const ESC_DORM=[[1,"1 · Muito dolorido"],[2,"2 · Dor ou rigidez maior que o no
 const ESC_EST=[[1,"1 · Muito estressado"],[2,"2 · Estressado"],[3,"3 · Normal"],[4,"4 · Relaxado"],[5,"5 · Muito relaxado"]];
 const ESC_HUM=[[1,"1 · Muito irritado, triste ou pra baixo"],[2,"2 · Irritado, sem paciência"],[3,"3 · Menos animado que o normal"],[4,"4 · Bom humor"],[5,"5 · Muito positivo"]];
 const ESC_DOR=[[0,"0 · Sem dor"],[1,"1"],[2,"2 · Leve"],[3,"3"],[4,"4 · Moderada"],[5,"5"],[6,"6 · Forte"],[7,"7"],[8,"8 · Muito forte"],[9,"9"],[10,"10 · Pior dor imaginável"]];
-// v43: regras só de alguns alunos (nome igual ao da planilha de alunos)
-const REGRAS_ALUNO={
-  "Aluno 9":{ semanas:4, soOrientacao:["bicicletaergometrica","caminhadanaesteira"], aPartir:{"caminhadanaesteira":3} }
-};
-const regraAluno=()=>REGRAS_ALUNO[ALUNO]||{};
+// marcas do cadastro: palavras com # na coluna Observação da planilha de alunos (ex.: #personal). Nenhum nome de aluno fica no código.
+const semMarcas=t=>String(t||"").replace(/#[a-z0-9-]+/gi,"").replace(/\s{2,}/g," ").trim();
+const marcasDe=t=>(String(t||"").match(/#[a-z0-9-]+/gi)||[]).map(x=>x.slice(1).toLowerCase());
+const notaCadastro=()=>{ const a=EU&&(EU.alunos||[]).find(x=>desesc(x.nome)===desesc(ALUNO)); return [a&&a.nota,ALUNOS[ALUNO]&&desesc(ALUNOS[ALUNO].nota||"")].filter(Boolean).join(" "); };
+const temMarca=m=>marcasDe(notaCadastro()).includes(m);
+// regras de plano, ligadas pela marca
+const REGRAS_MARCA={ "cardio-4sem":{ semanas:4, soOrientacao:["bicicletaergometrica","caminhadanaesteira"], aPartir:{"caminhadanaesteira":3} } };
+const regraAluno=()=>{ const k=Object.keys(REGRAS_MARCA).find(temMarca); return k?REGRAS_MARCA[k]:{}; };
 const exSoOrientacao=e=>(regraAluno().soOrientacao||[]).includes(norm(e.ex));
 const exVisivel=(e,w)=>{ const a=(regraAluno().aPartir||{})[norm(e.ex)]; return !a||w>=a; };
 function renderTreino(){
@@ -2304,8 +2308,8 @@ function aplicarLocal(p){
 
 // ---------- v50: atendimento personal (só alunos do personal presencial) ----------
 // 2º passo: mostrar o que já foi feito · 3º passo: meta da sessão · 5º passo: leitura rápida ao encerrar · mapa muscular que abre a evolução do grupo
-const PERSONAL=["Aluno 1","Aluno 2","Aluno 3","Aluno 4","Aluno 5","Aluno 6","Aluno 7","Aluno 8"];
-const ehPersonal=()=>!!ALUNO&&PERSONAL.some(n=>norm(n)===norm(desesc(ALUNO)));
+// quem é do personal vem do cadastro (marca #personal na coluna Observação), nunca do código
+const ehPersonal=()=>!!ALUNO&&temMarca("personal");
 const kgMax=ss=>{ const k=(ss||[]).map(x=>+x[1]).filter(x=>x>1); return k.length?Math.max(...k):null; };
 const repsSoma=ss=>(ss||[]).reduce((p,x)=>p+(+x[0]||0),0);
 const pctEv=(a,b)=>a>0&&b!=null?(b-a)/a*100:null;
@@ -4896,7 +4900,7 @@ renderAll=function(){ _renderAll24(); marcarLinhasDet();
 
 // ---------- v25: atualização automática ----------
 // Ao abrir (ou voltar para) o app, confere se há versão nova publicada e recarrega sozinho.
-const APP_VER="20261224165000";
+const APP_VER="20261224193000";
 let VER_CHECADO=0;
 async function checarVersao(){
   if(!/^\d+$/.test(APP_VER)||Date.now()-VER_CHECADO<60000) return; VER_CHECADO=Date.now();
